@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+
+# Xcode user state and build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# XcodeGen output — project.yml is the source of truth.
+# Ignore the generated project, but keep the SwiftPM lockfile committed.
+InvoiceBird.xcodeproj/*
+!InvoiceBird.xcodeproj/project.xcworkspace/
+InvoiceBird.xcodeproj/project.xcworkspace/*
+!InvoiceBird.xcodeproj/project.xcworkspace/xcshareddata/
+InvoiceBird.xcodeproj/project.xcworkspace/xcshareddata/*
+!InvoiceBird.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+InvoiceBird.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!InvoiceBird.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+InvoiceBird/Info.plist
+InvoiceBird/InvoiceBird.entitlements
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Editors
+.vscode/
+.idea/
