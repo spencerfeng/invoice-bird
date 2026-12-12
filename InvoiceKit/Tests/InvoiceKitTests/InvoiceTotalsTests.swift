@@ -19,8 +19,8 @@ struct InvoiceTotalsTests {
         ])
         #expect(totals.subtotal == aud("170.00"))
         #expect(totals.taxLines == [
-            TaxLine(name: "GST", percent: dec("10"), amount: aud("12.00")),
-            TaxLine(name: "GST free", percent: dec("0"), amount: aud("0.00")),
+            TaxLine(name: "GST", percent: dec("10"), amount: aud("12.00"), taxableAmount: aud("120.00")),
+            TaxLine(name: "GST free", percent: dec("0"), amount: aud("0.00"), taxableAmount: aud("50.00")),
         ])
         #expect(totals.total == aud("182.00"))
     }
@@ -62,8 +62,8 @@ struct InvoiceTotalsTests {
             ),
         ])
         #expect(totals.taxLines == [
-            TaxLine(name: "GST", percent: dec("5"), amount: cad("15.00")),
-            TaxLine(name: "QST", percent: dec("9.975"), amount: cad("9.98")),
+            TaxLine(name: "GST", percent: dec("5"), amount: cad("15.00"), taxableAmount: cad("300.00")),
+            TaxLine(name: "QST", percent: dec("9.975"), amount: cad("9.98"), taxableAmount: cad("100.00")),
         ])
         #expect(totals.total == cad("324.98"))
     }
@@ -100,5 +100,52 @@ struct InvoiceTotalsTests {
                 LineInput(quantity: dec("1"), unitPrice: gbp("10.00"), taxRate: vat20),
             ])
         }
+    }
+
+    // MARK: Taxable amount ("GST 10% on $1,500.00" on the PDF)
+
+    @Test func `each tax line carries the before-tax amount it was charged on`() throws {
+        let totals = try InvoiceTotals(currency: .aud, amountsAre: .exclusive, lines: [
+            LineInput(quantity: dec("1"), unitPrice: aud("1000.00"), taxRate: gst10),
+            LineInput(quantity: dec("2"), unitPrice: aud("250.00"), taxRate: gst10),
+            LineInput(quantity: dec("1"), unitPrice: aud("500.00"), taxRate: gstFree),
+        ])
+        #expect(totals.taxLines == [
+            TaxLine(name: "GST", percent: dec("10"), amount: aud("150.00"), taxableAmount: aud("1500.00")),
+            TaxLine(name: "GST free", percent: dec("0"), amount: aud("0.00"), taxableAmount: aud("500.00")),
+        ])
+    }
+
+    @Test func `taxable amount is summed, not worked back from rounded tax`() throws {
+        // Three 5c lines: tax rounds to 1c each, 3c in all. 3c / 10% would claim 30c; the lines add up to 15c.
+        let line = LineInput(quantity: dec("1"), unitPrice: aud("0.05"), taxRate: gst10)
+        let totals = try InvoiceTotals(currency: .aud, amountsAre: .exclusive, lines: [line, line, line])
+        #expect(totals.taxLines.map(\.taxableAmount) == [aud("0.15")])
+    }
+
+    @Test func `each part of a two-part rate is charged on its own lines`() throws {
+        let totals = try InvoiceTotals(currency: .cad, amountsAre: .exclusive, lines: [
+            LineInput(quantity: dec("1"), unitPrice: cad("2000.00"), taxRate: quebec),
+            LineInput(quantity: dec("1"), unitPrice: cad("500.00"), taxRate: quebec),
+            LineInput(
+                quantity: dec("1"),
+                unitPrice: cad("200.00"),
+                taxRate: TaxRateParts(name: "GST", percent: dec("5")),
+            ),
+        ])
+        #expect(totals.taxLines == [
+            TaxLine(name: "GST", percent: dec("5"), amount: cad("135.00"), taxableAmount: cad("2700.00")),
+            TaxLine(name: "QST", percent: dec("9.975"), amount: cad("249.38"), taxableAmount: cad("2500.00")),
+        ])
+        #expect(totals.total == cad("3084.38"))
+    }
+
+    @Test func `inclusive tax is charged on the amount before tax`() throws {
+        let totals = try InvoiceTotals(currency: .aud, amountsAre: .inclusive, lines: [
+            LineInput(quantity: dec("1"), unitPrice: aud("1100.00"), taxRate: gst10)
+        ])
+        #expect(totals.taxLines == [
+            TaxLine(name: "GST", percent: dec("10"), amount: aud("100.00"), taxableAmount: aud("1000.00"))
+        ])
     }
 }

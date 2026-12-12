@@ -21,21 +21,25 @@ public struct LineCalculation: Hashable, Sendable {
         let amount = (unitPrice * quantity).rounded()
         let components = taxRate?.components ?? []
 
-        func taxLine(_ component: TaxComponent, _ unrounded: Money) -> TaxLine {
-            TaxLine(name: component.name, percent: component.percent, amount: unrounded.rounded())
-        }
-
+        let taxes: [(component: TaxComponent, amount: Money)]
         switch amountsAre {
         case .exclusive:
-            taxLines = components.map { taxLine($0, amount * $0.fraction) }
+            taxes = components.map { ($0, (amount * $0.fraction).rounded()) }
         case .inclusive:
             let combined = components.reduce(Decimal(0)) { $0 + $1.fraction }
-            taxLines = components.map { taxLine($0, amount * $0.fraction / (1 + combined)) }
+            taxes = components.map { ($0, (amount * $0.fraction / (1 + combined)).rounded()) }
         case .noTax:
-            taxLines = []
+            taxes = []
         }
-        tax = taxLines.map(\.amount).sum(in: amount.currency)
-        net = amountsAre == .inclusive ? amount - tax : amount
+        let tax = taxes.map(\.amount).sum(in: amount.currency)
+        let net = amountsAre == .inclusive ? amount - tax : amount
+
+        self.net = net
+        self.tax = tax
         gross = net + tax
+        // Every part of the rate is charged on the whole line's before-tax amount (not compounded).
+        taxLines = taxes.map {
+            TaxLine(name: $0.component.name, percent: $0.component.percent, amount: $0.amount, taxableAmount: net)
+        }
     }
 }
