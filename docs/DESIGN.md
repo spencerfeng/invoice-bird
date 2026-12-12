@@ -6,7 +6,7 @@ Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this 
 
 ## Screenshots
 
-`docs/design/<Board>.png` shows the first screenful of each board at iPhone size (390 × 844 pt). `<Board>Dark.png` is the same screen in dark mode. Screens that scroll continue below the picture; this file lists everything on them. The pictures use a stand-in font: the app uses SF Pro Rounded for headings and numbers and SF Pro for text. The bar chart and some sample data are illustrative.
+`docs/design/<Board>.png` shows the first screenful of each board at iPhone size (390 × 844 pt). `<Board>Dark.png` is the same screen in dark mode. Screens that scroll continue below the picture; this file lists everything on them. The sample business is Australian and registered for GST (AUD, A4, "Tax Invoice"). The pictures use a stand-in font: the app uses SF Pro Rounded for headings and numbers and SF Pro for text. The bar chart and some sample data are illustrative.
 
 | Board | What it shows |
 | --- | --- |
@@ -40,7 +40,7 @@ Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this 
 | Premium, PremiumDark | Premium screen |
 | PremiumLimit | Premium screen after the free monthly limit |
 | PremiumThanks, PremiumThanksDark | You're Premium (after purchase or restore) |
-| PDF | Classic PDF, US Letter |
+| PDF | Classic PDF, A4, Australian business registered for GST ("Tax Invoice") |
 | TemplatesLogo | All 6 PDF templates with a logo |
 
 ## Product scope
@@ -153,8 +153,8 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 - Number (editable, duplicate warning), Issue date, Due ("Net 14 · 21 Dec 2026", from Payment terms, editable).
 - Template ↕: "Default (Classic)" or any template for this invoice only. Free users can pick Classic only; Premium templates show ★ and a See Premium note.
 - Amounts are: Exclusive / Inclusive / No tax segmented control.
-- Items: rows with description, "1 × $1,800.00 · Tax 10%", amount; reorder and delete; "+ Add item".
-- Totals: Subtotal, one tax line per rate, Total due.
+- Items: rows with description, "1 × $1,800.00 · GST 10%" (or "GST free"), amount; reorder and delete; "+ Add item".
+- Totals: Subtotal, one row per rate ("GST 10%" $180.00, "GST free 0%" $0.00; inclusive invoices say "Includes GST 10%"), Total due. The sample invoice is Australian: one line at GST 10%, one GST free.
 - Notes (default text e.g. "Thanks for your business. Payment by bank transfer.").
 - Autosaves as a draft. Past the free limit, + opens PremiumLimit instead.
 
@@ -167,7 +167,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 - Header: back, Edit + ⋯ in one capsule. ⋯ menu: Mark as sent / Mark as not sent, Delete (destructive, confirmed; on the free plan the confirmation says "It will still count as 1 of your 2 free invoices this month").
 - Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
 - Address hint while the business has no address: "Your address isn't on your invoices yet." with Add address (to Your business) and ✕ to dismiss for good.
-- PDF preview card: "Tap to preview the full PDF · Letter · 1 page".
+- PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
 - Main button Send invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
 - Mark paid (asks for the date) / Mark unpaid.
 - Activity: Created, Sent, Paid with times.
@@ -175,7 +175,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 ### Send [SendSheet]
 
 - Choice: Apple Mail ("Pre-filled, PDF attached, stays in this app") or Another email app ("Gmail, Outlook, Spark… via share sheet"). "Remember my choice (change in Settings)".
-- Mail composer: To = client email, Subject "Invoice INV-0042 from [Your Business]", body "Hi Northwind team, please find invoice INV-0042 for $2,610.00 attached, due 21 Dec 2026.", PDF "INV-0042 Northwind Studio.pdf".
+- Mail composer: To = client email, Subject "Invoice INV-0042 from [Your Business]", body "Hi Northwind team, please find invoice INV-0042 for $2,580.00 attached, due 21 Dec 2026.", PDF "INV-0042 Northwind Studio.pdf".
 - If Mail isn't set up, fall back to the share sheet. After the share sheet: "Did you send INV-0042? The other app doesn't tell us whether the email went out." Yes, mark as sent / Not yet.
 
 ### Clients [Clients, ClientEdit]
