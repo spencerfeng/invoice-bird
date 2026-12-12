@@ -61,6 +61,25 @@ XcodeBuildMCP test tool, or directly on `xcodebuild test`. By default `xcodebuil
 diagnostics (`simctl diagnose`) whenever a test fails, and with Xcode 27.1 that step intermittently stalls
 until its 600-second timeout, so a failing run takes ten minutes to report. Passing runs are unaffected.
 
+## Running on a device
+
+Xcode must be signed in to the developer account (Xcode › Settings › Accounts, team 6XHT3APZP2), the iPhone
+unlocked, and on a cable or the same Wi-Fi. From the command line:
+
+```bash
+xcrun devicectl list devices    # the iPhone's identifier
+xcodebuild -project InvoiceBird.xcodeproj -scheme InvoiceBird -configuration Debug \
+  -destination 'id=<device id>' -derivedDataPath /tmp/dd-device -allowProvisioningUpdates build
+xcrun devicectl device install app --device <device id> "/tmp/dd-device/Build/Products/Debug-iphoneos/Invoice Bird.app"
+xcrun devicectl device process launch --device <device id> --console --terminate-existing \
+  com.spencerfeng.invoicebird -- -DebugSyncEnabled YES
+```
+
+Put `--` before the app's own arguments, or `devicectl` reads them as its own and never launches the app.
+`-DebugSyncEnabled YES` turns iCloud sync on in a Debug build, and `SyncEventLog` then prints each sync event
+("iCloud sync: setup succeeded", "… export failed: …"). Command-line signing turns on iCloud for the app ID; a
+newly created container can answer "Bad Container" for a few minutes until Apple's servers have it.
+
 ## Project Structure
 
 Business logic (money, tax, status, numbering, the free limit) lives in the local `InvoiceKit` Swift package
