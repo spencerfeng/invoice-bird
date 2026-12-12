@@ -9,6 +9,7 @@ A phased task list to go from the design canvas to an App Store build. Each task
 - **Stack:** Swift 6, SwiftUI, SwiftData, Swift Testing, StoreKit 2, iOS 27.0 minimum, iPhone only, English only.
 - **Layout:** an Xcode app target plus a local `InvoiceKit` Swift package. All money, tax, status, numbering and free-limit logic lives in InvoiceKit with no UI imports, so it is fast to test.
 - **TDD:** write the failing test first for every InvoiceKit task. No UI tests (Spencer, 2026-12-12): screens are checked with SwiftUI previews in light and dark. The PDF gets snapshot tests.
+- **Design:** `docs/DESIGN.md` describes every screen and rule, and `docs/design/<Board>.png` shows each board named in brackets below (light, plus `<Board>Dark.png`). Read both before building a screen.
 - **Size guide:** S = under half a day, M = 1 to 2 days, L = 3 to 5 days.
 - **Milestones:** M1 = make and send an invoice (phases 0 to 9). M2 = tax settings and home chart (10 to 11). M3 = paid unlock, sync, release (12 to 13).
 

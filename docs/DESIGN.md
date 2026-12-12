@@ -1,0 +1,242 @@
+# Invoice Bird design
+
+The design for Invoice Bird, an iPhone app for sole traders to manage clients, make invoices, render them to PDF on the device and email them. Read this with `docs/BUILD_PLAN.md`: the plan says what to build in which order, and this file says what each screen looks like and how it behaves. Board names in the plan's brackets (for example `[InvoiceEditor]`) are the screenshots in `docs/design/`.
+
+Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this file and a screenshot disagree, this file wins.
+
+## Screenshots
+
+`docs/design/<Board>.png` shows the first screenful of each board at iPhone size (390 × 844 pt). `<Board>Dark.png` is the same screen in dark mode. Screens that scroll continue below the picture; this file lists everything on them. The pictures use a stand-in font: the app uses SF Pro Rounded for headings and numbers and SF Pro for text. The bar chart and some sample data are illustrative.
+
+| Board | What it shows |
+| --- | --- |
+| Onboarding, OnboardingDark | Welcome screen (step 0) |
+| OnboardBusiness | Your business: Continue stays off until the name is filled |
+| OnboardBusinessNumbers | Your business: invoice numbers continuing from another app |
+| OnboardBusinessError | Field error on email, shown after leaving the field |
+| OnboardCountry, OnboardCountryDark | Choose country |
+| OnboardTax, OnboardTaxDark | Tax step, empty (Australia) |
+| OnboardTaxFilled | Tax step with two rates (UK) |
+| OnboardTaxCA | Tax step, Canada, GST + PST as one two-part rate |
+| OnboardTaxUnreg | Tax step, not registered |
+| OnboardTaxError | Rate over 100%, rate with no name |
+| OnboardDone | You're all set |
+| Invoices, InvoicesDark | Home: income chart and invoice list |
+| InvoiceEditor, InvoiceEditorDark | New invoice |
+| ItemEdit, ItemEditDark | Add item sheet |
+| InvoiceDetail, InvoiceDetailDark | Invoice with PDF preview |
+| SendSheet, SendSheetDark | Send: Apple Mail or another app |
+| Clients, ClientsDark | Clients list |
+| ClientEdit, ClientEditDark | New client |
+| Settings, SettingsDark | Settings, free user |
+| SettingsPremium, SettingsPremiumDark | Settings, Premium user |
+| BusinessProfile, BusinessProfileDark | Your business |
+| LogoCrop, LogoCropDark | Adjust logo |
+| TaxSettings | Settings > Tax |
+| RateEdit, RateEditDark | Edit tax rate |
+| RateEditCA | New rate with two parts |
+| TemplatePicker, TemplatePickerDark | Template and accent colour, free user |
+| TemplatePickerPremium | Template and accent colour, Premium user |
+| Premium, PremiumDark | Premium screen |
+| PremiumLimit | Premium screen after the free monthly limit |
+| PremiumThanks, PremiumThanksDark | You're Premium (after purchase or restore) |
+| PDF | Classic PDF, US Letter |
+| TemplatesLogo | All 6 PDF templates with a logo |
+
+## Product scope
+
+- iPhone only, iOS 27.0 minimum, English only, App Store release.
+- Everything stays on the device. No account, no server. iCloud sync is a Premium feature.
+- In v1: clients, invoices with many line items, QuickBooks-style tax, derived status, on-device PDF with 6 templates, email with the PDF attached, income chart, one-time Premium purchase.
+- Not in v1: online payments, estimates or quotes, recurring invoices, partial payments, saved items catalog, Import from Contacts, iPad and Mac layouts, accounting exports, Family Sharing for Premium.
+- The design overview once listed a discount field. No screen has one, so there is no discount in v1 unless Spencer adds it.
+
+## Visual style
+
+- Look: "dark premium". Full light and dark modes that follow the system. The PDF is always light.
+- Type: SF Pro Rounded for headings and numbers, SF Pro for text. Both are system fonts, so Dynamic Type works and nothing is bundled.
+- Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode.
+- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green.
+- Cards are rounded grouped sections; rows inside are separated by hairlines.
+
+## Buttons and controls (iOS 27 Liquid Glass)
+
+- **Bar and sheet header buttons:** 44 pt glass circles. Back = chevron, Cancel = xmark (`.glass`), confirm (Save, Add, Done) = checkmark filled with the accent (`.glassProminent`), greyed when disabled. Two related actions share one glass capsule (Edit + ⋯).
+- **Main action:** one per screen, a full-width accent capsule (`.glassProminent`).
+- **Second action:** the same capsule with a neutral glass fill and the regular label colour. A destructive one has a red label on glass and always asks for confirmation (action sheet, destructive option first).
+- **In list rows:** actions have no background, just an accent label (red if destructive). Rows that push a screen show a chevron. Rows with a pull-down menu show ↕ (SwiftUI `Picker` with `.menu`).
+- Never: a white destructive button, a placeholder that looks like a number (no "–%"), copy that says something the app doesn't do.
+
+## Saving and validation
+
+- Nothing saves when a field loses focus.
+- Onboarding saves each step on its main button. If the app closes mid-setup it reopens at the unfinished step.
+- ✕ / ✓ sheets (New client, Edit rate, Add item, Adjust logo) save only on ✓; ✕ discards.
+- Settings toggles and menus save at once.
+- The invoice editor autosaves the draft.
+- Buttons enable and disable live as the user types, with one grey line under them saying what's missing. Tapping a grey button does nothing.
+- An empty required field is never red.
+- An invalid value shows its message under the field (red text with an ⓘ icon; rate and name fields also get a thin red outline) when the user leaves the field. It clears as soon as the value is valid. VoiceOver announces it.
+- Rules: business name required (trimmed). Email optional, but must look like an email if filled. Rate %: decimal keyboard, 0 to 100, up to 3 decimals. A rate name is required when a % is entered. A second part needs its own name and %. Setup needs at least one complete rate or "not registered".
+
+## Data model (SwiftData, CloudKit-safe)
+
+Every property optional or defaulted, every relationship optional, no unique constraints, `VersionedSchema` from the start.
+
+- **BusinessProfile:** name, email, phone, website, address (`PostalAddress`), taxID, logo (original image data + crop rect + processed image), countryCode, currencyCode, paperSize, numberPrefix, nextInvoiceNumber, defaultAmountsAre, defaultTaxRate, notRegistered, templateID, accentColor, defaultTermsDays, paymentDetails, sendMethod.
+- **Client:** name (company), contactName, email, phone, address (`PostalAddress`), taxID, notes, isArchived, createdAt, invoices (nullify).
+- **Invoice:** number, currencyCode, client, issueDate, dueDate, items (cascade), templateID (nil = follow Settings; frozen on send), amountsAre (exclusive, inclusive, noTax), notes, sentAt, paidAt, clientSnapshot (name and address, frozen on send), createdAt. Status is derived, never stored.
+- **LineItem:** description, quantity (Decimal), unitPrice (Decimal), unit, taxRate (optional link), taxName and taxPercent copied from the rate (totals and the PDF read only these; drafts follow the rate's current %, sent invoices are locked), sortIndex.
+- **TaxRate:** name, percent (Decimal), components (optional second part, name + %), isArchived. Delete only when no line uses it; otherwise archive.
+- **PostalAddress** (Codable struct): street, street2, city, state, postcode, countryCode, all optional. Field labels follow the country (Suburb and Postcode in AU, City and ZIP code in US, Town and Postcode in UK). The PDF prints it in local order with `CNPostalAddressFormatter` and leaves out the client's country when it matches the business.
+- Money is `Decimal`, never `Double`. Tax is rounded per line.
+- Currency: each invoice keeps the currency it was made in; Settings sets the default for new invoices. Totals never mix currencies: screens that sum across invoices (Outstanding, Overdue, the chart) group by currency.
+
+## Tax (QuickBooks style, users enter their own rates)
+
+- Each invoice has **Amounts are**: Exclusive of tax, Inclusive of tax, or No tax. Each line picks a tax rate from the user's list. Totals group tax by rate.
+- Exclusive: tax = amount × r. Inclusive: tax = amount × r / (1 + r). Rounded per line.
+- The app never supplies, suggests or checks a rate. No presets. Country only pre-fills the tax word (GST, VAT, HST, Sales tax, or "Tax"), which the user can edit. The % field always starts empty.
+- Country comes from the iPhone region (`Locale.current.region`) and currency from `Locale.current.currency`. No location permission. Changeable in setup and in Your business.
+- Two-part rates (Canada GST + PST or QST, India CGST + SGST): one rate with two parts, both charged on the pre-tax price (not compounded), each printed on its own PDF line. In setup, "+ Add a second part (e.g. PST/SGST)" appears only for CA and IN (a flag in code). Anyone can make a two-part rate in Settings > Tax > New rate.
+- Not registered: new invoices default to No tax and tax rows are hidden.
+- Wording: never imply the app knows rates. Help text: "Not sure? Check with your tax office or accountant."
+
+## Invoice status
+
+- Draft: no sentAt. Sent: sentAt, no paidAt. Overdue: Sent and past the due date (worked out when shown, no background job). Paid: paidAt.
+- Apple Mail reporting `.sent` sets sentAt. After the share sheet the app asks "Did you send INV-0042?" (Yes, mark as sent / Not yet).
+- ⋯ menu: Mark as sent / Mark as not sent. Mark paid asks for the date paid; Mark unpaid clears it.
+- Numbers QuickBooks style: assigned when the invoice is created (prefix + next number), editable, a warning on duplicates, and counting continues from the highest used.
+
+## Free and Premium
+
+- **Premium:** one non-consumable purchase, StoreKit 2 directly (no RevenueCat), US$19.99 (A$29.99), no subscription, no Family Sharing. Restore Purchases in Settings and on the Premium screen. Always show StoreKit's `displayPrice`.
+- Premium unlocks unlimited invoices, the 5 extra templates, accent colours on every template (Classic included), and iCloud sync and backup. Templates are never sold one by one. UI says "Premium", never "Paid".
+- **Free:** Classic template in black, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
+- The Premium screen opens from Settings, the template picker, and New invoice past the limit (limit version with "You've used your 2 free invoices for December."). It is never shown during setup.
+- Premium state: `Transaction.currentEntitlements` at launch (with a cached flag for a fast start) plus `Transaction.updates`. It follows the user to a new iPhone and goes away on refund (switch to local-only and keep all data).
+- After purchase or restore: a one-time You're Premium screen. Afterwards Premium is quiet: no counter, no Premium badges, no upsells, no badge anywhere else.
+
+## iCloud sync
+
+- One `makeContainer(sync:)`: same schema and same store file, `cloudKitDatabase: .none` for free users and `.private(containerID)` for Premium. Switching never moves or loses data.
+- Premium on a new phone: check the entitlement before onboarding. If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives.
+- Free reinstall: data only comes back from an iPhone backup; Settings says "Saved on this iPhone".
+- iCloud signed out or full: stay local and show the reason in Settings.
+- Two free phones that turn on Premium: merge, then de-duplicate the business profile and identical tax rates. The duplicate-number warning flags clashing invoice numbers.
+
+## Screens
+
+### First launch (not skippable, essentials only)
+
+Three steps with a page indicator, then a summary. No Skip. Only the business name and a tax choice are required.
+
+1. **Welcome** [Onboarding]: "Invoices done in a minute." Three perks: "Add your clients and items", "Make a PDF invoice on your iPhone", "Email it, then mark it paid when the money arrives". Main button Get started.
+2. **Your business** [OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError]: "This appears at the top of every invoice. You can change it later in Settings." Logo (optional, Add opens the Adjust logo sheet), Name (required), Email (optional), Country (from the iPhone region, tap to change [OnboardCountry]: "From your iPhone's region" first, then All countries with search), Currency (from the country). Invoice numbers: Prefix (default "INV-", can be blank) and Next number (default 0001, digits only, leading zeros kept) with a live preview, so people switching from another app can continue their sequence. No address in setup. Main button Continue saves.
+3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax segmented control. Your rates: Name (pre-filled tax word) and Rate % (empty), "Add another rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish setup saves.
+4. **You're all set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Tax, First invoice). Main button Create my first invoice; second button Go to Invoices.
+
+### Invoices (home) [Invoices]
+
+- Large title Invoices with a + button (New invoice).
+- Income card: "Collected", the headline total for the visible window (e.g. "$43,830", "Jan 2026 – Dec 2026 (so far)"), "This month $3,150" in the corner. Monthly bar chart (Swift Charts): 24+ months of data, 12 visible, scrolls horizontally and snaps to whole months (`chartScrollTargetBehavior` `.valueAligned` on day 1); the current month's bar is faded and labelled. No +% comparison. Totals by paidAt.
+- Under the chart: Outstanding, Overdue (red), Drafts.
+- Filter chips: All, Draft, Unpaid, Paid. Search.
+- Rows: status colour bar, client name, "INV-0042 · Sent · due 21 Dec" (overdue in red: "Overdue 9 days"; draft: "edited today"; paid: "Paid 28 Nov"), amount on the right.
+- Tab bar: Invoices, Clients, Settings.
+
+### New invoice [InvoiceEditor]
+
+- Header: ✕, "New Invoice", ✓.
+- Bill to: client row (initials, name, email, chevron) opening the client picker (archived clients hidden; New client inline).
+- Number (editable, duplicate warning), Issue date, Due ("Net 14 · 21 Dec 2026", from Payment terms, editable).
+- Template ↕: "Default (Classic)" or any template for this invoice only. Free users can pick Classic only; Premium templates show ★ and a See Premium note.
+- Amounts are: Exclusive / Inclusive / No tax segmented control.
+- Items: rows with description, "1 × $1,800.00 · Tax 10%", amount; reorder and delete; "+ Add item".
+- Totals: Subtotal, one tax line per rate, Total due.
+- Notes (default text e.g. "Thanks for your business. Payment by bank transfer.").
+- Autosaves as a draft. Past the free limit, + opens PremiumLimit instead.
+
+### Add item [ItemEdit]
+
+Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Description, Quantity stepper, Unit price, Unit, Tax rate menu (with "Manage tax rates…"), live "Amount (excl. tax)" and "Line total".
+
+### Invoice detail [InvoiceDetail]
+
+- Header: back, Edit + ⋯ in one capsule. ⋯ menu: Mark as sent / Mark as not sent, Delete (destructive, confirmed; on the free plan the confirmation says "It will still count as 1 of your 2 free invoices this month").
+- Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
+- Address hint while the business has no address: "Your address isn't on your invoices yet." with Add address (to Your business) and ✕ to dismiss for good.
+- PDF preview card: "Tap to preview the full PDF · Letter · 1 page".
+- Main button Send invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
+- Mark paid (asks for the date) / Mark unpaid.
+- Activity: Created, Sent, Paid with times.
+
+### Send [SendSheet]
+
+- Choice: Apple Mail ("Pre-filled, PDF attached, stays in this app") or Another email app ("Gmail, Outlook, Spark… via share sheet"). "Remember my choice (change in Settings)".
+- Mail composer: To = client email, Subject "Invoice INV-0042 from [Your Business]", body "Hi Northwind team, please find invoice INV-0042 for $2,610.00 attached, due 21 Dec 2026.", PDF "INV-0042 Northwind Studio.pdf".
+- If Mail isn't set up, fall back to the share sheet. After the share sheet: "Did you send INV-0042? The other app doesn't tell us whether the email went out." Yes, mark as sent / Not yet.
+
+### Clients [Clients, ClientEdit]
+
+- List with search and +. A client's detail shows their invoices and totals and "New invoice for this client".
+- New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
+- Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived link at the bottom of Clients, and can be unarchived. Their invoices stay in the list and the chart.
+- (The archive confirmation and Archived list aren't drawn yet; follow the button rules.)
+
+### Settings [Settings, SettingsPremium]
+
+- Your business row: logo, name, "Name, address, email, tax ID", chevron.
+- Premium card. Free: whole card taps to Premium; star, "Get Premium", one line "Unlimited invoices, all templates, iCloud sync", chevron, then "Free invoices this month 1 of 2" with a progress bar. Premium: star, "Invoice Bird Premium", "Active", then an iCloud sync switch with "Synced just now" (or the reason it can't sync, or "Saved on this iPhone").
+- Invoices: Number format (INV-0042), Currency, Amounts are, Tax (GST 10%, chevron to Tax), Payment terms (Net 14).
+- PDF & sending: Template (chevron to the picker), Paper size (Letter for US and Canada, A4 elsewhere by default), Send with (Apple Mail / other app).
+- Restore Purchases.
+
+### Your business [BusinessProfile]
+
+- Logo: "Shown at the top of every PDF". Add, or Adjust and Remove (Remove asks first).
+- Business: Name, Email, Phone, Website.
+- Address: Street, line 2, Suburb, State, Postcode, Country ↕ (country change also changes currency and the tax word for new rates; existing rates stay).
+- Tax: tax ID with the country's label (ABN, VAT number, GST number, EIN).
+- Payment details: bank, account name, BSB / IBAN, account number (printed on the PDF).
+
+### Adjust logo [LogoCrop]
+
+Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in the middle with a free-shape crop frame and pinch zoom; a transparent background shows as a checkerboard. "On your invoice" header preview below. Text buttons at the bottom: Reset, Remove background, Auto trim (both on by default). Remove background runs on the device: Vision `VNGenerateForegroundInstanceMaskRequest` for photos, colour-key for plain single-colour backgrounds. Auto trim removes plain or transparent margins. Keep the original image and crop rect so it can be adjusted again. Free for everyone.
+
+### Settings > Tax [TaxSettings, RateEdit, RateEditCA]
+
+- Country (read-only here: "Change it in Your business. It sets your currency. Your rates stay as they are.").
+- "I'm not registered for GST" toggle.
+- Defaults for new invoices: Prices are menu, Default rate menu (the only place the default is chosen). "You can still change these on any invoice or item."
+- Your tax rates list, Add a rate, Archived section (with Restore).
+- Edit rate (✕ / ✓): Name ("Shown on invoices next to the tax amount."), Rate %, optional second part. A used rate shows "Used on 14 invoices. Changing the % won't affect invoices you've already sent." and Archive this rate (red, confirmed). An unused rate can be deleted.
+
+### Template and colour [TemplatePicker, TemplatePickerPremium]
+
+- Templates: Classic (free), Modern, Minimal, Bold, Elegant, Compact (★ Premium). Large preview of the selected template.
+- Free users: a one-line banner "One Premium upgrade unlocks every template" with See Premium. Premium templates can be previewed but not chosen.
+- Accent colour: 5 preset swatches plus a rainbow custom circle that opens SwiftUI `ColorPicker` (no opacity). No box around the swatches.
+- Free users on Classic see the swatches with Ink selected; tapping another colour shows the alert "<Colour> is a Premium colour" with See Premium / Not now.
+- Colours with contrast under 3:1 on white are darkened on the PDF for text and rules.
+- The template and colour are frozen on sent invoices.
+
+### Premium [Premium, PremiumLimit, PremiumThanks]
+
+- Premium: "Invoice Bird Premium", "Everything, with one purchase. No subscription." Benefits: Unlimited invoices ("Create as many as you need. Free includes 2 new invoices a month."), All 6 templates (plus accent colours on every template, Classic included), iCloud sync and backup ("Your invoices and clients on all your Apple devices, and safe if you change phones."). Main button with displayPrice (falls back to "Get Premium"). "One-time purchase. Price shown in your App Store currency." Restore Purchases.
+- PremiumLimit: the same, headed "You've used your 2 free invoices for December."
+- You're Premium: "Now unlocked" list (Unlimited invoices, All 6 templates with Choose, iCloud sync and backup with live status), Done. "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." Versions for Restore and for iCloud turned off.
+
+### PDF [PDF, TemplatesLogo]
+
+- SwiftUI `InvoicePDFView` rendered with `ImageRenderer` into a `CGContext` PDF. Letter or A4. Always light. Multi-page when lines overflow ("Page 1 of 2").
+- Prints: logo and business name, address, email, phone, website, tax ID with its label; "INVOICE" and the number; Bill to (from the client snapshot); Issued, Due, Amount due; lines (Description, Qty, Rate, Tax, Amount); "Amounts are exclusive of tax" (or inclusive); Subtotal, one tax line per rate ("Tax 10% on $1,800.00"; two-part rates print each part); Total; Payment details; Notes. Empty fields are left out, never printed as blanks.
+- Logo slot per template; the logo scales to fit, nothing else moves. No logo: the business name fills the slot. The name is always printed as text too. Classic and Minimal: logo top left, name below. Compact: small logo inline with the name. Elegant: centred. Modern: logo on white with a thin accent strip under the header. Bold: logo on a white tile inside the colour block.
+
+## Wording rules
+
+- Never imply the app knows or checks tax rates.
+- Never imply automatic payment tracking ("Email it, then mark it paid when the money arrives").
+- Say "Premium", never "Paid version".
+- Destructive confirmations say exactly what happens.
