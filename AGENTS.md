@@ -1,0 +1,160 @@
+# Project: Invoice Bird
+
+## Quick Reference
+- **Platform**: iOS 27+
+- **Language**: Swift 6.4
+- **UI Framework**: SwiftUI
+- **Architecture**: MVVM with @Observable
+- **Minimum Deployment**: iOS 27.0
+- **Package Manager**: Swift Package Manager
+- **Data and purchases**: SwiftData (CloudKit-compatible from day one), StoreKit 2
+- **Device and language**: iPhone only, portrait only, English only
+- **Tests**: Swift Testing, test-first for every InvoiceKit task
+
+## Build plan
+- The plan is docs/BUILD_PLAN.md. Read it before starting work and follow it phase by phase.
+- Keep it up to date when plans change, and tick tasks off when done.
+- Work on main. No branches, PRs, CI or UI tests.
+- Never commit or push until Spencer explicitly says so. When work is done, show what changed and suggest a commit message, then wait. Approval covers that one commit only.
+
+## Project Generation (XcodeGen)
+This project uses XcodeGen. `project.yml` is the source of truth for the Xcode project, Info keys, entitlements, and the shared scheme. Generated files are gitignored — never edit them.
+
+XcodeGen writes `project.pbxproj`, `InvoiceBird/Info.plist`, `InvoiceBird/InvoiceBird.entitlements`, the shared scheme, and the inner workspace stub. The Swift package lockfile under `InvoiceBird.xcodeproj/` stays committed.
+
+- **Add a new file**: place the `.swift` file in the correct directory under `InvoiceBird/` or `InvoiceBirdTests/`, then run `xcodegen generate`
+- **Regenerate after pulling**: run `xcodegen generate` if the project fails to open or build after a pull that changed `project.yml`
+- **Info keys**: put nested or custom keys in `info.properties` (App Transport Security, fonts, background modes, and the version keys below). Put keys Xcode actually merges from build settings in `INFOPLIST_KEY_*`. Do not put `MARKETING_VERSION` or `CURRENT_PROJECT_VERSION` values in `project.yml`: they live in `Configuration/Base.xcconfig`, where CI writes `MARKETING_VERSION`. Because XcodeGen writes an explicit `Info.plist`, `info.properties` must map `CFBundleShortVersionString` to `$(MARKETING_VERSION)` and `CFBundleVersion` to `$(CURRENT_PROJECT_VERSION)`; otherwise the plist hard-codes 1.0 and CI's version is ignored. `ProjectConfigurationTests` checks this.
+
+## Localized strings
+
+The app is English only, but user-facing text still goes through localized APIs (`Text("…")`,
+`String(localized:)`) so it can be translated later.
+
+The app target sets `SWIFT_EMIT_LOC_STRINGS: YES` in `project.yml`. **Do not remove it.** Xcode's app
+template sets it; XcodeGen does not. Without it the compiler emits no `.stringsdata`, so a string catalog
+would see no extracted keys and silently mark every string stale. `ProjectConfigurationTests` fails if the
+setting goes.
+
+There is no `Localizable.xcstrings` yet. The phase that adds the first real UI strings adds the catalog
+(`InvoiceBird/Resources/Localizable.xcstrings`) and a test that fails when a key used in source is missing
+from it or marked stale. Then:
+
+- Store the catalog as Xcode writes it (Xcode's key order, no trailing newline). The pre-commit hook runs
+  `Scripts/normalize-string-catalog.swift` when the catalog is staged, so a reorder-only diff is expected and
+  should be reviewed by keys and values, not line order.
+- Xcode updates the catalog on IDE builds only. After a CLI-only change, sync it by hand with
+  `xcstringstool sync InvoiceBird/Resources/Localizable.xcstrings --stringsdata <file>…`, passing the app
+  target's `.stringsdata` files from the build's `Intermediates.noindex`. The file passed must be named
+  `Localizable.xcstrings`.
+- Write plurals by hand in the catalog (`variations.plural` with `one` and `other`).
+
+## XcodeBuildMCP Integration
+**IMPORTANT**: This project uses XcodeBuildMCP for all Xcode operations.
+- Build: `mcp__xcodebuildmcp__build_sim` (or `build_run_sim` to launch it)
+- Test: `mcp__xcodebuildmcp__test_sim`
+- Clean: `mcp__xcodebuildmcp__clean`
+- Simulator: `iPhone 18 Pro` on iOS 27.0. The older iOS 26.5 simulators can't run the app.
+
+**Always pass `-collect-test-diagnostics never` when running tests** — as an extra argument to the
+XcodeBuildMCP test tool, or directly on `xcodebuild test`. By default `xcodebuild` collects simulator
+diagnostics (`simctl diagnose`) whenever a test fails, and with Xcode 27.1 that step intermittently stalls
+until its 600-second timeout, so a failing run takes ten minutes to report. Passing runs are unaffected.
+
+## Project Structure
+
+Business logic (money, tax, status, numbering, the free limit) lives in the local `InvoiceKit` Swift package
+with no UI imports. Test it on the Mac with `cd InvoiceKit && swift test`; the `InvoiceBird` scheme's test
+action runs its tests too. The bundle ID is `com.spencerfeng.invoicebird` and the iCloud container is
+`iCloud.com.spencerfeng.invoicebird`.
+
+```
+InvoiceKit/                 # Local Swift package: pure logic, Sources/ and Tests/
+InvoiceBird/
+├── App/                    # App entry point, App delegate
+├── Features/               # Feature modules
+│   ├── [FeatureName]/
+│   │   ├── Views/          # SwiftUI views
+│   │   ├── ViewModels/     # @Observable classes
+│   │   └── Models/         # Data models
+├── Core/                   # Shared utilities
+│   ├── Extensions/
+│   ├── Services/
+│   └── Networking/
+├── Resources/              # Assets, Localizations
+└── Tests/
+```
+
+## Testing Requirements
+- Comprehensive unit tests for all ViewModels
+- Use Swift Testing framework (`@Test`, `#expect`)
+- Test-first for InvoiceKit: write the failing test, then the code
+- No UI tests, and none are to be added — there is no UI test target and `NoUITestsTests` fails if one appears
+- Minimum 95% code coverage for business logic (InvoiceKit). The scheme gathers coverage for the app and
+  InvoiceKit; check it with `mcp__xcodebuildmcp__get_coverage_report`
+- Screens are checked with SwiftUI previews in light and dark
+
+## SwiftUI Previews
+
+Give every screen a `#Preview`, and check it in light and dark.
+
+When preview-only sample data exists (for example an in-memory SwiftData container compiled in Debug only),
+**wrap every `#Preview` that uses it in `#if DEBUG … #endif`.** Release builds compile `#Preview` blocks too, so
+an unwrapped one fails the Release build. Check with:
+
+```bash
+xcodebuild -project InvoiceBird.xcodeproj -scheme InvoiceBird -configuration Release \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+## Code Style (SwiftFormat + SwiftLint)
+
+Install via Homebrew: `brew install swiftformat swiftlint`
+
+Config: `.swiftformat` and `.swiftlint.yml` at the repo root. Applies to `InvoiceBird/`, `InvoiceBirdTests/` and `InvoiceKit/`.
+
+**Before committing Swift changes**, format then lint:
+
+```bash
+swiftformat InvoiceBird InvoiceBirdTests InvoiceKit
+swiftlint
+```
+
+Useful variants:
+
+- Check formatting without writing: `swiftformat InvoiceBird InvoiceBirdTests InvoiceKit --lint` (the `--lint` flag must follow the paths)
+- SwiftLint auto-fix (safe fixes only): `swiftlint --fix`
+- Fail on warnings: `swiftlint --strict` (also enabled in `.swiftlint.yml`)
+
+**Git pre-commit hook** (normalizes the string catalog, once there is one, when it is staged; formats and lints staged `.swift`
+files under `InvoiceBird/`, `InvoiceBirdTests/` and `InvoiceKit/`, skipping those steps when none are staged):
+
+```bash
+./Scripts/install-git-hooks.sh   # once per clone
+```
+
+See `README.md` for full usage details.
+
+## Git Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) for **all** git commits in this repo.
+
+Format:
+
+```
+type(optional-scope): short imperative summary
+```
+
+Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`.
+
+Examples:
+
+```
+feat(editor): add line item quantity field
+fix(tax): round inclusive tax per line
+chore: update SwiftLint configuration
+```
+
+## Issue tracker
+
+Issues live in GitHub Issues for this repo (use the `gh` CLI).

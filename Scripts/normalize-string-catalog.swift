@@ -5,7 +5,7 @@ import Foundation
 // two orderings. Xcode and `xcstringstool` disagree: the tool sorts keys by byte value, Xcode sorts
 // them case-insensitively with punctuation-only keys first, the order Finder uses. Whichever wrote
 // last leaves the file dirty against the other, and a permanently dirty file is one people discard
-// without reading. See "String catalog" in Agents.md.
+// without reading. See "Localized strings" in AGENTS.md.
 //
 // Entries are moved as raw text rather than re-serialised, so every byte inside an entry survives —
 // escaping, key order within an entry, and the blank line Xcode leaves inside an empty one. Keys are

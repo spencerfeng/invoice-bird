@@ -21,7 +21,7 @@ catalog="InvoiceBird/Resources/Localizable.xcstrings"
 
 # The catalog is stored in Xcode's collation. `xcstringstool sync` writes a different one, so a
 # hand-sync would otherwise commit the whole file reordered. Normalizing here means either writer
-# can touch it and the diff still shows only what changed. See "String catalog" in Agents.md.
+# can touch it and the diff still shows only what changed. See "Localized strings" in AGENTS.md.
 if [[ -n "$(staged_files "$catalog" | tr -d '\0')" && -f "$catalog" ]]; then
   require_command swift "Install the Xcode command line tools: xcode-select --install"
 
@@ -30,13 +30,13 @@ if [[ -n "$(staged_files "$catalog" | tr -d '\0')" && -f "$catalog" ]]; then
   git add -- "$catalog"
 fi
 
-# SwiftFormat and SwiftLint cover the app and test sources only. See "Code Style" in Agents.md.
+# SwiftFormat and SwiftLint cover the app, its tests and the InvoiceKit package. See "Code Style" in AGENTS.md.
 swift_files=()
 while IFS= read -r -d '' file; do
   if [[ -f "$file" ]]; then
     swift_files+=("$file")
   fi
-done < <(staged_files 'InvoiceBird/*.swift' 'InvoiceBirdTests/*.swift')
+done < <(staged_files 'InvoiceBird/*.swift' 'InvoiceBirdTests/*.swift' 'InvoiceKit/*.swift')
 
 if ((${#swift_files[@]} == 0)); then
   exit 0
