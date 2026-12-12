@@ -1,0 +1,34 @@
+import Foundation
+import Testing
+
+/// Guards on the project configuration that an incremental build would otherwise hide. See AGENTS.md.
+struct ProjectConfigurationTests {
+    @Test func `app target emits localizable strings`() throws {
+        let lines = try RepoFile.meaningfulLines("project.yml")
+        #expect(lines.contains("SWIFT_EMIT_LOC_STRINGS: YES"))
+    }
+
+    @Test func `iCloud container is named after the bundle id`() throws {
+        let bundleID = try #require(Bundle.main.bundleIdentifier)
+        let entitlementsURL = RepoFile.root.appending(path: "InvoiceBird/InvoiceBird.entitlements")
+        let entitlements = try #require(
+            NSDictionary(contentsOf: entitlementsURL) as? [String: Any],
+            "Run xcodegen generate to write the entitlements",
+        )
+        let containers = entitlements["com.apple.developer.icloud-container-identifiers"] as? [String]
+        #expect(containers == ["iCloud.\(bundleID)"])
+        #expect(entitlements["com.apple.developer.icloud-services"] as? [String] == ["CloudKit"])
+    }
+
+    @Test func `app version comes from the xcconfig`() throws {
+        let xcconfig = try RepoFile.meaningfulLines("Configuration/Base.xcconfig")
+        func setting(_ name: String) -> String? {
+            xcconfig.first { $0.hasPrefix("\(name) =") }?
+                .dropFirst(name.count + 2)
+                .trimmingCharacters(in: .whitespaces)
+        }
+        let info = Bundle.main.infoDictionary ?? [:]
+        #expect(info["CFBundleShortVersionString"] as? String == setting("MARKETING_VERSION"))
+        #expect(info["CFBundleVersion"] as? String == setting("CURRENT_PROJECT_VERSION"))
+    }
+}

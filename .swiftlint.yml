@@ -4,6 +4,9 @@
 included:
   - InvoiceBird
   - InvoiceBirdTests
+  - InvoiceKit/Package.swift
+  - InvoiceKit/Sources
+  - InvoiceKit/Tests
 
 excluded:
   - DerivedData
