@@ -52,3 +52,38 @@ let quebec = TaxRateParts(components: [
     TaxComponent(name: "GST", percent: dec("5")),
     TaxComponent(name: "QST", percent: dec("9.975")),
 ])
+
+let sydney: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Australia/Sydney") ?? .gmt
+    return calendar
+}()
+
+/// Midday on a calendar day in Sydney, e.g. `day("2026-12-21")`.
+func day(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) -> Date {
+    let parts = text.split(separator: "-").compactMap { Int($0) }
+    guard
+        parts.count == 3,
+        let date = sydney.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    else {
+        Issue.record("Not a day: \(text)", sourceLocation: sourceLocation)
+        return .distantPast
+    }
+    return date
+}
+
+/// A moment in Sydney, e.g. `sydneyTime("2026-12-21T23:59")`.
+func sydneyTime(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) -> Date {
+    let formatter = DateFormatter()
+    formatter.calendar = sydney
+    formatter.timeZone = sydney.timeZone
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+    guard let date = formatter.date(from: text) else {
+        Issue.record("Not a time: \(text)", sourceLocation: sourceLocation)
+        return .distantPast
+    }
+    return date
+}
+
+let australia = Locale(identifier: "en_AU")

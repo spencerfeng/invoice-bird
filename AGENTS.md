@@ -98,7 +98,9 @@ InvoiceBird/
 
 Give every screen a `#Preview`, and check it in light and dark.
 
-When preview-only sample data exists (for example an in-memory SwiftData container compiled in Debug only),
+Give previews sample data with `.modelContainer(AppModelContainer.preview)`: an in-memory store (never synced)
+matching the design boards, with an Australian business, five clients and an invoice in every status. It lives in
+`Core/Models/AppModelContainer+Preview.swift` and is compiled in Debug only, so
 **wrap every `#Preview` that uses it in `#if DEBUG … #endif`.** Release builds compile `#Preview` blocks too, so
 an unwrapped one fails the Release build. Check with:
 
