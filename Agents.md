@@ -8,6 +8,11 @@
 - **Minimum Deployment**: iOS 27.0
 - **Package Manager**: Swift Package Manager
 
+## Build plan
+- The plan is docs/BUILD_PLAN.md. Read it before starting work and follow it phase by phase.
+- Keep it up to date when plans change, and tick tasks off when done.
+- Commit and push straight to main. No branches, PRs, CI or UI tests.
+
 ## Project Generation (XcodeGen)
 This project uses XcodeGen. `project.yml` is the source of truth for the Xcode project, Info keys, entitlements, and the shared scheme. Generated files are gitignored — never edit them.
 
