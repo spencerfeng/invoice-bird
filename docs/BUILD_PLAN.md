@@ -32,24 +32,27 @@ Done when: an empty app launches in the simulator and the tests pass locally.
 
 Tests: AU 10% inclusive and exclusive, UK 20%, exempt 0%, mixed rates on one invoice, rounding edge cases (0.005), Quebec GST 5% + QST 9.975%, empty invoice, zero quantity.
 
-## Phase 2: Data model (M)
+## Phase 2: Data model (M) — ✅ done 2026-12-13 (sync on a real device still to check by hand)
 
-1. SwiftData models: `BusinessProfile` (country, currency, notRegistered, default Prices are, default rate, address, template, accent colour), `Client`, `Invoice`, `LineItem`, `TaxRate` (name, percent, isArchived, optional second part via components). Follow CloudKit's rules from day one even though free users never sync: every property optional or defaulted, every relationship optional, no unique constraints. Otherwise Premium users crash when sync turns on.
-2. `LineItem` copies the rate's name and its parts (`TaxRateParts`: name and percent of each part, so a Quebec line keeps GST and QST); `Invoice.markSent()` locks them and stores `clientSnapshot` and template.
-3. Derived status: Draft, Sent, Overdue (sent and past due), Paid. `markPaid(date)`, `markUnpaid()`, `markSent()`, `markNotSent()`.
-4. `PostalAddress` Codable struct used by BusinessProfile and Client: street, street2, city, state, postcode, countryCode, all optional. Formatted for the PDF with CNPostalAddressFormatter in local order; the client's country is left out when it matches the business.
-5. Invoice numbering: next number at creation (prefix + padded counter), editable, duplicate check.
-6. Rate rules: archive a used rate instead of deleting; default rate points at a rate; rate % validated (0 to 100, up to 3 decimals).
-7. One `makeContainer(sync: Bool)` factory: same schema and same store file either way, `cloudKitDatabase: .none` when off and `.private(container id)` when on, so switching never moves or loses data. Use a `VersionedSchema` and migration plan from the first model. A debug-only switch turns sync on, so sync is tested on two devices throughout development, not just in phase 12.
-8. In-memory container factory for tests and previews, with sample data.
+1. [x] SwiftData models: `BusinessProfile` (country, currency, notRegistered, default Prices are, default rate, address, template, accent colour), `Client`, `Invoice`, `LineItem`, `TaxRate` (name, percent, isArchived, optional second part via components). Follow CloudKit's rules from day one even though free users never sync: every property optional or defaulted, every relationship optional, no unique constraints. Otherwise Premium users crash when sync turns on.
+2. [x] `LineItem` copies the rate's parts (`TaxRateParts`: name and percent of each part, so a Quebec line keeps GST and QST); `Invoice.markSent()` locks them and stores `clientSnapshot` and template.
+3. [x] Derived status: Draft, Sent, Overdue (sent, and the due date has passed: due 21 Dec is Overdue from 22 Dec), Paid, Void (checked first). `markPaid(date)`, `markUnpaid()`, `markSent()`, `markNotSent()`, `void()`: drafts can be deleted, sent invoices only voided, paid invoices neither.
+4. [x] `PostalAddress` Codable struct used by BusinessProfile and Client: street, street2, city, state, postcode, countryCode, all optional. Formatted for the PDF with CNPostalAddressFormatter in local order; the client's country is left out when it matches the business.
+5. [x] Invoice numbering: next number at creation (prefix + padded counter, leading zeros kept), editable, duplicate check. Next = max(stored next number, highest existing number with the same prefix + 1); creating an invoice moves the stored number on, so deleted or voided numbers are never reused.
+6. [x] Rate rules: archive a used rate instead of deleting; default rate points at a rate; rate % validated (0 to 100, up to 3 decimals).
+7. [x] One `makeContainer(sync: Bool)` factory: same schema and same store file either way, `cloudKitDatabase: .none` when off and `.private(container id)` when on, so switching never moves or loses data. Use a `VersionedSchema` and migration plan from the first model. A debug-only switch turns sync on, so sync is tested on two devices throughout development, not just in phase 12.
+8. [x] In-memory container factory for tests and previews, with sample data: `AppModelContainer.preview` (Debug only) matches the boards, with an invoice in every status.
 
-Tests: the container opens with sync off and on against the same data, status transitions and overdue by date, number increments and duplicates, editing a rate never changes a sent invoice, archive vs delete, rate validation.
+Review fixes (2026-12-13): new invoices take the business's currency, Amounts are and payment terms; a hand-typed number stays used after deletion (`Invoice.renumber(to:settings:)`); creating an invoice and removing a rate save at once; only drafts can be deleted (`Invoice.delete(from:)`). Notes: the status, action, numbering and rate-input rules live in InvoiceKit (`InvoiceStatus`, `InvoiceAction`, `InvoiceNumbering`, `TaxRateInput`); the SwiftData models in `InvoiceBird/Core/Models` call them. A line's tax shows its rate's current parts while the invoice is a draft and a frozen copy once sent (lines added or re-rated after sending freeze then; set a line's rate with `setTaxRate`); sending also freezes the client snapshot, template and colour in `sentWith`, and Mark as not sent releases them. SwiftData keeps `Decimal` exact through a save (tested). Turn sync on in Debug builds with the `-DebugSyncEnabled YES` launch argument.
+
+Tests: sync on and off build configurations for the same store file, differing only in iCloud (opening with sync on is checked by hand on a device with the debug switch, since it needs an iCloud account), the container opens and saves, status transitions and overdue by date (due today is not overdue), void rules, number increments, hand-typed higher numbers, no reuse after delete, duplicates, editing a rate never changes a sent invoice, archive vs delete, rate validation.
 
 ## Phase 3: Country and tax word (S)
 
 1. Country and currency from `Locale.current`, changeable by the user.
 2. A small table in code mapping country to tax word (GST, VAT, Sales tax, or Tax), "not registered" wording, and the PDF title for a registered business: "Tax Invoice" for AU (the ATO requires the document to show it is intended to be a tax invoice), "INVOICE" everywhere else and whenever the business is not registered (NZ dropped its tax invoice requirement on 1 April 2023). No rates: the user always enters their own.
-3. `TaxSetup`: turns what the user typed in onboarding into TaxRate records and sets the first as default (or sets No tax if not registered).
+3. Setting the country also sets the paper size default (`PaperSize.default(forCountry:)`).
+4. `TaxSetup`: turns what the user typed in onboarding into TaxRate records and sets the first as default (or sets No tax if not registered).
 
 Tests: tax word per country with fallback to "Tax", PDF title per country and registration, unknown region, empty or invalid % rejected, several rates with the first as default, not registered.
 
@@ -89,11 +92,11 @@ Tests: number assigned at creation, due date from payment terms, totals by rate,
 ## Phase 8: Invoice list and detail (M) \[Invoices, InvoiceDetail\]
 
 1. List with status filter, search, status colour bars, overdue highlight, and summary tiles (Outstanding, Overdue, Drafts). Overdue is worked out from the due date when shown, with no background job.
-2. Detail: PDF preview, Send invoice, Share PDF, Duplicate, Activity (created, sent, paid), Mark paid (asks for the date paid), Mark unpaid, ⋯ menu (Mark as sent / not sent, Delete draft). While the business has no address, a dismissible "Your address isn't on your invoices yet. Add address" hint links to Your business. On the free plan the delete confirmation says the invoice still counts toward this month.
+2. Detail: PDF preview, Send invoice, Share PDF, Duplicate, Activity (created, sent, paid), Mark paid (asks for the date paid), Mark unpaid, ⋯ menu (Mark as sent / not sent, Delete for drafts, Void invoice for sent invoices; paid invoices offer neither). While the business has no address, a dismissible "Your address isn't on your invoices yet. Add address" hint links to Your business. On the free plan the delete and void confirmations say the invoice still counts toward this month.
 
 Outstanding and Overdue are summed per currency (an invoice keeps the currency it was made in, and Settings can change the default), showing one figure per currency.
 
-Tests: status filters, Outstanding and Overdue totals (including two currencies), overdue by date, Mark paid and unpaid, Duplicate copies lines but gets a new number and no sent or paid dates.
+Tests: status filters (void under All only), Outstanding and Overdue totals (including two currencies, leaving out void invoices), overdue by date, Mark paid and unpaid, Duplicate copies lines but gets a new number and no sent or paid dates.
 
 ## Phase 9: PDF and sending (L) \[PDF, TemplatePicker, SendSheet\]
 
@@ -146,7 +149,7 @@ Accessibility (Dynamic Type, VoiceOver labels), empty and error states, app icon
 | --- | --- | --- |
 | 0 Setup ✅ | S | — |
 | 1 Calculator ✅ | M | 0 |
-| 2 Data model | M | 1 |
+| 2 Data model ✅ | M | 1 |
 | 3 Country and tax word | S | 2 |
 | 4 Shell | M | 0 |
 | 5 First launch | M | 3, 4 |
@@ -175,3 +178,11 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Decided (Spencer, 2026-12-12): money totals never mix currencies; screens that sum across invoices group by currency.
 - Decided (Spencer, 2026-12-13): the PDF's per-line tax column shows the rate's name ("GST", "GST free", "GST + QST") under the country's tax word, like QuickBooks Australia; the % and amounts are in the totals rows, each with the before-tax amount it was charged on.
 - Decided (Spencer, 2026-12-13): Australian businesses registered for GST get the title "Tax Invoice"; everyone else gets "INVOICE".
+- Decided (Spencer, 2026-12-13): next invoice number = the higher of the stored next number (set in setup, moved on by every invoice created) and the highest existing number with the same prefix + 1. Deleted or voided numbers are never reused, as in QuickBooks and Xero.
+- Decided (Spencer, 2026-12-13): drafts can be deleted; sent invoices can only be voided (kept, greyed, out of all totals, number still taken, PDF stamped VOID); paid invoices can be neither until marked unpaid. Voiding never gives a free slot back. Void screens aren't drawn yet.
+- Decided (Spencer, 2026-12-13): an invoice due 21 Dec turns Overdue on 22 Dec, in the user's time zone.
+- Decided (Spencer, 2026-12-13): iCloud sync is unit-tested by configuration; opening with sync on is checked by hand on a device.
+- Decided (Spencer, 2026-12-13): Mark paid is for sent and overdue invoices only, so a paid invoice always had its details frozen. Mark as not sent makes it a draft again that follows the current client, rates, template and colour.
+- Decided (Spencer, 2026-12-13): a sent invoice freezes a snapshot of everything Bill to prints (name, contact, email, address, tax ID), the template and the colour; the business's own details are not frozen, as in QuickBooks.
+- Decided (Spencer, 2026-12-13): invoices carry a stable UUID and an updatedAt from the first schema; the logo's Remove background and Auto trim switches are stored.
+- Decided (Spencer, 2026-12-13): deleting or archiving the default rate clears the default; Settings > Tax asks for a new one.

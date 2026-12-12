@@ -2,7 +2,7 @@
 
 The design for Invoice Bird, an iPhone app for sole traders to manage clients, make invoices, render them to PDF on the device and email them. Read this with `docs/BUILD_PLAN.md`: the plan says what to build in which order, and this file says what each screen looks like and how it behaves. Board names in the plan's brackets (for example `[InvoiceEditor]`) are the screenshots in `docs/design/`.
 
-Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this file and a screenshot disagree, this file wins.
+Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this file and a screenshot disagree, this file wins.
 
 ## Screenshots
 
@@ -56,7 +56,7 @@ Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this 
 - Look: "dark premium". Full light and dark modes that follow the system. The PDF is always light.
 - Type: SF Pro Rounded for headings and numbers, SF Pro for text. Both are system fonts, so Dynamic Type works and nothing is bundled.
 - Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode.
-- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green.
+- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed).
 - Cards are rounded grouped sections; rows inside are separated by hairlines.
 
 ## Buttons and controls (iOS 27 Liquid Glass)
@@ -83,11 +83,11 @@ Design decisions here were made with Spencer between 7 and 12 Dec 2026. If this 
 
 Every property optional or defaulted, every relationship optional, no unique constraints, `VersionedSchema` from the start.
 
-- **BusinessProfile:** name, email, phone, website, address (`PostalAddress`), taxID, logo (original image data + crop rect + processed image), countryCode, currencyCode, paperSize, numberPrefix, nextInvoiceNumber, defaultAmountsAre, defaultTaxRate, notRegistered, templateID, accentColor, defaultTermsDays, paymentDetails, sendMethod.
+- **BusinessProfile:** name, email, phone, website, address (`PostalAddress`), taxID, logo (original image data + crop rect + processed image, plus the Remove background and Auto trim switches), countryCode, currencyCode, paperSize (starts as Letter for US and CA, A4 elsewhere), numberPrefix, nextInvoiceNumber, defaultAmountsAre, defaultTaxRate, notRegistered, templateID, accentColor, defaultTermsDays, paymentDetails, sendMethod.
 - **Client:** name (company), contactName, email, phone, address (`PostalAddress`), taxID, notes, isArchived, createdAt, invoices (nullify).
-- **Invoice:** number, currencyCode, client, issueDate, dueDate, items (cascade), templateID (nil = follow Settings; frozen on send), amountsAre (exclusive, inclusive, noTax), notes, sentAt, paidAt, clientSnapshot (name and address, frozen on send), createdAt. Status is derived, never stored.
-- **LineItem:** description, quantity (Decimal), unitPrice (Decimal), unit, taxRate (optional link), the rate's name and parts copied from the rate (InvoiceKit's `TaxRateParts`: the name and % of each part, so a GST + QST line keeps both; totals and the PDF read only these; drafts follow the rate's current parts, sent invoices are locked), sortIndex.
-- **TaxRate:** name, percent (Decimal), components (optional second part, name + %), isArchived. Delete only when no line uses it; otherwise archive.
+- **Invoice:** id (a UUID, stable across devices and reinstalls, for the free-plan counter; not unique-constrained), number, currencyCode, client, issueDate, dueDate, items (cascade), templateID (the invoice's own choice; nil = follow Settings), amountsAre (exclusive, inclusive, noTax), notes, sentAt, paidAt, voidedAt, sentWith (frozen on send: the template, the accent colour and a client snapshot of everything Bill to prints: name, contact, email, address, tax ID), createdAt, updatedAt. Status is derived, never stored. A new invoice takes the business's currency, Amounts are (No tax when not registered) and payment terms. Business details (name, address, tax ID, logo, payment details) are not frozen: a sent invoice's PDF shows the business as it is now, as QuickBooks does.
+- **LineItem:** itemDescription (SwiftData models can't use `description`), quantity (Decimal), unitPrice (Decimal), unit, taxRate (optional link), frozenTaxParts (InvoiceKit's `TaxRateParts`, the name and % of each part, so a GST + QST line keeps both), sortIndex. A draft's line follows its rate as it is now; on a sent invoice the line uses only its frozen parts (none = no tax), frozen when the invoice is sent, or when a line is added or its rate picked after that.
+- **TaxRate:** name, percent (Decimal), secondPart (optional, name + %), isArchived. Delete only when no line uses it; otherwise archive. Deleting or archiving the default rate clears the default, and Settings > Tax asks for a new one.
 - **PostalAddress** (Codable struct): street, street2, city, state, postcode, countryCode, all optional. Field labels follow the country (Suburb and Postcode in AU, City and ZIP code in US, Town and Postcode in UK). The PDF prints it in local order with `CNPostalAddressFormatter` and leaves out the client's country when it matches the business.
 - Money is `Decimal`, never `Double`. Tax is rounded per line.
 - Currency: each invoice keeps the currency it was made in; Settings sets the default for new invoices. Totals never mix currencies: screens that sum across invoices (Outstanding, Overdue, the chart) group by currency.
@@ -104,16 +104,17 @@ Every property optional or defaulted, every relationship optional, no unique con
 
 ## Invoice status
 
-- Draft: no sentAt. Sent: sentAt, no paidAt. Overdue: Sent and past the due date (worked out when shown, no background job). Paid: paidAt.
+- Void: voidedAt (checked first, so a void invoice is never Overdue). Paid: paidAt. Overdue: sentAt, and the due date has passed: an invoice due 21 Dec turns Overdue on 22 Dec in the user's time zone (worked out when shown, no background job). Sent: sentAt. Draft: none of these.
+- Cancelling: a draft can be deleted. A sent or overdue invoice can't be deleted, only voided: it stays in the app greyed out with its number, its PDF is stamped VOID, and it leaves every money total and the chart (UK VAT rules expect cancelled invoices to be kept, and Xero does the same). A paid invoice can be neither: Mark unpaid first. A void invoice can't be un-voided, marked paid or marked not sent; Duplicate makes a corrected copy with a new number.
 - Apple Mail reporting `.sent` sets sentAt. After the share sheet the app asks "Did you send INV-0042?" (Yes, mark as sent / Not yet).
-- ⋯ menu: Mark as sent / Mark as not sent. Mark paid asks for the date paid; Mark unpaid clears it.
-- Numbers QuickBooks style: assigned when the invoice is created (prefix + next number), editable, a warning on duplicates, and counting continues from the highest used.
+- ⋯ menu: Mark as sent / Mark as not sent, Delete (drafts) or Void invoice (sent and overdue). Mark paid (sent and overdue invoices only, so a paid invoice was always sent first and its details frozen) asks for the date paid; Mark unpaid clears it. Mark as not sent makes it a draft again, following the current client, rates, template and colour.
+- Numbers QuickBooks style: assigned when the invoice is created (prefix + next number), editable, a warning on duplicates. Next number = the higher of the business's stored next number (set in setup, moved on by every invoice created) and the highest existing number with the same prefix + 1, so a hand-typed INV-0042 makes the next one INV-0043, and deleting or voiding never frees a number for reuse. Each prefix counts on its own.
 
 ## Free and Premium
 
 - **Premium:** one non-consumable purchase, StoreKit 2 directly (no RevenueCat), US$19.99 (A$29.99), no subscription, no Family Sharing. Restore Purchases in Settings and on the Premium screen. Always show StoreKit's `displayPrice`.
 - Premium unlocks unlimited invoices, the 5 extra templates, accent colours on every template (Classic included), and iCloud sync and backup. Templates are never sold one by one. UI says "Premium", never "Paid".
-- **Free:** Classic template in black, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
+- **Free:** Classic template in black, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting or voiding never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
 - The Premium screen opens from Settings, the template picker, and New invoice past the limit (limit version with "You've used your 2 free invoices for December."). It is never shown during setup.
 - Premium state: `Transaction.currentEntitlements` at launch (with a cached flag for a fast start) plus `Transaction.updates`. It follows the user to a new iPhone and goes away on refund (switch to local-only and keep all data).
 - After purchase or restore: a one-time You're Premium screen. Afterwards Premium is quiet: no counter, no Premium badges, no upsells, no badge anywhere else.
@@ -141,8 +142,8 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 
 - Large title Invoices with a + button (New invoice).
 - Income card: "Collected", the headline total for the visible window (e.g. "$43,830", "Jan 2026 – Dec 2026 (so far)"), "This month $3,150" in the corner. Monthly bar chart (Swift Charts): 24+ months of data, 12 visible, scrolls horizontally and snaps to whole months (`chartScrollTargetBehavior` `.valueAligned` on day 1); the current month's bar is faded and labelled. No +% comparison. Totals by paidAt.
-- Under the chart: Outstanding, Overdue (red), Drafts.
-- Filter chips: All, Draft, Unpaid, Paid. Search.
+- Under the chart: Outstanding, Overdue (red), Drafts. Void invoices count in none of them.
+- Filter chips: All, Draft, Unpaid, Paid. Search. Void invoices appear under All only.
 - Rows: status colour bar, client name, "INV-0042 · Sent · due 21 Dec" (overdue in red: "Overdue 9 days"; draft: "edited today"; paid: "Paid 28 Nov"), amount on the right.
 - Tab bar: Invoices, Clients, Settings.
 
@@ -164,7 +165,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Invoice detail [InvoiceDetail]
 
-- Header: back, Edit + ⋯ in one capsule. ⋯ menu: Mark as sent / Mark as not sent, Delete (destructive, confirmed; on the free plan the confirmation says "It will still count as 1 of your 2 free invoices this month").
+- Header: back, Edit + ⋯ in one capsule. ⋯ menu: Mark as sent / Mark as not sent; Delete for drafts or Void invoice for sent and overdue invoices (both destructive and confirmed; Void's confirmation says the invoice is kept, marked void and no longer counted as owed; on the free plan both say "It will still count as 1 of your 2 free invoices this month"). Paid invoices offer neither.
 - Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
 - Address hint while the business has no address: "Your address isn't on your invoices yet." with Add address (to Your business) and ✕ to dismiss for good.
 - PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
@@ -184,6 +185,8 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 - New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
 - Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived link at the bottom of Clients, and can be unarchived. Their invoices stay in the list and the chart.
 - (The archive confirmation and Archived list aren't drawn yet; follow the button rules.)
+
+Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, its confirmation, the VOID stamp on the PDF) aren't drawn yet either; follow the rules under Invoice status and the button rules.
 
 ### Settings [Settings, SettingsPremium]
 
@@ -211,7 +214,7 @@ Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in t
 - "I'm not registered for GST" toggle.
 - Defaults for new invoices: Prices are menu, Default rate menu (the only place the default is chosen). "You can still change these on any invoice or item."
 - Your tax rates list, Add a rate, Archived section (with Restore).
-- Edit rate (✕ / ✓): Name ("Shown on invoices next to the tax amount."), Rate %, optional second part. A used rate shows "Used on 14 invoices. Changing the % won't affect invoices you've already sent." and Archive this rate (red, confirmed). An unused rate can be deleted.
+- Edit rate (✕ / ✓): Name ("Shown on invoices next to the tax amount."), Rate %, optional second part. A used rate shows "Used on 14 invoices. Changing the % won't affect invoices you've already sent." and Archive this rate (red, confirmed). An unused rate can be deleted. If the rate was the default, the Default rate menu then shows "Choose a rate".
 
 ### Template and colour [TemplatePicker, TemplatePickerPremium]
 
@@ -231,7 +234,7 @@ Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in t
 ### PDF [PDF, TemplatesLogo]
 
 - SwiftUI `InvoicePDFView` rendered with `ImageRenderer` into a `CGContext` PDF. Letter or A4. Always light. Multi-page when lines overflow ("Page 1 of 2").
-- Prints: logo and business name, address, email, phone, website, tax ID with its label; the title and the number (the title is "Tax Invoice" for a business registered for GST in Australia, as the ATO requires the document to show it is intended to be a tax invoice; "INVOICE" otherwise, including when not registered); Bill to (from the client snapshot); Issued, Due, Amount due; lines (Description, Qty, Rate, the tax column, Amount): the tax column is headed with the country's tax word ("GST", "VAT", "Tax") and shows each line's rate name ("GST", "GST free", "GST + QST"), not a % and never a per-line tax amount, as QuickBooks does; it is left out when the invoice has no tax; "Amounts are exclusive of tax" (or inclusive); Subtotal, one tax line per rate part with the before-tax amount it was charged on ("GST 10% on $1,800.00"; two-part rates print each part, each on its own lines' amount; on inclusive invoices "on" is the amount before tax); Total; Payment details; Notes. Empty fields are left out, never printed as blanks.
+- Prints: logo and business name, address, email, phone, website, tax ID with its label; the title and the number (the title is "Tax Invoice" for a business registered for GST in Australia, as the ATO requires the document to show it is intended to be a tax invoice; "INVOICE" otherwise, including when not registered); Bill to (from the client snapshot); Issued, Due, Amount due; lines (Description, Qty, Rate, the tax column, Amount): the tax column is headed with the country's tax word ("GST", "VAT", "Tax") and shows each line's rate name ("GST", "GST free", "GST + QST"), not a % and never a per-line tax amount, as QuickBooks does; it is left out when the invoice has no tax; "Amounts are exclusive of tax" (or inclusive); Subtotal, one tax line per rate part with the before-tax amount it was charged on ("GST 10% on $1,800.00"; two-part rates print each part, each on its own lines' amount; on inclusive invoices "on" is the amount before tax); Total; Payment details; Notes. Empty fields are left out, never printed as blanks. A void invoice's PDF is stamped VOID.
 - Logo slot per template; the logo scales to fit, nothing else moves. No logo: the business name fills the slot. The name is always printed as text too. Classic and Minimal: logo top left, name below. Compact: small logo inline with the name. Elegant: centred. Modern: logo on white with a thin accent strip under the header. Bold: logo on a white tile inside the colour block.
 
 ## Wording rules
