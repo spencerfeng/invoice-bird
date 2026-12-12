@@ -21,20 +21,20 @@ A phased task list to go from the design canvas to an App Store build. Each task
 
 Done when: an empty app launches in the simulator and the tests pass locally.
 
-## Phase 1: Money and tax calculator (M) — InvoiceKit
+## Phase 1: Money and tax calculator (M) — InvoiceKit — ✅ done 2026-12-12
 
-1. `Money` wrapper over `Decimal` with currency code and banker's-free rounding to the currency's minor units (2 for AUD, 0 for JPY).
-2. `AmountsAre` enum: exclusive, inclusive, noTax.
-3. `LineCalculation`: qty × unit price, then tax per line. Exclusive: tax = net × r. Inclusive: tax = gross × r / (1 + r). No tax: 0. Round per line.
-4. Multi-part rates (Canada GST + PST/QST): tax per component, each rounded, summed.
-5. `InvoiceTotals`: subtotal, tax grouped by rate name and % (components as separate lines), total.
+1. [x] `Money` wrapper over `Decimal` with currency code and banker's-free rounding to the currency's minor units (2 for AUD, 0 for JPY). The code is a `Currency` type that only accepts real ISO currencies and knows their minor units (3 for BHD).
+2. [x] `AmountsAre` enum: exclusive, inclusive, noTax.
+3. [x] `LineCalculation`: qty × unit price, then tax per line. Exclusive: tax = net × r. Inclusive: tax = gross × r / (1 + r). No tax: 0. Round per line. qty × unit price is rounded to minor units before tax; halves round away from zero; divide last so exact half cents stay exact.
+4. [x] Multi-part rates (Canada GST + PST/QST): tax per component, each rounded, summed. Inclusive multi-part: each part = gross × r / (1 + sum of all parts).
+5. [x] `InvoiceTotals`: subtotal, tax grouped by rate name and % (components as separate lines), total. Subtotal is the sum of line amounts before tax, also for inclusive invoices; total is the sum of line amounts with tax. Lines in another currency are refused with an error. InvoiceKit's rate type is `TaxRateParts`, so it doesn't clash with the phase 2 `TaxRate` model.
 
 Tests: AU 10% inclusive and exclusive, UK 20%, exempt 0%, mixed rates on one invoice, rounding edge cases (0.005), Quebec GST 5% + QST 9.975%, empty invoice, zero quantity.
 
 ## Phase 2: Data model (M)
 
 1. SwiftData models: `BusinessProfile` (country, currency, notRegistered, default Prices are, default rate, address, template, accent colour), `Client`, `Invoice`, `LineItem`, `TaxRate` (name, percent, isArchived, optional second part via components). Follow CloudKit's rules from day one even though free users never sync: every property optional or defaulted, every relationship optional, no unique constraints. Otherwise Premium users crash when sync turns on.
-2. `LineItem` copies taxName and taxPercent; `Invoice.markSent()` locks them and stores `clientSnapshot` and template.
+2. `LineItem` copies the rate's name and its parts (`TaxRateParts`: name and percent of each part, so a Quebec line keeps GST and QST); `Invoice.markSent()` locks them and stores `clientSnapshot` and template.
 3. Derived status: Draft, Sent, Overdue (sent and past due), Paid. `markPaid(date)`, `markUnpaid()`, `markSent()`, `markNotSent()`.
 4. `PostalAddress` Codable struct used by BusinessProfile and Client: street, street2, city, state, postcode, countryCode, all optional. Formatted for the PDF with CNPostalAddressFormatter in local order; the client's country is left out when it matches the business.
 5. Invoice numbering: next number at creation (prefix + padded counter), editable, duplicate check.
@@ -90,14 +90,16 @@ Tests: number assigned at creation, due date from payment terms, totals by rate,
 1. List with status filter, search, status colour bars, overdue highlight, and summary tiles (Outstanding, Overdue, Drafts). Overdue is worked out from the due date when shown, with no background job.
 2. Detail: PDF preview, Send invoice, Share PDF, Duplicate, Activity (created, sent, paid), Mark paid (asks for the date paid), Mark unpaid, ⋯ menu (Mark as sent / not sent, Delete draft). While the business has no address, a dismissible "Your address isn't on your invoices yet. Add address" hint links to Your business. On the free plan the delete confirmation says the invoice still counts toward this month.
 
-Tests: status filters, Outstanding and Overdue totals, overdue by date, Mark paid and unpaid, Duplicate copies lines but gets a new number and no sent or paid dates.
+Outstanding and Overdue are summed per currency (an invoice keeps the currency it was made in, and Settings can change the default), showing one figure per currency.
+
+Tests: status filters, Outstanding and Overdue totals (including two currencies), overdue by date, Mark paid and unpaid, Duplicate copies lines but gets a new number and no sent or paid dates.
 
 ## Phase 9: PDF and sending (L) \[PDF, TemplatePicker, SendSheet\]
 
 1. `InvoicePDFView` in SwiftUI rendered with ImageRenderer into a CGContext PDF; Letter or A4 (default from region: Letter for US and Canada, A4 elsewhere; changeable in Settings); always light; multi-page when lines overflow.
 2. Classic template first, then Modern, Minimal, Bold, Elegant, Compact. Accent colour: 5 presets plus a custom circle opening SwiftUI ColorPicker (no opacity); colours too light for white paper (contrast under 3:1) are darkened for text and rules. Template and colour frozen on sent invoices.
 3. Logo layout \[TemplatesLogo\]: each template has a fixed logo slot and the logo scales to fit (wide or square), so nothing else moves. No logo: the business name fills the slot. The name is always printed as text too (tax invoice rules, searchable PDF). Classic and Minimal: logo top left, name below. Compact: small logo inline with the name. Elegant: centred. Modern: logo on white with a thin accent strip under the header. Bold: logo on a white tile inside the colour block.
-4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines, tax grouped by rate, totals, notes and payment details. Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
+4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines, tax grouped by rate, totals (inclusive invoices add "Total includes GST of …", using the country's tax word), notes and payment details. Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
 5. Send: MFMailComposeViewController with the PDF attached (result .sent sets sentAt), or share sheet then "Did you send it?". Default method in Settings.
 
 Tests: snapshot test of Classic for AU and Canada (separate GST and PST lines), snapshots of all 6 templates with a wide logo, a square logo and no logo, a very light accent colour, page break test, mail result handling.
@@ -118,6 +120,8 @@ Tests: number format preview and next number, payment terms to due date, tax ID 
 ## Phase 11: Home income chart (M)
 
 "Collected" bar chart with Swift Charts: 24+ months, 12 visible, scrolls and snaps by month, headline follows the visible window, current month faded and labelled "so far". Aggregation by paidAt is InvoiceKit logic with tests.
+
+Totals are per currency; with invoices in more than one currency the chart shows the current default currency and says others are left out.
 
 The card sits at the top of the Invoices list: "Collected · last 12 months", the headline total, a "This month" label on the current bar, no +% comparison. Tests: paid totals by month in the user's time zone, an invoice marked unpaid leaves the total, invoices of archived clients still count.
 
@@ -140,7 +144,7 @@ Accessibility (Dynamic Type, VoiceOver labels), empty and error states, app icon
 | Phase | Size | Depends on |
 | --- | --- | --- |
 | 0 Setup ✅ | S | — |
-| 1 Calculator | M | 0 |
+| 1 Calculator ✅ | M | 0 |
 | 2 Data model | M | 1 |
 | 3 Country and tax word | S | 2 |
 | 4 Shell | M | 0 |
@@ -164,3 +168,7 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Confirmed (Spencer, 2026-12-12): no Family Sharing for the Premium purchase (leave it off in App Store Connect; once on it can't be turned off).
 - Confirmed (Spencer, 2026-12-12): Premium price US$19.99 (A$29.99 in Apple's matching tier), one-time. A launch-week sale price is optional. The real price comes from the App Store via displayPrice, so changing it needs no app update.
 - Confirmed (Spencer, 2026-12-12): Duplicate counts as a new invoice toward the 2 free a month.
+- Decided (Spencer, 2026-12-12): tax lines are calculated per part and rounded half away from zero; inclusive tax = gross × r / (1 + all parts), dividing last.
+- Decided (Spencer, 2026-12-12): a 0% rate (e.g. GST free) shows as its own zero tax line; a no-tax invoice shows no tax lines.
+- Decided (Spencer, 2026-12-12): the subtotal is always before tax, also on inclusive invoices; the PDF adds "Total includes GST of …" for inclusive invoices.
+- Decided (Spencer, 2026-12-12): money totals never mix currencies; screens that sum across invoices group by currency.
