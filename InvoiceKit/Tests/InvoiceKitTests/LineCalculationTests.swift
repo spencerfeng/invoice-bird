@@ -10,7 +10,12 @@ struct LineCalculationTests {
         #expect(line.net == aud("100.00"))
         #expect(line.tax == aud("10.00"))
         #expect(line.gross == aud("110.00"))
-        #expect(line.taxLines == [TaxLine(name: "GST", percent: dec("10"), amount: aud("10.00"))])
+        #expect(line.taxLines == [TaxLine(
+            name: "GST",
+            percent: dec("10"),
+            amount: aud("10.00"),
+            taxableAmount: aud("100.00"),
+        )])
     }
 
     @Test func `AU inclusive takes one eleventh out`() {
@@ -61,7 +66,9 @@ struct LineCalculationTests {
         )
         #expect(line.net == aud("100.00"))
         #expect(line.gross == aud("100.00"))
-        #expect(line.taxLines == [TaxLine(name: "GST free", percent: dec("0"), amount: aud("0.00"))])
+        #expect(line.taxLines == [
+            TaxLine(name: "GST free", percent: dec("0"), amount: aud("0.00"), taxableAmount: aud("100.00"))
+        ])
     }
 
     @Test func `no tax ignores the rate`() {
@@ -132,8 +139,8 @@ struct LineCalculationTests {
             amountsAre: .exclusive,
         )
         #expect(line.taxLines == [
-            TaxLine(name: "GST", percent: dec("5"), amount: cad("5.00")),
-            TaxLine(name: "QST", percent: dec("9.975"), amount: cad("9.98")),
+            TaxLine(name: "GST", percent: dec("5"), amount: cad("5.00"), taxableAmount: cad("100.00")),
+            TaxLine(name: "QST", percent: dec("9.975"), amount: cad("9.98"), taxableAmount: cad("100.00")),
         ])
         #expect(line.tax == cad("14.98"))
         #expect(line.gross == cad("114.98"))

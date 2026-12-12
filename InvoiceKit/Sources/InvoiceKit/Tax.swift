@@ -44,15 +44,20 @@ public struct TaxRateParts: Hashable, Sendable, Codable {
     }
 }
 
-/// Tax for one rate part, as shown on the invoice: "GST 10%  $12.00".
+/// Tax for one rate part, as shown on the invoice: "GST 10% on $1,500.00  $150.00".
 public struct TaxLine: Hashable, Sendable, Codable {
     public let name: String
     public let percent: Decimal
+    /// The tax.
     public let amount: Money
+    /// The before-tax amount the tax was charged on: the sum of its lines' net amounts. Carried rather than
+    /// worked back from ``amount``, which can't be done for 0% and drifts with per-line rounding.
+    public let taxableAmount: Money
 
-    public init(name: String, percent: Decimal, amount: Money) {
+    public init(name: String, percent: Decimal, amount: Money, taxableAmount: Money) {
         self.name = name
         self.percent = percent
         self.amount = amount
+        self.taxableAmount = taxableAmount
     }
 }

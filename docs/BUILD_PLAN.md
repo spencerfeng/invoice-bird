@@ -28,7 +28,7 @@ Done when: an empty app launches in the simulator and the tests pass locally.
 2. [x] `AmountsAre` enum: exclusive, inclusive, noTax.
 3. [x] `LineCalculation`: qty × unit price, then tax per line. Exclusive: tax = net × r. Inclusive: tax = gross × r / (1 + r). No tax: 0. Round per line. qty × unit price is rounded to minor units before tax; halves round away from zero; divide last so exact half cents stay exact.
 4. [x] Multi-part rates (Canada GST + PST/QST): tax per component, each rounded, summed. Inclusive multi-part: each part = gross × r / (1 + sum of all parts).
-5. [x] `InvoiceTotals`: subtotal, tax grouped by rate name and % (components as separate lines), total. Subtotal is the sum of line amounts before tax, also for inclusive invoices; total is the sum of line amounts with tax. Lines in another currency are refused with an error. InvoiceKit's rate type is `TaxRateParts`, so it doesn't clash with the phase 2 `TaxRate` model.
+5. [x] `InvoiceTotals`: subtotal, tax grouped by rate name and % (components as separate lines, each with the before-tax amount it was charged on), total. Subtotal is the sum of line amounts before tax, also for inclusive invoices; total is the sum of line amounts with tax. Lines in another currency are refused with an error. InvoiceKit's rate type is `TaxRateParts`, so it doesn't clash with the phase 2 `TaxRate` model.
 
 Tests: AU 10% inclusive and exclusive, UK 20%, exempt 0%, mixed rates on one invoice, rounding edge cases (0.005), Quebec GST 5% + QST 9.975%, empty invoice, zero quantity.
 
@@ -48,10 +48,10 @@ Tests: the container opens with sync off and on against the same data, status tr
 ## Phase 3: Country and tax word (S)
 
 1. Country and currency from `Locale.current`, changeable by the user.
-2. A small table in code mapping country to tax word (GST, VAT, Sales tax, or Tax) and "not registered" wording. No rates: the user always enters their own.
+2. A small table in code mapping country to tax word (GST, VAT, Sales tax, or Tax), "not registered" wording, and the PDF title for a registered business: "Tax Invoice" for AU (the ATO requires the document to show it is intended to be a tax invoice), "INVOICE" everywhere else and whenever the business is not registered (NZ dropped its tax invoice requirement on 1 April 2023). No rates: the user always enters their own.
 3. `TaxSetup`: turns what the user typed in onboarding into TaxRate records and sets the first as default (or sets No tax if not registered).
 
-Tests: tax word per country with fallback to "Tax", unknown region, empty or invalid % rejected, several rates with the first as default, not registered.
+Tests: tax word per country with fallback to "Tax", PDF title per country and registration, unknown region, empty or invalid % rejected, several rates with the first as default, not registered.
 
 ## Phase 4: App shell and design system (M)
 
@@ -100,7 +100,7 @@ Tests: status filters, Outstanding and Overdue totals (including two currencies)
 1. `InvoicePDFView` in SwiftUI rendered with ImageRenderer into a CGContext PDF; Letter or A4 (default from region: Letter for US and Canada, A4 elsewhere; changeable in Settings); always light; multi-page when lines overflow.
 2. Classic template first, then Modern, Minimal, Bold, Elegant, Compact. Accent colour: 5 presets plus a custom circle opening SwiftUI ColorPicker (no opacity); colours too light for white paper (contrast under 3:1) are darkened for text and rules. Template and colour frozen on sent invoices.
 3. Logo layout \[TemplatesLogo\]: each template has a fixed logo slot and the logo scales to fit (wide or square), so nothing else moves. No logo: the business name fills the slot. The name is always printed as text too (tax invoice rules, searchable PDF). Classic and Minimal: logo top left, name below. Compact: small logo inline with the name. Elegant: centred. Modern: logo on white with a thin accent strip under the header. Bold: logo on a white tile inside the colour block.
-4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines, tax grouped by rate, totals (inclusive invoices add "Total includes GST of …", using the country's tax word), notes and payment details. Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
+4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines with a tax column showing each line's rate name under the country's tax word, tax grouped by rate part with the amount it was charged on ("GST 10% on $1,800.00", from `TaxLine.taxableAmount`), totals, notes and payment details. The title comes from the phase 3 country table ("Tax Invoice" or "INVOICE"). Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
 5. Send: MFMailComposeViewController with the PDF attached (result .sent sets sentAt), or share sheet then "Did you send it?". Default method in Settings.
 
 Tests: snapshot test of Classic for AU and Canada (separate GST and PST lines), snapshots of all 6 templates with a wide logo, a square logo and no logo, a very light accent colour, page break test, mail result handling.
@@ -171,5 +171,7 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Confirmed (Spencer, 2026-12-12): Duplicate counts as a new invoice toward the 2 free a month.
 - Decided (Spencer, 2026-12-12): tax lines are calculated per part and rounded half away from zero; inclusive tax = gross × r / (1 + all parts), dividing last.
 - Decided (Spencer, 2026-12-12): a 0% rate (e.g. GST free) shows as its own zero tax line; a no-tax invoice shows no tax lines.
-- Decided (Spencer, 2026-12-12): the subtotal is always before tax, also on inclusive invoices; the PDF adds "Total includes GST of …" for inclusive invoices.
+- Decided (Spencer, 2026-12-12): the subtotal is always before tax, also on inclusive invoices. No extra "Total includes GST of …" line: the tax rows and "Amounts are inclusive of tax" already say it.
 - Decided (Spencer, 2026-12-12): money totals never mix currencies; screens that sum across invoices group by currency.
+- Decided (Spencer, 2026-12-13): the PDF's per-line tax column shows the rate's name ("GST", "GST free", "GST + QST") under the country's tax word, like QuickBooks Australia; the % and amounts are in the totals rows, each with the before-tax amount it was charged on.
+- Decided (Spencer, 2026-12-13): Australian businesses registered for GST get the title "Tax Invoice"; everyone else gets "INVOICE".

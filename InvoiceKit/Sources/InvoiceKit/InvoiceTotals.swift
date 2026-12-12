@@ -16,9 +16,10 @@ public struct LineInput: Hashable, Sendable {
 /// The totals block of an invoice: subtotal before tax, tax grouped by rate part, and total.
 ///
 /// Tax is calculated and rounded per line (see ``LineCalculation``), then summed per group, so the
-/// tax lines always add up to the sum of the line taxes. Groups are keyed by name and percent, in the
+/// tax lines always add up to the sum of the line taxes. Each group also sums the before-tax amounts it
+/// was charged on, for "GST 10% on $1,500.00". Groups are keyed by name and percent, in the
 /// order they first appear; the parts of a multi-part rate are separate groups, and a 0% rate shows as
-/// a zero line. The subtotal is before tax on inclusive invoices too; the PDF can say "includes GST of …".
+/// a zero line. The subtotal is before tax on inclusive invoices too.
 public struct InvoiceTotals: Hashable, Sendable {
     public enum Error: Swift.Error, Hashable {
         /// A line is priced in a different currency from the invoice.
@@ -46,7 +47,12 @@ public struct InvoiceTotals: Hashable, Sendable {
         for taxLine in lines.flatMap(\.taxLines) {
             if let index = groups.firstIndex(where: { $0.name == taxLine.name && $0.percent == taxLine.percent }) {
                 let group = groups[index]
-                groups[index] = TaxLine(name: group.name, percent: group.percent, amount: group.amount + taxLine.amount)
+                groups[index] = TaxLine(
+                    name: group.name,
+                    percent: group.percent,
+                    amount: group.amount + taxLine.amount,
+                    taxableAmount: group.taxableAmount + taxLine.taxableAmount,
+                )
             } else {
                 groups.append(taxLine)
             }
