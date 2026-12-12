@@ -32,7 +32,7 @@ Done when: an empty app launches in the simulator and the tests pass locally.
 
 Tests: AU 10% inclusive and exclusive, UK 20%, exempt 0%, mixed rates on one invoice, rounding edge cases (0.005), Quebec GST 5% + QST 9.975%, empty invoice, zero quantity.
 
-## Phase 2: Data model (M) — ✅ done 2026-12-13 (sync on a real device still to check by hand)
+## Phase 2: Data model (M) — ✅ done 2026-12-13
 
 1. [x] SwiftData models: `BusinessProfile` (country, currency, notRegistered, default Prices are, default rate, address, template, accent colour), `Client`, `Invoice`, `LineItem`, `TaxRate` (name, percent, isArchived, optional second part via components). Follow CloudKit's rules from day one even though free users never sync: every property optional or defaulted, every relationship optional, no unique constraints. Otherwise Premium users crash when sync turns on.
 2. [x] `LineItem` copies the rate's parts (`TaxRateParts`: name and percent of each part, so a Quebec line keeps GST and QST); `Invoice.markSent()` locks them and stores `clientSnapshot` and template.
@@ -42,6 +42,8 @@ Tests: AU 10% inclusive and exclusive, UK 20%, exempt 0%, mixed rates on one inv
 6. [x] Rate rules: archive a used rate instead of deleting; default rate points at a rate; rate % validated (0 to 100, up to 3 decimals).
 7. [x] One `makeContainer(sync: Bool)` factory: same schema and same store file either way, `cloudKitDatabase: .none` when off and `.private(container id)` when on, so switching never moves or loses data. Use a `VersionedSchema` and migration plan from the first model. A debug-only switch turns sync on, so sync is tested on two devices throughout development, not just in phase 12.
 8. [x] In-memory container factory for tests and previews, with sample data: `AppModelContainer.preview` (Debug only) matches the boards, with an invoice in every status.
+
+Device check (2026-12-13, iPhone 18 Pro): with sync on, the store opens and `SyncEventLog` shows CoreData+CloudKit setup, import and export all succeeding against `iCloud.com.spencerfeng.invoicebird`, with no errors. The first run got "Bad Container" only because the container had been created by that build a minute earlier. Data moving between two devices is checked once there are screens to make an invoice with (phase 12 tests it in full). Debug builds log sync events (`SyncEventLog`) when sync is on.
 
 Review fixes (2026-12-13): new invoices take the business's currency, Amounts are and payment terms; a hand-typed number stays used after deletion (`Invoice.renumber(to:settings:)`); creating an invoice and removing a rate save at once; only drafts can be deleted (`Invoice.delete(from:)`). Notes: the status, action, numbering and rate-input rules live in InvoiceKit (`InvoiceStatus`, `InvoiceAction`, `InvoiceNumbering`, `TaxRateInput`); the SwiftData models in `InvoiceBird/Core/Models` call them. A line's tax shows its rate's current parts while the invoice is a draft and a frozen copy once sent (lines added or re-rated after sending freeze then; set a line's rate with `setTaxRate`); sending also freezes the client snapshot, template and colour in `sentWith`, and Mark as not sent releases them. SwiftData keeps `Decimal` exact through a save (tested). Turn sync on in Debug builds with the `-DebugSyncEnabled YES` launch argument.
 

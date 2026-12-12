@@ -6,6 +6,11 @@ struct InvoiceBirdApp: App {
     let container: ModelContainer
 
     init() {
+        #if DEBUG
+            if Self.syncEnabled {
+                SyncEventLog.start()
+            }
+        #endif
         do {
             container = try AppModelContainer.makeContainer(sync: Self.syncEnabled)
         } catch {
