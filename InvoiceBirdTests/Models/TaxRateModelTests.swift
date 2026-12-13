@@ -1,5 +1,6 @@
 import Foundation
 @testable import Invoice_Bird
+import InvoiceKit
 import SwiftData
 import Testing
 
@@ -53,5 +54,17 @@ struct TaxRateModelTests {
 
         #expect(try gst.remove(from: context) == .archived)
         #expect(profile.defaultTaxRate == nil)
+    }
+
+    @Test func `a rate built from parts keeps the first two`() {
+        let parts = TaxRateParts(components: [
+            TaxComponent(name: "GST", percent: 5),
+            TaxComponent(name: "PST", percent: 7),
+            TaxComponent(name: "Extra", percent: 1),
+        ])
+        let rate = TaxRate(parts)
+        #expect(rate.name == "GST")
+        #expect(rate.secondPart == TaxComponent(name: "PST", percent: 7))
+        #expect(rate.parts.components.count == 2)
     }
 }

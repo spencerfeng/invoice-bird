@@ -38,6 +38,14 @@ extension SchemaV1 {
 typealias TaxRate = SchemaV1.TaxRate
 
 extension TaxRate {
+    /// A rate from InvoiceKit's parts: the first part is the rate itself, a second part (PST, QST, SGST) is kept
+    /// as its second part. A third part has nowhere to go: setup and Settings only ever make two.
+    convenience init(_ parts: TaxRateParts) {
+        let first = parts.components.first
+        self.init(name: first?.name ?? "", percent: first?.percent ?? 0)
+        secondPart = parts.components.dropFirst().first
+    }
+
     enum Removal: Equatable {
         case deleted
         case archived

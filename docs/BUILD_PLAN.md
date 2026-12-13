@@ -49,14 +49,16 @@ Review fixes (2026-12-13): new invoices take the business's currency, Amounts ar
 
 Tests: sync on and off build configurations for the same store file, differing only in iCloud (opening with sync on is checked by hand on a device with the debug switch, since it needs an iCloud account), the container opens and saves, status transitions and overdue by date (due today is not overdue), void rules, number increments, hand-typed higher numbers, no reuse after delete, duplicates, editing a rate never changes a sent invoice, archive vs delete, rate validation.
 
-## Phase 3: Country and tax word (S)
+## Phase 3: Country and tax word (S) — ✅ done 2026-12-13
 
-1. Country and currency from `Locale.current`, changeable by the user.
-2. A small table in code mapping country to tax word (GST, VAT, Sales tax, or Tax), "not registered" wording, and the PDF title for a registered business: "Tax Invoice" for AU (the ATO requires the document to show it is intended to be a tax invoice), "INVOICE" everywhere else and whenever the business is not registered (NZ dropped its tax invoice requirement on 1 April 2023). No rates: the user always enters their own.
-3. Setting the country also sets the paper size default (`PaperSize.default(forCountry:)`).
-4. `TaxSetup`: turns what the user typed in onboarding into TaxRate records and sets the first as default (or sets No tax if not registered).
+1. [x] Country and currency from `Locale.current`, changeable by the user. `RegionDefaults(locale:)` is ready; phase 5 calls it with `Locale.current` when setup starts.
+2. [x] A small table in code mapping country to tax word (GST, VAT, Sales tax, or Tax), "not registered" wording, the tax ID label, the name the first rate starts with, whether setup offers a second part (CA, IN), and the PDF title for a registered business: "Tax Invoice" for AU, SG and AE (the law requires the words) and IN (convention), "Invoice" everywhere else (the PDF prints titles in capitals) and whenever the business is not registered (NZ dropped its tax invoice requirement on 1 April 2023). No rates: the user always enters their own.
+3. [x] The country picked in setup also sets the paper size (`BusinessProfile.setCountryInSetup`); changing country later (`setCountry`) changes the currency only.
+4. [x] `TaxSetup`: turns what the user typed in onboarding into TaxRate records and sets the first as default (or sets No tax if not registered).
 
 Tests: tax word per country with fallback to "Tax", PDF title per country and registration, unknown region, empty or invalid % rejected, several rates with the first as default, not registered.
+
+Notes: InvoiceKit has `CountryTax` (the table), `RegionDefaults` (country and currency from a locale; currency for a country) and `TaxSetupInput` (checks the whole tax step: at least one complete rate or not registered; every row needs a name and a % or must be removed; `missing` gives the line under Finish). The app has `BusinessProfile.setCountry(_:)` and `TaxSetup.apply(_:to:in:)`, which saves the rates in the order typed with the first as default, replacing whatever an earlier run of setup saved.
 
 ## Phase 4: App shell and design system (M)
 
@@ -105,7 +107,7 @@ Tests: status filters (void under All only), Outstanding and Overdue totals (inc
 1. `InvoicePDFView` in SwiftUI rendered with ImageRenderer into a CGContext PDF; Letter or A4 (default from region: Letter for US and Canada, A4 elsewhere; changeable in Settings); always light; multi-page when lines overflow.
 2. Classic template first, then Modern, Minimal, Bold, Elegant, Compact. Accent colour: 5 presets plus a custom circle opening SwiftUI ColorPicker (no opacity); colours too light for white paper (contrast under 3:1) are darkened for text and rules. Template and colour frozen on sent invoices.
 3. Logo layout \[TemplatesLogo\]: each template has a fixed logo slot and the logo scales to fit (wide or square), so nothing else moves. No logo: the business name fills the slot. The name is always printed as text too (tax invoice rules, searchable PDF). Classic and Minimal: logo top left, name below. Compact: small logo inline with the name. Elegant: centred. Modern: logo on white with a thin accent strip under the header. Bold: logo on a white tile inside the colour block.
-4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines with a tax column showing each line's rate name under the country's tax word, tax grouped by rate part with the amount it was charged on ("GST 10% on $1,800.00", from `TaxLine.taxableAmount`), totals, notes and payment details. The title comes from the phase 3 country table ("Tax Invoice" or "INVOICE"). Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
+4. What the PDF prints: business name, logo, address, email, phone, website, tax ID with its country label (ABN, VAT number, GST number, EIN), Bill to from the client snapshot, number, issue and due dates, lines with a tax column showing each line's rate name under the country's tax word, tax grouped by rate part with the amount it was charged on ("GST 10% on $1,800.00", from `TaxLine.taxableAmount`), totals, notes and payment details. The title comes from the phase 3 country table ("Tax Invoice" or "Invoice", printed in capitals). Empty fields are left out, never printed as blanks. A sent invoice always renders with its frozen template, colour and client snapshot.
 5. Send: MFMailComposeViewController with the PDF attached (result .sent sets sentAt), or share sheet then "Did you send it?". Default method in Settings.
 
 Tests: snapshot test of Classic for AU and Canada (separate GST and PST lines), snapshots of all 6 templates with a wide logo, a square logo and no logo, a very light accent colour, page break test, mail result handling.
@@ -152,7 +154,7 @@ Accessibility (Dynamic Type, VoiceOver labels), empty and error states, app icon
 | 0 Setup ✅ | S | — |
 | 1 Calculator ✅ | M | 0 |
 | 2 Data model ✅ | M | 1 |
-| 3 Country and tax word | S | 2 |
+| 3 Country and tax word ✅ | S | 2 |
 | 4 Shell | M | 0 |
 | 5 First launch | M | 3, 4 |
 | 6 Clients | S | 2, 4 |
@@ -179,7 +181,7 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Decided (Spencer, 2026-12-12): the subtotal is always before tax, also on inclusive invoices. No extra "Total includes GST of …" line: the tax rows and "Amounts are inclusive of tax" already say it.
 - Decided (Spencer, 2026-12-12): money totals never mix currencies; screens that sum across invoices group by currency.
 - Decided (Spencer, 2026-12-13): the PDF's per-line tax column shows the rate's name ("GST", "GST free", "GST + QST") under the country's tax word, like QuickBooks Australia; the % and amounts are in the totals rows, each with the before-tax amount it was charged on.
-- Decided (Spencer, 2026-12-13): Australian businesses registered for GST get the title "Tax Invoice"; everyone else gets "INVOICE".
+- Decided (Spencer, 2026-12-13): registered businesses in Australia, Singapore and the UAE (required by law) and India (convention; Rule 46 doesn't require the heading) get the title "Tax Invoice"; everyone else gets "Invoice", printed in capitals.
 - Decided (Spencer, 2026-12-13): next invoice number = the higher of the stored next number (set in setup, moved on by every invoice created) and the highest existing number with the same prefix + 1. Deleted or voided numbers are never reused, as in QuickBooks and Xero.
 - Decided (Spencer, 2026-12-13): drafts can be deleted; sent invoices can only be voided (kept, greyed, out of all totals, number still taken, PDF stamped VOID); paid invoices can be neither until marked unpaid. Voiding never gives a free slot back. Void screens aren't drawn yet.
 - Decided (Spencer, 2026-12-13): an invoice due 21 Dec turns Overdue on 22 Dec, in the user's time zone.
@@ -188,3 +190,9 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Decided (Spencer, 2026-12-13): a sent invoice freezes a snapshot of everything Bill to prints (name, contact, email, address, tax ID), the template and the colour; the business's own details are not frozen, as in QuickBooks.
 - Decided (Spencer, 2026-12-13): invoices carry a stable UUID and an updatedAt from the first schema; the logo's Remove background and Auto trim switches are stored.
 - Decided (Spencer, 2026-12-13): deleting or archiving the default rate clears the default; Settings > Tax asks for a new one.
+- Decided (Spencer, 2026-12-13): the country table covers the main English markets (GST: AU, NZ, SG, IN; VAT: UK, IE, ZA, AE and the EU; US sales tax; Canada "Tax" with GST pre-filled); everything else falls back to "Tax". It also holds the tax ID label.
+- Decided (Spencer, 2026-12-13): a region that isn't a country leaves the country unset, with the currency from the iPhone or USD.
+- Decided (Spencer, 2026-12-13): every rate row in setup needs both a name and a %, or is removed; nothing typed is dropped silently.
+- Decided (Spencer, 2026-12-13): India's first rate is pre-filled "CGST" with a second part "SGST"; Canada's second part starts as "PST".
+- Decided (Spencer, 2026-12-13): the paper size is set from the country in setup; changing country later doesn't change it (only Settings does).
+- Decided (Spencer, 2026-12-13): the rest of the tax step's country wording (subtitle, not-registered note, help text, second-part text, placeholders, footer) joins `CountryTax` in phase 5, test-first, as the screens use it.
