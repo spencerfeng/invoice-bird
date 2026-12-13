@@ -58,7 +58,7 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode.
 - Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed). Light / dark: Draft #6B7280 / #9CA3AF, Sent #2563EB / #60A5FA, Overdue #C2410C / #FB923C, Paid #15803D / #2DD4BF, Void #D1D5DB / #4B5563. The bar is decoration: every row also says its status in words, so colour is never the only cue (Void's faint grey is below 3:1 on purpose), and VoiceOver skips the bar. Text that names a status in colour ("Overdue 9 days", the Overdue total) uses the same status colour.
 - Tab bar: iOS 27's own (filled icons, selection pill), not the boards' outline mock.
-- Screen titles: large, SF Pro Rounded, drawn in the system bar's large-title slot. On iOS 27 the bar's buttons (such as +) sit above the large title, not on the same row as on the boards.
+- Screen titles: large, SF Pro Rounded, a heading at the top of the screen's own content (`screenTitle`). Not the system bar's large title: on iOS 27 it can't take a custom font, and a custom view in its large-title slot is skipped by VoiceOver (checked on a device). The bar shows no title text of its own; once a list scrolls past the title, the small title appears in the bar (phase 8). Buttons such as + can then sit on the title's row, as on the boards.
 - Cards are rounded grouped sections; rows inside are separated by hairlines.
 
 ## Buttons and controls (iOS 27 Liquid Glass)
