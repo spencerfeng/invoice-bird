@@ -58,6 +58,20 @@ public struct CountryTax: Hashable, Sendable {
         registered && ["AU", "SG", "AE", "IN"].contains(code) ? "Tax Invoice" : "Invoice"
     }
 
+    /// Whether the business registers for this tax (GST and VAT countries), rather than simply charging it.
+    var isRegistrationBased: Bool {
+        family == .gst || family == .vat
+    }
+
+    /// The help text's sentence about two-part rates, for the countries where setup offers them.
+    var secondPartHelp: String? {
+        switch code {
+        case "CA": "If you charge GST plus PST or QST, add a second part so each shows as its own line on the invoice."
+        case "IN": "If you charge CGST plus SGST, add a second part so each shows as its own line on the invoice."
+        default: nil
+        }
+    }
+
     /// Whether setup offers "+ Add a second part (e.g. PST/SGST)": Canada (GST + PST or QST) and India
     /// (CGST + SGST). Anyone can make a two-part rate later in Settings > Tax.
     public var offersSecondPart: Bool {

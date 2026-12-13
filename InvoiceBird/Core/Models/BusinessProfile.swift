@@ -58,6 +58,10 @@ extension SchemaV1 {
         /// Remembered choice from the Send sheet. Nil asks each time.
         var sendMethod: SendMethod?
 
+        /// When first-launch setup was finished. Nil while setup is still running, so the app can reopen at the
+        /// step it was left on.
+        var setupFinishedAt: Date?
+
         var createdAt: Date = Date.now // swiftlint:disable:this redundant_type_annotation
 
         init(name: String) {

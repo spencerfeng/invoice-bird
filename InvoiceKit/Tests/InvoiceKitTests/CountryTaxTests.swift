@@ -104,4 +104,76 @@ struct CountryTaxTests {
     func `countries without a second part suggest no name for one`(country: String) {
         #expect(CountryTax(countryCode: country).suggestedSecondPartName == nil)
     }
+
+    // MARK: Tax step wording
+
+    @Test(arguments: [
+        ("AU", "Set up the GST you charge. You can change it any time in Settings."),
+        ("GB", "Set up the VAT you charge. You can change it any time in Settings."),
+        ("US", "Set up the sales tax you charge. You can change it any time in Settings."),
+        ("CA", "Set up the tax you charge. You can change it any time in Settings."),
+    ])
+    func `the tax step's subtitle names the tax`(country: String, subtitle: String) {
+        #expect(CountryTax(countryCode: country).setupSubtitle == subtitle)
+    }
+
+    @Test(arguments: [
+        ("AU", "Invoices won't show GST. If you register later, turn this off in Settings > Tax and add your rate."),
+        ("GB", "Invoices won't show VAT. If you register later, turn this off in Settings > Tax and add your rate."),
+        (
+            "US",
+            "Invoices won't show sales tax. If you start charging it, turn this off in Settings > Tax and add your rate.",
+        ),
+        ("CA", "Invoices won't show tax. If you start charging it, turn this off in Settings > Tax and add your rate."),
+    ])
+    func `the not-registered note says what happens and how to undo it`(country: String, note: String) {
+        #expect(CountryTax(countryCode: country).notRegisteredNote == note)
+    }
+
+    @Test(arguments: [
+        (
+            "AU",
+            "Enter the rate you charge. Add more if some items use a different rate, like 0%. Not sure? Check with your tax office or accountant.",
+        ),
+        (
+            "CA",
+            "Enter the rate you charge. If you charge GST plus PST or QST, add a second part so each shows as its own line on the invoice. Not sure? Check with your tax office or accountant.",
+        ),
+        (
+            "IN",
+            "Enter the rate you charge. If you charge CGST plus SGST, add a second part so each shows as its own line on the invoice. Not sure? Check with your tax office or accountant.",
+        ),
+    ])
+    func `the help text never suggests a rate and ends with where to check`(country: String, help: String) {
+        #expect(CountryTax(countryCode: country).ratesHelp == help)
+    }
+
+    @Test func `the rates heading counts the rates`() {
+        #expect(CountryTax.ratesHeading(count: 1) == "Your rate")
+        #expect(CountryTax.ratesHeading(count: 2) == "Your rates")
+    }
+
+    @Test(arguments: [
+        ("AU", "Name, e.g. GST", "Give this rate a name, like GST."),
+        ("IN", "Name, e.g. CGST", "Give this rate a name, like CGST.")
+    ])
+    func `a rate's name field is prompted with the country's tax`(
+        country: String,
+        placeholder: String,
+        missing: String,
+    ) {
+        let tax = CountryTax(countryCode: country)
+        #expect(tax.rateNamePlaceholder == placeholder)
+        #expect(tax.rateNameMissingMessage == missing)
+    }
+
+    @Test(arguments: [
+        ("AU", "Not registered for GST"),
+        ("GB", "Not VAT registered"),
+        ("US", "No tax"),
+        ("CA", "No tax")
+    ])
+    func `the summary says when the business isn't registered`(country: String, summary: String) {
+        #expect(CountryTax(countryCode: country).notRegisteredSummary == summary)
+    }
 }

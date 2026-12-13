@@ -26,12 +26,23 @@ struct InvoiceBirdApp: App {
         #endif
     }
 
+    /// Debug-only switch for working on setup: every launch opens setup at Welcome, with the saved business
+    /// pre-filled (each Finish replaces the tax rates). On by default while setup is being built; phase 6 turns the
+    /// default off. Override with the `-DebugAlwaysShowSetup NO` (or YES) launch argument.
+    private static var alwaysShowSetup: Bool {
+        #if DEBUG
+            UserDefaults.standard.object(forKey: "DebugAlwaysShowSetup") as? Bool ?? true
+        #else
+            false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
                 switch store {
                 case let .ready(container):
-                    RootView()
+                    AppRootView(container: container, alwaysShowSetup: Self.alwaysShowSetup)
                         .modelContainer(container)
                 case let .failed(reason):
                     StoreErrorView(reason: reason)

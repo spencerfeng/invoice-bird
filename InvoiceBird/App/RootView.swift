@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The tab bar: Invoices, Clients, Settings.
 struct RootView: View {
-    @State private var selection = AppTab.invoices
+    @Binding var selection: AppTab
 
     var body: some View {
         TabView(selection: $selection) {
@@ -30,10 +30,10 @@ struct RootView: View {
 }
 
 #Preview("App") {
-    RootView()
+    RootView(selection: .constant(.invoices))
 }
 
 #Preview("App, dark") {
-    RootView()
+    RootView(selection: .constant(.invoices))
         .preferredColorScheme(.dark)
 }

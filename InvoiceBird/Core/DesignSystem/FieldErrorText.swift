@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A field's error, under the field: red text with a "!" in a circle (as on the OnboardTaxError board).
+/// A field's error, under the field: 13 pt red text with a "!" in a circle (boards OnboardTaxError,
+/// OnboardBusinessError).
 struct FieldErrorText: View {
     let message: LocalizedStringResource
 
@@ -9,8 +10,9 @@ struct FieldErrorText: View {
             Text(message)
         } icon: {
             Image(systemName: "exclamationmark.circle")
+                .imageScale(.small)
         }
         .font(.footnote)
-        .foregroundStyle(.red)
+        .foregroundStyle(Theme.danger)
     }
 }

@@ -26,8 +26,8 @@
                     }
                     Section("Field error") {
                         TextField("Rate", text: .constant("110"))
+                            .fieldBox(isInvalid: true)
                             .fieldError("Enter a rate from 0 to 100%.")
-                            .fieldOutline(isInvalid: true)
                     }
                 }
                 .navigationTitle("Controls")
