@@ -1,21 +1,37 @@
 import SwiftUI
 
+/// A screen's large title in SF Pro Rounded, as a heading at the top of the screen's own content.
+///
+/// It lives in the content, not the bar: on iOS 27 the bar's own large title can't take a custom font, and a
+/// custom view in its `.largeTitle` slot is skipped by VoiceOver (checked on a device). Content is always read.
+/// The bar keeps the plain `navigationTitle` (for the back button and the app switcher) but shows no title text
+/// of its own, so the title isn't drawn twice. Phase 8 adds the small title in the bar once a list scrolls past
+/// this one.
+struct ScreenTitle: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.largeTitle.bold())
+            .fontDesign(.rounded)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 extension View {
-    /// A screen's large title in SF Pro Rounded, drawn in the system bar's large-title slot (iOS 26+'s
-    /// `.largeTitle` toolbar placement). The bar's own title font can't be changed on iOS 27, and its
-    /// appearance APIs are ignored, so the rounded title is our view while the bar stays native. The plain
-    /// `navigationTitle` still gives the small title when the bar shrinks, the back button and VoiceOver.
-    /// The bar's buttons sit above the large title: that's the iOS 27 layout.
+    /// Puts ``ScreenTitle`` at the top of the screen and leaves the bar without title text.
     func screenTitle(_ title: LocalizedStringKey) -> some View {
         navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .largeTitle) {
-                    Text(title)
-                        .font(.largeTitle.bold())
-                        .fontDesign(.rounded)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
+                ToolbarItem(placement: .principal) {
+                    Color.clear.accessibilityHidden(true)
                 }
+            }
+            .safeAreaInset(edge: .top) {
+                ScreenTitle(title: title)
             }
     }
 }
