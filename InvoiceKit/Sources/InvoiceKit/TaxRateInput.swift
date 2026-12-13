@@ -12,11 +12,31 @@ public struct TaxRateInput: Hashable, Sendable {
             self.name = name
             self.percent = percent
         }
+
+        /// The name without surrounding spaces.
+        var trimmedName: String {
+            name.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        /// No % typed yet: incomplete, never an error.
+        var percentIsEmpty: Bool {
+            percent.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+
+        /// Nothing typed at all.
+        var isBlank: Bool {
+            trimmedName.isEmpty && percentIsEmpty
+        }
     }
 
     public var name: String
     public var percent: String
     public var secondPart: Part?
+
+    /// The first part on its own.
+    var firstPart: Part {
+        Part(name: name, percent: percent)
+    }
 
     public init(name: String, percent: String) {
         self.name = name
@@ -56,7 +76,7 @@ public struct TaxRateInput: Hashable, Sendable {
     /// Checks the input, reading the % with `locale`'s decimal separator. An empty % is incomplete rather than
     /// wrong, so it gives no problem: an empty required field is never shown in red.
     public func validated(locale: Locale) -> Validation {
-        let first = Self.check(Part(name: name, percent: percent), locale: locale)
+        let first = Self.check(firstPart, locale: locale)
         guard let secondPart else {
             return Validation(
                 parts: first.component.map { TaxRateParts(components: [$0]) },
@@ -79,8 +99,8 @@ public struct TaxRateInput: Hashable, Sendable {
 
     /// One part's checks, and its component when it is complete and valid.
     private static func check(_ part: Part, locale: Locale) -> (validation: PartValidation, component: TaxComponent?) {
-        let trimmedName = part.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !part.percent.trimmingCharacters(in: .whitespaces).isEmpty else {
+        let trimmedName = part.trimmedName
+        guard !part.percentIsEmpty else {
             return (PartValidation(percentProblem: nil, nameMissing: false), nil)
         }
         let nameMissing = trimmedName.isEmpty
@@ -123,5 +143,13 @@ public struct TaxRateInput: Hashable, Sendable {
             )
         else { return nil }
         return (negative ? -magnitude : magnitude, fraction.count)
+    }
+}
+
+public extension TaxRateInput.Validation {
+    /// Whether any field of the rate, including its second part, shows a problem in red.
+    var hasProblem: Bool {
+        percentProblem != nil || nameMissing
+            || secondPart?.percentProblem != nil || secondPart?.nameMissing == true
     }
 }
