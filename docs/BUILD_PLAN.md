@@ -83,13 +83,17 @@ Notes: logic is in `SetupFlow` (steps, back, the restore check), `SetupProgress`
 
 Look (2026-12-13, after Spencer compared the build with the boards): the setup screens are built from the boards' own measurements, not a system `Form`: the page background #F4F6F9 / #0D1117, white bordered cards (`Card`, `CardRow`, `CardDivider`), capital section captions, grey field boxes, a pinned 54 pt main button with the missing-line above it, and the boards' status colours. The palette is in the asset catalog and `ThemeColorTests`; DESIGN.md › Visual style has the values. Tab screens use the same background. After review: a failed save on Continue or Finish setup shows "Couldn't save" instead of nothing; the missing-line says "Finish…" until a field's error is showing, then "Fix…".
 
-## Phase 6: Clients (S) \[Clients, ClientEdit\]
+## Phase 6: Clients (S) — ✅ built 2026-12-13, checked on a device \[Clients, ClientEdit\]
 
-0. Turn the Debug `DebugAlwaysShowSetup` switch's default off (InvoiceBirdApp), so the app opens to the tabs with its data.
+0. [x] Turn the Debug `DebugAlwaysShowSetup` switch's default off (InvoiceBirdApp), so the app opens to the tabs with its data.
 
 List with search, add and edit client (name, email, address as separate street, suburb/city, state, postcode and country fields, notes), delete with confirmation only for clients with no invoices. Clients with invoices get Archive client instead (confirmation names the invoice count); archived clients leave the list and the New invoice picker, appear under an Archived link at the bottom of Clients, can be unarchived, and their invoices stay in the Invoices list and chart. Tests: delete vs archive rule, picker excludes archived, unarchive.
 
 No Import from Contacts in v1 (Spencer, 2026-12-09). Editing a client never changes a sent invoice, which keeps its client snapshot.
+
+Decided (Spencer, 2026-12-13): tapping a client opens Edit client for now; the client detail screen (their invoices, totals, "New invoice for this client") moves to phase 8, once invoice rows exist. Rows show what the client owes now: sent and overdue invoices (not drafts, paid or void), orange when any is overdue, grey when nothing is owed, each currency separately ("$1,200.00 + EUR 300.00"), and under it "N overdue", else "N drafts" when all are drafts, else "N invoices" (void not counted). Delete or Archive sits both on the row's swipe and at the bottom of Edit client; Unarchive on the Archived list's swipe and in Edit client.
+
+Notes: logic tested first: InvoiceKit `ClientBalance` (owed, tone, count), `ClientInitials`, `AddressLabels` (Suburb/Postcode AU, City/ZIP code US, Town/Postcode UK), `CountryList.country(code:)`; in the app `Client.active` / `Client.archived` (the list and the New invoice picker share `active`), `Client.listAction` and `perform` (delete only with no invoices, archive, unarchive), `ClientList` (search by name, contact or email; rows; amount text) and `ClientEditModel`. The country row opens the searchable country picker from setup (with a chevron, no currencies), not a ↕ menu: a menu of every country is too long to use. The Tax ID placeholder uses the client country's own word ("ABN, optional", "VAT number, optional") instead of the board's "ABN / VAT, optional". A malformed email blocks ✓ (DESIGN.md's rule), so the board's footnote reads "Email can wait until you send" rather than "Email is checked when you send". Mixed currencies list your own first. Delete and Archive confirmations take their words when the dialog opens (`ClientActionRequest`), so an archived client's dialog doesn't flip to "Delete client" as it closes. The tab titles now match the boards (30 pt bold rounded, + on the title row, no empty bar above).
 
 ## Phase 7: Invoice editor (L) \[InvoiceEditor, ItemEdit\]
 

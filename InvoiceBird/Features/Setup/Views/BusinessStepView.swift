@@ -57,7 +57,13 @@ struct BusinessStepView: View {
         }
         .saveFailedAlert(isPresented: $saveFailed)
         .sheet(isPresented: $choosingCountry) {
-            CountryPickerView(countries: model.countries, selection: $model.countryCode)
+            CountryPickerView(
+                countries: model.countries,
+                selection: $model.countryCode,
+                footnote: String(
+                    localized: "Your country sets the currency and the tax name. You enter your own rates on the next step." // swiftlint:disable:this line_length
+                ),
+            )
         }
     }
 

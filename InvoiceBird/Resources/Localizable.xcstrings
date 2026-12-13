@@ -1,6 +1,59 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ leaves your client list and the New invoice picker." : {
+
+    },
+    "%@, optional" : {
+      "comment" : "The client's tax ID placeholder, e.g. \"ABN, optional\""
+    },
+    "%lld drafts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld draft"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drafts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld invoices" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld invoice"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld invoices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld overdue" : {
+
+    },
     "+ Add a second part (e.g. PST/SGST)" : {
 
     },
@@ -13,10 +66,19 @@
     "Add your clients and items" : {
 
     },
+    "Address line 2" : {
+
+    },
     "All countries" : {
 
     },
     "Amounts are" : {
+
+    },
+    "Apt, suite, unit (optional)" : {
+
+    },
+    "Archive" : {
 
     },
     "Archive client" : {
@@ -25,7 +87,16 @@
     "Archive this rate" : {
 
     },
+    "Archived" : {
+
+    },
+    "Archived (%lld)" : {
+
+    },
     "Back" : {
+
+    },
+    "Billing address" : {
 
     },
     "Business" : {
@@ -37,7 +108,16 @@
     "Cancel" : {
 
     },
+    "Choose" : {
+
+    },
     "Choose country" : {
+
+    },
+    "City" : {
+
+    },
+    "Client" : {
 
     },
     "Clients" : {
@@ -47,6 +127,9 @@
 
     },
     "Company" : {
+
+    },
+    "Contact" : {
 
     },
     "Continue" : {
@@ -61,16 +144,31 @@
     "Country" : {
 
     },
+    "Country starts as yours. It is left off the PDF when it matches your own." : {
+
+    },
     "Create an invoice, turn it into a PDF on your iPhone and email it to your client. No account needed." : {
 
     },
     "Currency" : {
 
     },
+    "Delete" : {
+
+    },
+    "Delete %@? This can't be undone." : {
+
+    },
+    "Delete client" : {
+
+    },
     "Details for a bug report:" : {
 
     },
     "Edit" : {
+
+    },
+    "Edit Client" : {
 
     },
     "Email" : {
@@ -154,13 +252,25 @@
     "Name, e.g. PST" : {
 
     },
+    "Needed to send" : {
+
+    },
     "New client" : {
+
+    },
+    "New Client" : {
 
     },
     "Next number" : {
 
     },
+    "No archived clients" : {
+
+    },
     "No clients yet" : {
+
+    },
+    "No invoices" : {
 
     },
     "No invoices yet" : {
@@ -169,13 +279,31 @@
     "None" : {
 
     },
+    "Notes" : {
+
+    },
     "OK" : {
+
+    },
+    "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
+
+    },
+    "Optional" : {
 
     },
     "Optional, for client replies" : {
 
     },
+    "Phone" : {
+
+    },
+    "Postcode" : {
+
+    },
     "Prefix" : {
+
+    },
+    "Private, not on the PDF" : {
 
     },
     "Rate" : {
@@ -211,7 +339,13 @@
     "Search" : {
 
     },
+    "Search clients" : {
+
+    },
     "Search countries" : {
+
+    },
+    "Search name or email" : {
 
     },
     "Second part name" : {
@@ -226,13 +360,40 @@
     "Share PDF" : {
 
     },
+    "State" : {
+
+    },
     "Step %lld of 3" : {
+
+    },
+    "Street" : {
+
+    },
+    "Street address" : {
+
+    },
+    "Suburb" : {
+
+    },
+    "Suburb or city" : {
+
+    },
+    "Swipe left to unarchive. Their invoices are kept either way." : {
 
     },
     "Switching from another app? Enter your next number so your numbering continues. You can edit any invoice's number later." : {
 
     },
+    "Tap + to add your first client." : {
+
+    },
+    "Tap a client to edit them. Swipe left to delete or archive; archived clients stay on past invoices." : {
+
+    },
     "Tax" : {
+
+    },
+    "Tax ID" : {
 
     },
     "Tax name" : {
@@ -241,10 +402,44 @@
     "Template" : {
 
     },
+    "Their %lld invoices stay." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Their invoice stays."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Their %lld invoices stay."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "This appears at the top of every invoice. You can change it later in Settings." : {
 
     },
     "This doesn't look like an email address." : {
+
+    },
+    "Town" : {
+
+    },
+    "Town or city" : {
+
+    },
+    "Unarchive" : {
+
+    },
+    "Unarchive client" : {
 
     },
     "Use digits only, like 0001." : {
@@ -253,13 +448,13 @@
     "Void invoice" : {
 
     },
+    "Where the client is. Their country is left off the PDF when it matches your own." : {
+
+    },
     "You're all set" : {
 
     },
     "Your business" : {
-
-    },
-    "Your clients will appear here." : {
 
     },
     "Your country sets the currency and the tax name. You enter your own rates on the next step." : {
@@ -285,6 +480,9 @@
 
     },
     "Your prices are usually" : {
+
+    },
+    "ZIP code" : {
 
     }
   },
