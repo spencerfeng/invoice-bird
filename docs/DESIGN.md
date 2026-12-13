@@ -55,17 +55,18 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 
 - Look: "dark premium". Full light and dark modes that follow the system. The PDF is always light.
 - Type: SF Pro Rounded for headings and numbers, SF Pro for text. Both are system fonts, so Dynamic Type works and nothing is bundled.
-- Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode.
-- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed). Light / dark: Draft #6B7280 / #9CA3AF, Sent #2563EB / #60A5FA, Overdue #C2410C / #FB923C, Paid #15803D / #2DD4BF, Void #D1D5DB / #4B5563. The bar is decoration: every row also says its status in words, so colour is never the only cue (Void's faint grey is below 3:1 on purpose), and VoiceOver skips the bar. Text that names a status in colour ("Overdue 9 days", the Overdue total) uses the same status colour.
+- Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode. Text and icons on the accent are white in light mode and black in dark mode (white on `#5EEAD4` is only 1.5:1).
+- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed). Light / dark: Draft #5B6576 / #9AA4B5, Sent #1D4ED8 / #60A5FA, Overdue #C2410C / #FDBA74, Paid #047857 / #5EEAD4 (the design boards' values), Void #D1D5DB / #4B5563 (not on the boards). The bar is decoration: every row also says its status in words, so colour is never the only cue (Void's faint grey is below 3:1 on purpose), and VoiceOver skips the bar. Text that names a status in colour ("Overdue 9 days", the Overdue total) uses the same status colour.
 - Tab bar: iOS 27's own (filled icons, selection pill), not the boards' outline mock.
 - Screen titles: large, SF Pro Rounded, a heading at the top of the screen's own content (`screenTitle`). Not the system bar's large title: on iOS 27 it can't take a custom font, and a custom view in its large-title slot is skipped by VoiceOver (checked on a device). The bar shows no title text of its own; once a list scrolls past the title, the small title appears in the bar (phase 8). Buttons such as + can then sit on the title's row, as on the boards.
-- Cards are rounded grouped sections; rows inside are separated by hairlines.
+- Palette (the design boards' tokens, light / dark): page background #F4F6F9 / #0D1117 (a cool off-white, not white or the system grouped grey), cards #FFFFFF / #161B24, lines and dividers #E3E7EE / #252C38, secondary text #5B6576 / #9AA4B5, field boxes #E9EDF2 / #1C2230, errors #B42318 / #F87171. Asset catalog colours, pinned by `ThemeColorTests`.
+- Cards: white, 1 pt border in the line colour, 16 pt corners, 16 pt from the screen's edges (titles and welcome-style screens 24 pt). Rows at least 46 pt tall, 14 pt in from the card's edge, 15 pt text (`.subheadline`), full-width dividers. Section captions above a card are 12 pt semibold capitals in the secondary colour; help text under a card is 12 pt. Editable values that sit on the right of a row (prefix, next number, rate) are in a grey field box with 8 pt corners.
 
 ## Buttons and controls (iOS 27 Liquid Glass)
 
 - **Bar and sheet header buttons:** 44 pt glass circles. Back = chevron, Cancel = xmark (`.glass`), confirm (Save, Add, Done) = checkmark filled with the accent (`.glassProminent`), greyed when disabled. Two related actions share one glass capsule (Edit + ⋯).
-- **Main action:** one per screen, a full-width accent capsule (`.glassProminent`).
-- **Second action:** the same capsule with a neutral glass fill and the regular label colour. A destructive one has a red label on glass and always asks for confirmation (action sheet, destructive option first).
+- **Main action:** one per screen, a full-width 54 pt accent capsule with a bold label in the on-accent colour (as on the boards: a flat fill, not glass). Disabled, it turns flat line-grey with a grey label.
+- **Second action:** the same capsule as a card (white, 1 pt line-colour border) with the regular label colour, as on the OnboardDone board. A destructive one has a red label and always asks for confirmation (action sheet, destructive option first).
 - **In list rows:** actions have no background, just an accent label (red if destructive). Rows that push a screen show a chevron. Rows with a pull-down menu show ↕ (SwiftUI `Picker` with `.menu`).
 - Never: a white destructive button, a placeholder that looks like a number (no "–%"), copy that says something the app doesn't do.
 
@@ -76,10 +77,10 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - ✕ / ✓ sheets (New client, Edit rate, Add item, Adjust logo) save only on ✓; ✕ discards.
 - Settings toggles and menus save at once.
 - The invoice editor autosaves the draft.
-- Buttons enable and disable live as the user types, with one grey line under them saying what's missing. Tapping a grey button does nothing.
+- Buttons enable and disable live as the user types, with one grey line above them saying what's missing (as on the boards). Tapping a grey button does nothing.
 - An empty required field is never red.
 - An invalid value shows its message under the field (red text with a "!" in a circle, as on the OnboardTaxError board; rate and name fields also get a thin red outline) when the user leaves the field. It clears as soon as the value is valid. VoiceOver announces it.
-- Rules: business name required (trimmed). Email optional, but must look like an email if filled. Rate %: decimal keyboard, 0 to 100, up to 3 decimals. A rate name is required when a % is entered. A second part needs its own name and %. Setup needs at least one complete rate or "not registered", and every rate row needs both a name and a %, or must be removed, so nothing typed is ever dropped and the first row is always the default. The grey line under Finish says what's missing: "Enter a rate, or turn on "I'm not registered for GST"." when no % is typed anywhere, "Add the rate for GST free." for a named row (or second part) without a %, "Fill in or remove the empty rate." for a blank row, and "Fix the rate above to continue." while a field shows an error.
+- Rules: business name required (trimmed). Email optional, but must look like an email if filled. Rate %: decimal keyboard, 0 to 100, up to 3 decimals. A rate name is required when a % is entered. A second part needs its own name and %. Setup needs at least one complete rate or "not registered", and every rate row needs both a name and a %, or must be removed, so nothing typed is ever dropped and the first row is always the default. The grey line above Finish says what's missing: "Enter a rate, or turn on "I'm not registered for GST"." when no % is typed anywhere, "Add the rate for GST free." for a named row (or second part) without a %, "Fill in or remove the empty rate." for a blank row, and "Fix the rate above to continue." while a field shows an error. While a rate is wrong but still being typed (its error not shown yet), the line says "Finish the rate above to continue."; email and the next invoice number work the same way ("Finish the email address to continue." until its error shows, then "Fix the email address to continue.").
 
 ## Data model (SwiftData, CloudKit-safe)
 

@@ -1,7 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "+ Add a second part (e.g. PST/SGST)" : {
+
+    },
+    "Add another rate" : {
+
+    },
     "Add item" : {
+
+    },
+    "Add your clients and items" : {
+
+    },
+    "All countries" : {
 
     },
     "Amounts are" : {
@@ -13,19 +25,46 @@
     "Archive this rate" : {
 
     },
+    "Back" : {
+
+    },
+    "Business" : {
+
+    },
     "Can't open your invoices" : {
 
     },
     "Cancel" : {
 
     },
+    "Choose country" : {
+
+    },
     "Clients" : {
+
+    },
+    "Close" : {
 
     },
     "Company" : {
 
     },
+    "Continue" : {
+
+    },
     "Controls" : {
+
+    },
+    "Couldn't save" : {
+
+    },
+    "Country" : {
+
+    },
+    "Create an invoice, turn it into a PDF on your iPhone and email it to your client. No account needed." : {
+
+    },
+    "Currency" : {
 
     },
     "Details for a bug report:" : {
@@ -34,16 +73,52 @@
     "Edit" : {
 
     },
+    "Email" : {
+
+    },
+    "Email it, then mark it paid when the money arrives" : {
+
+    },
     "Enter a rate from 0 to 100%." : {
 
     },
-    "Enter a rate, or turn on “I'm not registered for GST”." : {
+    "Enter the next invoice number." : {
+
+    },
+    "Enter your business name." : {
 
     },
     "Field error" : {
 
     },
+    "Filled in from your iPhone's region. Tap Country to change it. It sets your currency and the tax name." : {
+
+    },
     "Finish setup" : {
+
+    },
+    "Finish the email address to continue." : {
+
+    },
+    "Finish the next invoice number to continue." : {
+
+    },
+    "Finish the rate above to continue." : {
+
+    },
+    "First invoice" : {
+
+    },
+    "Fix the email address to continue." : {
+
+    },
+    "Fix the next invoice number to continue." : {
+
+    },
+    "From your iPhone's region" : {
+
+    },
+    "Get started" : {
 
     },
     "Go to Invoices" : {
@@ -55,7 +130,16 @@
     "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone." : {
 
     },
+    "Invoice numbers" : {
+
+    },
     "Invoices" : {
+
+    },
+    "Invoices done in a minute." : {
+
+    },
+    "Make a PDF invoice on your iPhone" : {
 
     },
     "Mark as sent" : {
@@ -64,7 +148,16 @@
     "More" : {
 
     },
+    "Name" : {
+
+    },
+    "Name, e.g. PST" : {
+
+    },
     "New client" : {
+
+    },
+    "Next number" : {
 
     },
     "No clients yet" : {
@@ -73,7 +166,34 @@
     "No invoices yet" : {
 
     },
+    "None" : {
+
+    },
+    "OK" : {
+
+    },
+    "Optional, for client replies" : {
+
+    },
+    "Prefix" : {
+
+    },
     "Rate" : {
+
+    },
+    "Rate in percent" : {
+
+    },
+    "Remove rate" : {
+
+    },
+    "Remove second part" : {
+
+    },
+    "Required" : {
+
+    },
+    "Restoring from iCloud…" : {
 
     },
     "Row actions" : {
@@ -88,7 +208,16 @@
     "Save" : {
 
     },
-    "Send invoice" : {
+    "Search" : {
+
+    },
+    "Search countries" : {
+
+    },
+    "Second part name" : {
+
+    },
+    "Second part rate in percent" : {
 
     },
     "Settings" : {
@@ -97,19 +226,65 @@
     "Share PDF" : {
 
     },
+    "Step %lld of 3" : {
+
+    },
+    "Switching from another app? Enter your next number so your numbering continues. You can edit any invoice's number later." : {
+
+    },
     "Tax" : {
+
+    },
+    "Tax name" : {
 
     },
     "Template" : {
 
     },
+    "This appears at the top of every invoice. You can change it later in Settings." : {
+
+    },
+    "This doesn't look like an email address." : {
+
+    },
+    "Use digits only, like 0001." : {
+
+    },
     "Void invoice" : {
+
+    },
+    "You're all set" : {
+
+    },
+    "Your business" : {
 
     },
     "Your clients will appear here." : {
 
     },
+    "Your country sets the currency and the tax name. You enter your own rates on the next step." : {
+
+    },
+    "Your details are saved. You can change them any time in Settings." : {
+
+    },
+    "Your details weren't saved. Please try again." : {
+
+    },
+    "Your first invoice will be %@%@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your first invoice will be %1$@%2$@."
+          }
+        }
+      }
+    },
     "Your invoices will appear here." : {
+
+    },
+    "Your prices are usually" : {
 
     }
   },

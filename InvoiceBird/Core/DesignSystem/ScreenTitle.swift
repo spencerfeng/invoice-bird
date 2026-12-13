@@ -21,9 +21,12 @@ struct ScreenTitle: View {
 }
 
 extension View {
-    /// Puts ``ScreenTitle`` at the top of the screen and leaves the bar without title text.
+    /// Puts ``ScreenTitle`` at the top of the screen, on the page background, and leaves the bar without
+    /// title text.
     func screenTitle(_ title: LocalizedStringKey) -> some View {
-        navigationTitle(title)
+        frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.background)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
