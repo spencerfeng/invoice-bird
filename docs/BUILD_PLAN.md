@@ -60,14 +60,16 @@ Tests: tax word per country with fallback to "Tax", PDF title per country and re
 
 Notes: InvoiceKit has `CountryTax` (the table), `RegionDefaults` (country and currency from a locale; currency for a country) and `TaxSetupInput` (checks the whole tax step: at least one complete rate or not registered; every row needs a name and a % or must be removed; `missing` gives the line under Finish). The app has `BusinessProfile.setCountry(_:)` and `TaxSetup.apply(_:to:in:)`, which saves the rates in the order typed with the first as default, replacing whatever an earlier run of setup saved.
 
-## Phase 4: App shell and design system (M)
+## Phase 4: App shell and design system (M) — ✅ done 2026-12-13
 
-1. Tab bar (Invoices, Clients, Settings), navigation stacks.
-2. Theme: teal accent (#0F766E light, #5EEAD4 dark), SF Pro Rounded headings and numbers, SF Pro body text, status colour bars, light and dark.
-3. Shared controls from the iOS 27 button rules: glass circle bar buttons, main accent capsule, secondary and destructive capsules, row actions, chevron and menu rows.
-4. Saving and validation rules (agreed 2026-12-12): nothing saves when a field loses focus. Setup saves per step on its main button; ✕/✓ sheets save only on ✓; Settings toggles and menus save at once; invoice drafts autosave. Buttons enable and disable live while typing, with one grey line saying what's missing; empty required fields are never red; an invalid value shows its message under the field after leaving it and clears once valid.
+1. [x] Tab bar (Invoices, Clients, Settings), navigation stacks.
+2. [x] Theme: teal accent (#0F766E light, #5EEAD4 dark), SF Pro Rounded headings and numbers, SF Pro body text, status colour bars, light and dark.
+3. [x] Shared controls from the iOS 27 button rules: glass circle bar buttons, main accent capsule, secondary and destructive capsules, row actions, chevron and menu rows.
+4. [x] Saving and validation rules (agreed 2026-12-12; phase 4 builds the shared parts: `FieldFeedback`, `fieldError`, `fieldOutline`, `MainActionButton` with its grey line, `sheetActions`. Each screen applies the saving rules in its own phase: setup in 5, sheets in 6, 7 and 10, Settings in 10, draft autosave in 7): nothing saves when a field loses focus. Setup saves per step on its main button; ✕/✓ sheets save only on ✓; Settings toggles and menus save at once; invoice drafts autosave. Buttons enable and disable live while typing, with one grey line saying what's missing; empty required fields are never red; an invalid value shows its message under the field after leaving it and clears once valid.
 
 Done when: an empty Invoices list renders in both modes with the right controls.
+
+Notes: tested first: the accent resolves to #0F766E / #5EEAD4, each status's colour in both modes, `FieldFeedback` (an error shows after leaving a field, follows the value while shown, clears once valid), `StoreLaunch` (a store that can't open shows `StoreErrorView` instead of crashing) and the tab order. Screens are checked with previews and simulator screenshots in light and dark. The asset catalog wasn't being compiled before (no colour in AccentColor), so the app had no accent at all; the accent is now also applied as the root tint. Titles use `screenTitle(_:)`: SF Pro Rounded in the system bar's `.largeTitle` slot. Check in phase 8, with a real list, that the small title still appears when the bar shrinks on scroll (iOS 26 had a bug there); if not, switch to our own title row. Empty-state and store-error wording is provisional until phase 13's copy check. Shared controls: `screenTitle`, `sheetActions` (✕ / ✓), `editAndMore` (Edit + ⋯ in one capsule), `confirmDestructive`, `MainActionButton`, `SecondaryActionButton`, `RowActionButton`, `fieldError` + `fieldOutline`; the invoice detail's icon-over-label tiles come in phase 9. The + buttons are left out until their screens exist (phases 6 and 7). The string catalog (`Localizable.xcstrings`) and `LocalizationCatalogTests` now exist; tab titles and field errors are localizable.
 
 ## Phase 5: First launch (M) \[Onboarding, OnboardCountry, OnboardTax, OnboardTaxFilled, OnboardTaxUnreg, OnboardTaxCA, OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError, OnboardTaxError, OnboardDone\]
 
@@ -99,6 +101,8 @@ Tests: number assigned at creation, due date from payment terms, totals by rate,
 2. Detail: PDF preview, Send invoice, Share PDF, Duplicate, Activity (created, sent, paid), Mark paid (asks for the date paid), Mark unpaid, ⋯ menu (Mark as sent / not sent, Delete for drafts, Void invoice for sent invoices; paid invoices offer neither). While the business has no address, a dismissible "Your address isn't on your invoices yet. Add address" hint links to Your business. On the free plan the delete and void confirmations say the invoice still counts toward this month.
 
 Outstanding and Overdue are summed per currency (an invoice keeps the currency it was made in, and Settings can change the default), showing one figure per currency.
+
+Rows: the status colour bar is decoration (hidden from VoiceOver); the status is always in words. "Overdue 9 days" and the Overdue total use the Overdue status colour. Phase 5's "Go to Invoices" needs the tab selection lifted out of `RootView`.
 
 Tests: status filters (void under All only), Outstanding and Overdue totals (including two currencies, leaving out void invoices), overdue by date, Mark paid and unpaid, Duplicate copies lines but gets a new number and no sent or paid dates.
 
@@ -155,7 +159,7 @@ Accessibility (Dynamic Type, VoiceOver labels), empty and error states, app icon
 | 1 Calculator ✅ | M | 0 |
 | 2 Data model ✅ | M | 1 |
 | 3 Country and tax word ✅ | S | 2 |
-| 4 Shell | M | 0 |
+| 4 Shell ✅ | M | 0 |
 | 5 First launch | M | 3, 4 |
 | 6 Clients | S | 2, 4 |
 | 7 Editor | L | 2, 6 |
@@ -196,3 +200,6 @@ Phases 1 to 3 and phase 4 can run in parallel.
 - Decided (Spencer, 2026-12-13): India's first rate is pre-filled "CGST" with a second part "SGST"; Canada's second part starts as "PST".
 - Decided (Spencer, 2026-12-13): the paper size is set from the country in setup; changing country later doesn't change it (only Settings does).
 - Decided (Spencer, 2026-12-13): the rest of the tax step's country wording (subtitle, not-registered note, help text, second-part text, placeholders, footer) joins `CountryTax` in phase 5, test-first, as the screens use it.
+- Decided (Spencer, 2026-12-13): screen titles are SF Pro Rounded via the system bar's `.largeTitle` placement; on iOS 27 the bar's buttons (+) sit above the large title rather than on the board's single row.
+- Decided (Spencer, 2026-12-13): status colours, light / dark: Draft #6B7280 / #9CA3AF, Sent #2563EB / #60A5FA, Overdue #C2410C / #FB923C, Paid #15803D / #2DD4BF, Void #D1D5DB / #4B5563. The bar is decoration; rows always name the status.
+- Decided (Spencer, 2026-12-13): field errors use a "!" in a circle, as on the board; iOS 27's own tab bar; the + buttons stay hidden until their screens exist.

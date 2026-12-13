@@ -87,6 +87,9 @@ schemes:
         InvoiceBirdTests: [test]
     test:
       gatherCoverageData: true
+      # Where the app target's extracted strings (.stringsdata) land, for LocalizationCatalogTests.
+      environmentVariables:
+        LOCALIZATION_STRINGSDATA_DIR: $(TARGET_TEMP_DIR)
       coverageTargets:
         - InvoiceBird
         - package: InvoiceKit/InvoiceKit
