@@ -184,10 +184,10 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Clients [Clients, ClientEdit]
 
-- List with search and +. A client's detail shows their invoices and totals and "New invoice for this client".
+- List with search and +. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". Tapping a client opens Edit client; from phase 8 a client's detail shows their invoices and totals and "New invoice for this client".
 - New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
 - Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived link at the bottom of Clients, and can be unarchived. Their invoices stay in the list and the chart.
-- (The archive confirmation and Archived list aren't drawn yet; follow the button rules.)
+- Swipe left on a row: Delete (no invoices) or Archive, each confirmed. Edit client has the same red button at the bottom; for an archived client it is a plain (not red, not confirmed) Unarchive client button. The Archived list: swipe to Unarchive. (The archive confirmation and Archived list aren't drawn yet; they follow the button rules.)
 
 Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, its confirmation, the VOID stamp on the PDF) aren't drawn yet either; follow the rules under Invoice status and the button rules.
 

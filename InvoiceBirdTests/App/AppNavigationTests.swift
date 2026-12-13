@@ -1,3 +1,4 @@
+import Foundation
 @testable import Invoice_Bird
 import SwiftData
 import Testing
@@ -35,5 +36,29 @@ struct AppNavigationTests {
         store.mainContext.insert(profile)
         try store.mainContext.save()
         #expect(AppNavigation(context: store.mainContext, alwaysShowSetup: true).showsSetup)
+    }
+}
+
+/// Each test gets its own throwaway settings, removed again when the test ends.
+@MainActor
+final class DebugAlwaysShowSetupTests {
+    private let suiteName = "DebugAlwaysShowSetupTests-\(UUID().uuidString)"
+    private let defaults: UserDefaults
+
+    init() throws {
+        defaults = try #require(UserDefaults(suiteName: suiteName))
+    }
+
+    deinit {
+        UserDefaults.standard.removePersistentDomain(forName: suiteName)
+    }
+
+    @Test func `setup isn't forced by default, so the app opens to its tabs`() {
+        #expect(InvoiceBirdApp.alwaysShowSetup(in: defaults) == false)
+    }
+
+    @Test func `the launch argument can still turn it on`() {
+        defaults.set(true, forKey: "DebugAlwaysShowSetup")
+        #expect(InvoiceBirdApp.alwaysShowSetup(in: defaults))
     }
 }

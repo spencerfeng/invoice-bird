@@ -2,10 +2,14 @@ import InvoiceKit
 import SwiftUI
 
 /// Country picker (board OnboardCountry): a close circle, a search box, the iPhone's region first, then every
-/// country, on the page background in cards.
+/// country, on the page background in cards. Used for the business's country in setup and for a client's.
 struct CountryPickerView: View {
     let countries: CountryList
     @Binding var selection: String?
+    /// The help under the list, which depends on what the country is for.
+    let footnote: String
+    /// Setup shows each country's currency (the country sets it); a client's country doesn't.
+    var showsCurrency = true
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 
@@ -48,12 +52,8 @@ struct CountryPickerView: View {
                             }
                         }
                     }
-                    Footnote(
-                        text: String(
-                            localized: "Your country sets the currency and the tax name. You enter your own rates on the next step." // swiftlint:disable:this line_length
-                        )
-                    )
-                    .padding(.top, 10)
+                    Footnote(text: footnote)
+                        .padding(.top, 10)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 30)
@@ -72,9 +72,11 @@ struct CountryPickerView: View {
             CardRow {
                 Text(verbatim: CountryFlag.label(code: country.code, name: country.name))
                 Spacer()
-                Text(verbatim: country.currencyLabel)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryText)
+                if showsCurrency {
+                    Text(verbatim: country.currencyLabel)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
+                }
                 if country.code == selection {
                     Image(systemName: "checkmark")
                         .font(.footnote.bold())
@@ -90,10 +92,18 @@ struct CountryPickerView: View {
 }
 
 #Preview("Country") {
-    CountryPickerView(countries: CountryList(locale: Locale(identifier: "en_AU")), selection: .constant("AU"))
+    CountryPickerView(
+        countries: CountryList(locale: Locale(identifier: "en_AU")),
+        selection: .constant("AU"),
+        footnote: "Your country sets the currency and the tax name.",
+    )
 }
 
 #Preview("Country, dark") {
-    CountryPickerView(countries: CountryList(locale: Locale(identifier: "en_AU")), selection: .constant("AU"))
-        .preferredColorScheme(.dark)
+    CountryPickerView(
+        countries: CountryList(locale: Locale(identifier: "en_AU")),
+        selection: .constant("AU"),
+        footnote: "Your country sets the currency and the tax name.",
+    )
+    .preferredColorScheme(.dark)
 }

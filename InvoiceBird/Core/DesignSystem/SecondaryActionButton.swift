@@ -4,10 +4,25 @@ import SwiftUI
 /// text colour (board OnboardDone's Go to Invoices). A destructive one has a red label; confirm it first with
 /// ``SwiftUI/View/confirmDestructive(_:isPresented:message:action:)`` (DESIGN.md: never a white destructive button).
 struct SecondaryActionButton: View {
-    let title: LocalizedStringKey
-    var systemImage: String?
-    var role: ButtonRole?
-    let action: () -> Void
+    private let title: Text
+    private let systemImage: String?
+    private let role: ButtonRole?
+    private let action: () -> Void
+
+    init(title: LocalizedStringKey, systemImage: String? = nil, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+        self.role = role
+        self.action = action
+    }
+
+    /// For a title a view model has already localized.
+    init(verbatim title: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.title = Text(verbatim: title)
+        systemImage = nil
+        self.role = role
+        self.action = action
+    }
 
     var body: some View {
         Button(role: role, action: action) {
@@ -23,9 +38,9 @@ struct SecondaryActionButton: View {
 
     @ViewBuilder private var label: some View {
         if let systemImage {
-            Label(title, systemImage: systemImage)
+            Label { title } icon: { Image(systemName: systemImage) }
         } else {
-            Text(title)
+            title
         }
     }
 }
