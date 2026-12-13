@@ -39,6 +39,21 @@ enum SyncEventLog {
 
     private static let logger = Logger(subsystem: "com.spencerfeng.invoicebird", category: "sync")
 
+    /// The line for a Core Data sync notification, or nil if it carries no finished event.
+    static func line(for notification: Notification) -> String? {
+        guard
+            let event = notification.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
+            as? NSPersistentCloudKitContainer.Event,
+            let kind = Kind(event.type)
+        else { return nil }
+        return message(
+            kind: kind,
+            finished: event.endDate != nil,
+            succeeded: event.succeeded,
+            error: event.error?.localizedDescription,
+        )
+    }
+
     /// Starts logging every finished sync event to the console and the unified log.
     static func start() {
         NotificationCenter.default.addObserver(
@@ -46,17 +61,7 @@ enum SyncEventLog {
             object: nil,
             queue: .main,
         ) { notification in
-            guard
-                let event = notification.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
-                as? NSPersistentCloudKitContainer.Event,
-                let kind = Kind(event.type),
-                let line = message(
-                    kind: kind,
-                    finished: event.endDate != nil,
-                    succeeded: event.succeeded,
-                    error: event.error?.localizedDescription,
-                )
-            else { return }
+            guard let line = line(for: notification) else { return }
             logger.log("\(line, privacy: .public)")
             print(line)
         }
