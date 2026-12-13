@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct InvoiceBirdApp: App {
-    let container: ModelContainer
+    let store: StoreLaunch
 
     init() {
         #if DEBUG
@@ -11,12 +11,7 @@ struct InvoiceBirdApp: App {
                 SyncEventLog.start()
             }
         #endif
-        do {
-            container = try AppModelContainer.makeContainer(sync: Self.syncEnabled)
-        } catch {
-            // The store can't open at all. Phase 4's shell replaces this with an error screen.
-            fatalError("Couldn't open the Invoice Bird store: \(error)")
-        }
+        store = StoreLaunch { try AppModelContainer.makeContainer(sync: Self.syncEnabled) }
     }
 
     /// Whether the store mirrors to iCloud. Premium will decide this in phase 12. Until then a Debug-only
@@ -33,8 +28,16 @@ struct InvoiceBirdApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            Group {
+                switch store {
+                case let .ready(container):
+                    RootView()
+                        .modelContainer(container)
+                case let .failed(reason):
+                    StoreErrorView(reason: reason)
+                }
+            }
+            .tint(Theme.accent)
         }
-        .modelContainer(container)
     }
 }

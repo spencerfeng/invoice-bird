@@ -1,0 +1,117 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add item" : {
+
+    },
+    "Amounts are" : {
+
+    },
+    "Archive client" : {
+
+    },
+    "Archive this rate" : {
+
+    },
+    "Can't open your invoices" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Clients" : {
+
+    },
+    "Company" : {
+
+    },
+    "Controls" : {
+
+    },
+    "Details for a bug report:" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Enter a rate from 0 to 100%." : {
+
+    },
+    "Enter a rate, or turn on “I'm not registered for GST”." : {
+
+    },
+    "Field error" : {
+
+    },
+    "Finish setup" : {
+
+    },
+    "Go to Invoices" : {
+
+    },
+    "INV-0042 stays in your list, marked void, and is no longer counted as owed." : {
+
+    },
+    "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone." : {
+
+    },
+    "Invoices" : {
+
+    },
+    "Mark as sent" : {
+
+    },
+    "More" : {
+
+    },
+    "New client" : {
+
+    },
+    "No clients yet" : {
+
+    },
+    "No invoices yet" : {
+
+    },
+    "Rate" : {
+
+    },
+    "Row actions" : {
+
+    },
+    "Rows that push a screen show a chevron" : {
+
+    },
+    "Rows with a menu show ↕" : {
+
+    },
+    "Save" : {
+
+    },
+    "Send invoice" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Share PDF" : {
+
+    },
+    "Tax" : {
+
+    },
+    "Template" : {
+
+    },
+    "Void invoice" : {
+
+    },
+    "Your clients will appear here." : {
+
+    },
+    "Your invoices will appear here." : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -56,7 +56,9 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - Look: "dark premium". Full light and dark modes that follow the system. The PDF is always light.
 - Type: SF Pro Rounded for headings and numbers, SF Pro for text. Both are system fonts, so Dynamic Type works and nothing is bundled.
 - Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode.
-- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed).
+- Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed). Light / dark: Draft #6B7280 / #9CA3AF, Sent #2563EB / #60A5FA, Overdue #C2410C / #FB923C, Paid #15803D / #2DD4BF, Void #D1D5DB / #4B5563. The bar is decoration: every row also says its status in words, so colour is never the only cue (Void's faint grey is below 3:1 on purpose), and VoiceOver skips the bar. Text that names a status in colour ("Overdue 9 days", the Overdue total) uses the same status colour.
+- Tab bar: iOS 27's own (filled icons, selection pill), not the boards' outline mock.
+- Screen titles: large, SF Pro Rounded, drawn in the system bar's large-title slot. On iOS 27 the bar's buttons (such as +) sit above the large title, not on the same row as on the boards.
 - Cards are rounded grouped sections; rows inside are separated by hairlines.
 
 ## Buttons and controls (iOS 27 Liquid Glass)
@@ -76,7 +78,7 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - The invoice editor autosaves the draft.
 - Buttons enable and disable live as the user types, with one grey line under them saying what's missing. Tapping a grey button does nothing.
 - An empty required field is never red.
-- An invalid value shows its message under the field (red text with an ⓘ icon; rate and name fields also get a thin red outline) when the user leaves the field. It clears as soon as the value is valid. VoiceOver announces it.
+- An invalid value shows its message under the field (red text with a "!" in a circle, as on the OnboardTaxError board; rate and name fields also get a thin red outline) when the user leaves the field. It clears as soon as the value is valid. VoiceOver announces it.
 - Rules: business name required (trimmed). Email optional, but must look like an email if filled. Rate %: decimal keyboard, 0 to 100, up to 3 decimals. A rate name is required when a % is entered. A second part needs its own name and %. Setup needs at least one complete rate or "not registered", and every rate row needs both a name and a %, or must be removed, so nothing typed is ever dropped and the first row is always the default. The grey line under Finish says what's missing: "Enter a rate, or turn on "I'm not registered for GST"." when no % is typed anywhere, "Add the rate for GST free." for a named row (or second part) without a %, "Fill in or remove the empty rate." for a blank row, and "Fix the rate above to continue." while a field shows an error.
 
 ## Data model (SwiftData, CloudKit-safe)
