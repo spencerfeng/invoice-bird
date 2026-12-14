@@ -15,6 +15,9 @@ final class InvoiceDetailModel {
     private let now: () -> Date
     private let calendar: Calendar
     private let locale: Locale
+    /// The invoice's PDF as it prints now: made on opening and redrawn before it's shown, sent or shared, so a
+    /// change to the client or the business is never missed. Nil if it can't be made.
+    private(set) var pdf: RenderedPDF?
 
     init(
         invoice: Invoice,
@@ -30,6 +33,17 @@ final class InvoiceDetailModel {
         self.now = now
         self.calendar = calendar
         self.locale = locale
+        redrawPDF()
+    }
+
+    func redrawPDF() {
+        pdf = RenderedPDF(invoice: invoice, settings: settings, calendar: calendar, locale: locale)
+    }
+
+    /// "Tap to preview the full PDF · A4 · 1 page".
+    var previewCaption: String {
+        let count = String(localized: "\(pdf?.pageCount ?? 1) pages")
+        return String(localized: "Tap to preview the full PDF · \(settings.paperSize.title) · \(count)")
     }
 
     private var today: Date {

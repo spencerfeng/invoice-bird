@@ -1,0 +1,120 @@
+import Foundation
+@testable import Invoice_Bird
+import InvoiceKit
+import PDFKit
+import SwiftData
+import Testing
+
+/// The rendered PDF, read back with PDFKit: what's printed, in what order, and the pages.
+@MainActor
+struct InvoicePDFTests {
+    private let fixtures = PDFFixtures.self
+
+    private func pdf(_ invoice: Invoice, _ profile: BusinessProfile) throws -> PDFDocument {
+        let document = try InvoiceDocument(
+            invoice: invoice,
+            settings: profile,
+            calendar: sydney,
+            locale: fixtures.australia,
+        )
+        return try #require(PDFDocument(data: InvoicePDF.render(document)))
+    }
+
+    private func text(_ pdf: PDFDocument, page: Int = 0) -> String {
+        pdf.page(at: page)?.string ?? ""
+    }
+
+    @Test func `the board's invoice is one A4 page with everything on it, in order`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        let pdf = try pdf(invoice, profile)
+
+        #expect(pdf.pageCount == 1)
+        let size = try #require(pdf.page(at: 0)?.bounds(for: .mediaBox).size)
+        #expect(Int(size.width) == 595)
+        #expect(Int(size.height) == 841)
+
+        let page = text(pdf)
+        let inOrder = [
+            "Feng Design Studio", "TAX INVOICE", "INV-0042", "Northwind Studio", "21 Dec 2026", "$2,580.00",
+            "Brand identity design", "GST free", "GST 10% on $1,800.00", "Total", "BSB 062-000",
+            "Thanks for your business.",
+        ]
+        var cursor = page.startIndex
+        for words in inOrder {
+            let found = page.range(of: words, range: cursor ..< page.endIndex)
+            #expect(found != nil, "\(words) missing or out of order")
+            cursor = found?.upperBound ?? cursor
+        }
+        #expect(page.contains("Page 1") == false, "a one-page invoice has no page number")
+    }
+
+    @Test func `a Canadian invoice prints GST and PST on their own rows`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        profile.countryCode = "CA"
+        profile.currencyCode = "CAD"
+        invoice.currencyCode = "CAD"
+        let bc = TaxRate(name: "GST", percent: 5)
+        bc.secondPart = TaxComponent(name: "PST", percent: 7)
+        store.mainContext.insert(bc)
+        invoice.sortedItems[0].taxRate = bc
+        let document = try InvoiceDocument(
+            invoice: invoice,
+            settings: profile,
+            calendar: sydney,
+            locale: Locale(identifier: "en_CA"),
+        )
+        let page = try #require(PDFDocument(data: InvoicePDF.render(document))?.page(at: 0)?.string)
+
+        #expect(page.contains("INVOICE"))
+        #expect(page.contains("TAX INVOICE") == false)
+        #expect(page.contains("GST + PST"))
+        #expect(page.contains("GST 5% on $1,800.00 $90.00"))
+        #expect(page.contains("PST 7% on $1,800.00 $126.00"))
+        #expect(page.contains("Total $2,616.00"))
+    }
+
+    @Test func `very long notes push the totals onto a page of their own instead of being cut off`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        invoice.notes = (1 ... 40).map { "Note line \($0)." }.joined(separator: "\n")
+        let pdf = try pdf(invoice, profile)
+
+        #expect(pdf.pageCount == 2)
+        #expect(text(pdf, page: 0).contains("Brand identity design"))
+        #expect(text(pdf, page: 1).contains("Total $2,580.00"))
+        #expect(text(pdf, page: 1).contains("Note line 40."))
+        #expect(text(pdf, page: 1).contains("Page 2 of 2"))
+    }
+
+    @Test func `a long invoice breaks across pages, numbered, with the totals after the last line`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        for number in 1 ... 20 {
+            invoice.addLine(LineItem(itemDescription: "Extra line \(number)", quantity: 1, unitPrice: 10, taxRate: nil))
+        }
+        let pdf = try pdf(invoice, profile)
+
+        #expect(pdf.pageCount == 2)
+        #expect(text(pdf, page: 0).contains("Page 1 of 2"))
+        #expect(text(pdf, page: 0).contains("Total") == false)
+        #expect(text(pdf, page: 1).contains("Extra line 20"))
+        #expect(text(pdf, page: 1).contains("Total $2,780.00"))
+        #expect(text(pdf, page: 1).contains("Page 2 of 2"))
+    }
+
+    @Test func `a US business prints on Letter, and a void invoice is stamped`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        profile.paperSize = .letter
+        invoice.sentAt = day(2026, 12, 7)
+        invoice.voidedAt = day(2026, 12, 8)
+        let pdf = try pdf(invoice, profile)
+
+        let size = try #require(pdf.page(at: 0)?.bounds(for: .mediaBox).size)
+        #expect(Int(size.width) == 612)
+        #expect(Int(size.height) == 792)
+        #expect(text(pdf).contains("VOID"))
+    }
+}

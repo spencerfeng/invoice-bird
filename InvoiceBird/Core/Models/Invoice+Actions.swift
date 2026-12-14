@@ -10,19 +10,22 @@ extension Invoice {
 
     /// Marks the invoice sent on `date` and freezes what it was sent with: each line's tax parts, the client's
     /// details, the template and the colour, so later edits never change an invoice the client already has.
-    func markSent(at date: Date, settings: BusinessProfile) throws {
+    func markSent(at date: Date, settings: BusinessProfile, isPremium: Bool = Plan.isPremium) throws {
         try check(.markSent, at: date)
         sentAt = date
-        freezeSentDetails(settings: settings)
+        freezeSentDetails(settings: settings, isPremium: isPremium)
     }
 
     /// Freezes what the client has: the template, the colour, the client's details and each line's tax, as they
     /// are now. Run on sending, and again when a sent invoice is edited (QuickBooks style), so the next PDF and
     /// email show the edited version.
-    func freezeSentDetails(settings: BusinessProfile) {
+    /// The template and colour frozen are the ones that print: on the free plan, Classic in Ink, whatever was
+    /// picked, so a later upgrade never changes what the client already has.
+    func freezeSentDetails(settings: BusinessProfile, isPremium: Bool = Plan.isPremium) {
+        let look = draftLook(settings: settings, isPremium: isPremium)
         sentWith = SentDetails(
-            templateID: templateID ?? settings.templateID,
-            accentColor: settings.accentColor,
+            templateID: look.template.id,
+            accentColor: look.accentColor,
             client: client.map(ClientSnapshot.init(of:)),
         )
         for line in items ?? [] {
