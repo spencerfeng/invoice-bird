@@ -6,7 +6,7 @@ import Testing
 
 @MainActor
 struct InvoiceEditorModelTests {
-    private func settings(in store: ModelContainer) -> BusinessProfile {
+    func settings(in store: ModelContainer) -> BusinessProfile {
         let profile = BusinessProfile(name: "Feng Design")
         profile.countryCode = "AU"
         profile.currencyCode = "AUD"
@@ -17,7 +17,7 @@ struct InvoiceEditorModelTests {
         return profile
     }
 
-    private func newEditor(in store: ModelContainer) -> InvoiceEditorModel {
+    func newEditor(in store: ModelContainer) -> InvoiceEditorModel {
         InvoiceEditorModel(
             context: store.mainContext,
             settings: settings(in: store),
@@ -40,13 +40,13 @@ struct InvoiceEditorModelTests {
         #expect(try BusinessProfile.current(in: store.mainContext)?.nextInvoiceNumber == "0042")
     }
 
-    private func client(_ name: String = "Northwind Studio", in store: ModelContainer) -> Client {
+    func client(_ name: String = "Northwind Studio", in store: ModelContainer) -> Client {
         let client = Client(name: name)
         store.mainContext.insert(client)
         return client
     }
 
-    private func line(
+    func line(
         _ description: String = "Brand identity design",
         _ quantity: Decimal = 1,
         _ price: Decimal = 1800,
@@ -206,6 +206,7 @@ struct InvoiceEditorModelTests {
 
         let profile = try #require(try BusinessProfile.current(in: store.mainContext))
         let edit = InvoiceEditorModel(context: store.mainContext, settings: profile, invoice: saved, calendar: sydney)
+        edit.lines[0].quantity = 2
         try edit.save(now: day(2026, 12, 9))
         #expect(saved.createdAt == day(2026, 12, 7))
         #expect(saved.updatedAt == day(2026, 12, 9))

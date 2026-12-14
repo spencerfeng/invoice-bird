@@ -62,6 +62,10 @@ final class InvoiceEditorModel {
     private(set) var premiumTemplateNote: String?
 
     let isNew: Bool
+    /// The invoice's currency: Settings' for a new one, the original's for a duplicate or an edit.
+    private(set) var currencyCode: String
+    /// What an edited invoice looked like when the editor opened, so ✓ with no changes leaves it untouched.
+    private var opened: Snapshot?
     /// The draft being edited; nil for a new invoice until ✓ creates it.
     private let invoice: Invoice?
     private let context: ModelContext
@@ -70,12 +74,20 @@ final class InvoiceEditorModel {
     /// Every other invoice's number, for the duplicate warning.
     private let otherNumbers: [String]
 
-    init(context: ModelContext, settings: BusinessProfile, today: Date, calendar: Calendar = .current) {
+    /// A new invoice; `client` pre-fills Bill to (New invoice for this client).
+    init(
+        context: ModelContext,
+        settings: BusinessProfile,
+        today: Date,
+        calendar: Calendar = .current,
+        client: Client? = nil,
+    ) {
         self.context = context
         self.settings = settings
         self.calendar = calendar
         invoice = nil
         isNew = true
+        currencyCode = settings.currencyCode
         otherNumbers = Self.numbers(in: context, except: nil)
         number = InvoiceNumbering(prefix: settings.numberPrefix, nextNumber: settings.nextInvoiceNumber)?
             .numberForNewInvoice(existing: otherNumbers) ?? ""
@@ -83,6 +95,7 @@ final class InvoiceEditorModel {
         dueDate = PaymentTerms.dueDate(issued: today, days: settings.defaultTermsDays, calendar: calendar)
         amountsAre = settings.notRegistered ? .noTax : settings.defaultAmountsAre
         notes = Self.latestNotes(in: context)
+        self.client = client
     }
 
     /// The line above ✓ saying what's still needed; nil when it can save.
@@ -99,13 +112,33 @@ final class InvoiceEditorModel {
         return nil
     }
 
-    /// Edits `invoice` (a draft): its details are copied here, and nothing changes on it until ✓.
+    /// Duplicate: a new invoice filled from `original` (client, lines, Amounts are, template, notes) with the
+    /// next number and today's dates. Like +, nothing is created or counted until ✓.
+    convenience init(
+        context: ModelContext,
+        settings: BusinessProfile,
+        duplicating original: Invoice,
+        today: Date,
+        calendar: Calendar = .current,
+    ) {
+        self.init(context: context, settings: settings, today: today, calendar: calendar)
+        client = original.client
+        lines = original.sortedItems.map(Line.init(item:))
+        currencyCode = original.currencyCode
+        amountsAre = original.amountsAre
+        template = original.templateID.map(InvoiceTemplate.init(id:))
+        notes = original.notes
+    }
+
+    /// Edits `invoice`, a draft or a sent one (which stays sent): its details are copied here, and nothing
+    /// changes on it until ✓.
     init(context: ModelContext, settings: BusinessProfile, invoice: Invoice, calendar: Calendar = .current) {
         self.context = context
         self.settings = settings
         self.calendar = calendar
         self.invoice = invoice
         isNew = false
+        currencyCode = invoice.currencyCode
         otherNumbers = Self.numbers(in: context, except: invoice)
         client = invoice.client
         number = invoice.number
@@ -115,6 +148,7 @@ final class InvoiceEditorModel {
         notes = invoice.notes
         template = invoice.templateID.map(InvoiceTemplate.init(id:))
         lines = invoice.sortedItems.map(Line.init(item:))
+        opened = snapshot
     }
 
     /// "Net 14": the days from the issue date to the due date.
@@ -132,8 +166,12 @@ final class InvoiceEditorModel {
     @discardableResult
     func save(now: Date = .now) throws -> Invoice {
         guard missing == nil else { throw SaveError.incomplete }
+        // Nothing changed: leave it alone, so a sent invoice doesn't show Edited.
+        if let invoice, snapshot == opened {
+            return invoice
+        }
         let target = invoice ?? {
-            let new = Invoice(number: "", currencyCode: settings.currencyCode, issueDate: issueDate, dueDate: dueDate)
+            let new = Invoice(number: "", currencyCode: currencyCode, issueDate: issueDate, dueDate: dueDate)
             new.createdAt = now
             context.insert(new)
             return new
@@ -141,6 +179,10 @@ final class InvoiceEditorModel {
         target.updatedAt = now
         target.renumber(to: number.trimmingCharacters(in: .whitespaces), settings: settings)
         apply(to: target)
+        // A sent invoice stays sent; what was sent is now the edited version.
+        if target.sentAt != nil {
+            target.freezeSentDetails(settings: settings)
+        }
         try context.save()
         return target
     }
@@ -264,65 +306,28 @@ final class InvoiceEditorModel {
         premiumTemplateNote = nil
     }
 
-    /// A tax row in the Totals card: "GST 10%" and its amount.
-    struct TaxRow: Equatable {
-        let label: String
-        let amount: String
+    /// Everything the editor can change, to tell whether ✓ changed anything.
+    private struct Snapshot: Equatable {
+        let client: PersistentIdentifier?
+        let number: String
+        let issueDate: Date
+        let dueDate: Date
+        let amountsAre: AmountsAre
+        let notes: String
+        let template: InvoiceTemplate?
+        let lines: [Line]
     }
 
-    /// The Totals card: Subtotal, a row per tax rate part, and Total due, as text.
-    struct Summary: Equatable {
-        let subtotal: String
-        let taxRows: [TaxRow]
-        let total: String
-    }
-
-    /// Nil only if the currency or the lines can't be totalled (an unknown currency code).
-    func summary(locale: Locale = .current) -> Summary? {
-        guard let totals else { return nil }
-        return Summary(
-            subtotal: totals.subtotal.text(locale: locale),
-            taxRows: totals.taxLines.map { taxLine in
-                let rate = "\(taxLine.name) \(TaxRateParts.percentText(taxLine.percent))"
-                return TaxRow(
-                    label: amountsAre == .inclusive ? String(localized: "Includes \(rate)") : rate,
-                    amount: taxLine.amount.text(locale: locale),
-                )
-            },
-            total: totals.total.text(locale: locale),
+    private var snapshot: Snapshot {
+        Snapshot(
+            client: client?.persistentModelID,
+            number: number,
+            issueDate: issueDate,
+            dueDate: dueDate,
+            amountsAre: amountsAre,
+            notes: notes,
+            template: template,
+            lines: lines,
         )
-    }
-
-    /// The amount on the right of an item: quantity × unit price, as typed, rounded to the currency.
-    func amountText(for line: Line, locale: Locale = .current) -> String {
-        guard let currency else { return "" }
-        return (Money(line.unitPrice, currency: currency) * line.quantity).rounded().text(locale: locale)
-    }
-
-    /// The line under an item's description: "1 × $1,800.00 · GST 10%", "4 × $150.00 · GST free", or without the
-    /// rate when the invoice has no tax.
-    func caption(for line: Line, locale: Locale = .current) -> String {
-        let price = currency.map { Money(line.unitPrice, currency: $0).text(locale: locale) } ?? "\(line.unitPrice)"
-        let amount = "\(line.quantity.formatted(.number.locale(locale))) × \(price)"
-        guard amountsAre != .noTax, let parts = line.taxRate?.parts else { return amount }
-        let rate = parts.lineLabel
-        return "\(amount) · \(rate)"
-    }
-
-    /// The invoice's currency; nil only for a code no currency has (the editor can't price lines then).
-    var currency: Currency? {
-        Currency(code: invoice?.currencyCode ?? settings.currencyCode)
-    }
-
-    private var totals: InvoiceTotals? {
-        guard let currency else { return nil }
-        let inputs = lines.map {
-            LineInput(
-                quantity: $0.quantity,
-                unitPrice: Money($0.unitPrice, currency: currency),
-                taxRate: $0.taxRate?.parts,
-            )
-        }
-        return try? InvoiceTotals(currency: currency, amountsAre: amountsAre, lines: inputs)
     }
 }

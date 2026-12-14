@@ -149,6 +149,9 @@
             let invoice = Invoice(number: number, currencyCode: "AUD", issueDate: days(issued), dueDate: days(due))
             invoice.amountsAre = .inclusive
             invoice.notes = "Thanks for your business. Payment by bank transfer."
+            // Made and last changed on its issue date, so Activity and "edited" read true in previews.
+            invoice.createdAt = days(issued)
+            invoice.updatedAt = days(issued)
             context.insert(invoice)
             invoice.client = client
             for line in lines {

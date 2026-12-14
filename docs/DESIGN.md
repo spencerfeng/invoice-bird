@@ -58,7 +58,7 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - Accent: teal, `#0F766E` in light mode, `#5EEAD4` in dark mode. Text and icons on the accent are white in light mode and black in dark mode (white on `#5EEAD4` is only 1.5:1).
 - Status colour bars on invoice rows: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey (the whole row greyed). Light / dark: Draft #5B6576 / #9AA4B5, Sent #1D4ED8 / #60A5FA, Overdue #C2410C / #FDBA74, Paid #047857 / #5EEAD4 (the design boards' values), Void #D1D5DB / #4B5563 (not on the boards). The bar is decoration: every row also says its status in words, so colour is never the only cue (Void's faint grey is below 3:1 on purpose), and VoiceOver skips the bar. Text that names a status in colour ("Overdue 9 days", the Overdue total) uses the same status colour.
 - Tab bar: iOS 27's own (filled icons, selection pill), not the boards' outline mock.
-- Screen titles: large, SF Pro Rounded, a heading at the top of the screen's own content (`screenTitle`). Not the system bar's large title: on iOS 27 it can't take a custom font, and a custom view in its large-title slot is skipped by VoiceOver (checked on a device). The bar shows no title text of its own; once a list scrolls past the title, the small title appears in the bar (phase 8). Buttons such as + can then sit on the title's row, as on the boards.
+- Screen titles: large, SF Pro Rounded, a heading at the top of the screen's own content (`screenTitle`). Not the system bar's large title: on iOS 27 it can't take a custom font, and a custom view in its large-title slot is skipped by VoiceOver (checked on a device). The title stays pinned at the top while the list scrolls under it, so a tab's root has no bar and no small title (phase 8). Buttons such as + sit on the title's row, as on the boards.
 - Palette (the design boards' tokens, light / dark): page background #F4F6F9 / #0D1117 (a cool off-white, not white or the system grouped grey), cards #FFFFFF / #161B24, lines and dividers #E3E7EE / #252C38, secondary text #5B6576 / #9AA4B5, field boxes #E9EDF2 / #1C2230, errors #B42318 / #F87171. Asset catalog colours, pinned by `ThemeColorTests`.
 - Cards: white, 1 pt border in the line colour, 16 pt corners, 16 pt from the screen's edges (titles and welcome-style screens 24 pt). Rows at least 46 pt tall, 14 pt in from the card's edge, 15 pt text (`.subheadline`), full-width dividers. Section captions above a card are 12 pt semibold capitals in the secondary colour; help text under a card is 12 pt. Editable values that sit on the right of a row (prefix, next number, rate) are in a grey field box with 8 pt corners.
 
@@ -173,8 +173,9 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 - Address hint while the business has no address: "Your address isn't on your invoices yet." with Add address (to Your business) and ✕ to dismiss for good.
 - PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
 - Main button Send invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
-- Mark paid (asks for the date) / Mark unpaid.
-- Activity: Created, Sent, Paid with times.
+- The third button follows the status: Mark as sent (draft), Mark paid (sent or overdue; asks for the date, never before it was sent), Mark unpaid (paid), none (void).
+- Edit works on drafts and on sent invoices (QuickBooks style: it stays sent with its number, and what was sent is re-frozen from the edited version; Activity adds Edited). Paid invoices need Mark unpaid first; void invoices can't be edited.
+- Activity: Created, Sent and Edited (changed after sending) with times; Paid with its date (Mark paid asks only for the day the money arrived); Voided.
 
 ### Send [SendSheet]
 
@@ -184,7 +185,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Clients [Clients, ClientEdit]
 
-- List with search and +. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". Tapping a client opens Edit client; from phase 8 a client's detail shows their invoices and totals and "New invoice for this client".
+- List with search and +. Tapping a client opens their screen: who they are, what they owe, New invoice for this client (not for archived clients) and their invoices; Edit in the bar opens the client sheet. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". 
 - New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
 - Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived link at the bottom of Clients, and can be unarchived. Their invoices stay in the list and the chart.
 - Swipe left on a row: Delete (no invoices) or Archive, each confirmed. Edit client has the same red button at the bottom; for an archived client it is a plain (not red, not confirmed) Unarchive client button. The Archived list: swipe to Unarchive. (The archive confirmation and Archived list aren't drawn yet; they follow the button rules.)

@@ -13,6 +13,13 @@ extension Invoice {
     func markSent(at date: Date, settings: BusinessProfile) throws {
         try check(.markSent, at: date)
         sentAt = date
+        freezeSentDetails(settings: settings)
+    }
+
+    /// Freezes what the client has: the template, the colour, the client's details and each line's tax, as they
+    /// are now. Run on sending, and again when a sent invoice is edited (QuickBooks style), so the next PDF and
+    /// email show the edited version.
+    func freezeSentDetails(settings: BusinessProfile) {
         sentWith = SentDetails(
             templateID: templateID ?? settings.templateID,
             accentColor: settings.accentColor,

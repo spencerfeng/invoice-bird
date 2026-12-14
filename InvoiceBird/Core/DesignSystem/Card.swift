@@ -3,15 +3,17 @@ import SwiftUI
 /// A grouped card (design: white, 1 pt border, 16 pt corners). Put ``CardRow``s inside, with ``CardDivider``
 /// between them.
 struct Card<Content: View>: View {
+    /// 16 pt; the Invoices summary card uses 22 pt.
+    var cornerRadius: CGFloat = Theme.cardCornerRadius
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 0) {
             content
         }
-        .background(Theme.card, in: .rect(cornerRadius: Theme.cardCornerRadius))
+        .background(Theme.card, in: .rect(cornerRadius: cornerRadius))
         .overlay {
-            RoundedRectangle(cornerRadius: Theme.cardCornerRadius)
+            RoundedRectangle(cornerRadius: cornerRadius)
                 .strokeBorder(Theme.line, lineWidth: 1)
         }
     }

@@ -3,20 +3,19 @@ import SwiftData
 import SwiftUI
 
 /// Archived clients (DESIGN.md, Clients): out of the list and the New invoice picker, their invoices kept. Swipe
-/// to unarchive; tap to see or edit the details.
+/// to unarchive; tap one for their screen.
 struct ArchivedClientsView: View {
     let yourCurrency: Currency?
-    let businessCountry: String
 
     @Query(Client.archived) private var archived: [Client]
     @Environment(\.modelContext) private var context
-    @State private var editing: ClientEditTarget?
+    @State private var opened: Client?
 
     var body: some View {
         List {
             ForEach(ClientList(clients: archived, today: .now, calendar: .current, search: "").rows) { row in
                 ClientListRow(row: row, yourCurrency: yourCurrency) {
-                    editing = .edit(row.client)
+                    opened = row.client
                 } perform: { action in
                     try row.client.perform(action, in: context)
                 }
@@ -34,8 +33,8 @@ struct ArchivedClientsView: View {
                 ContentUnavailableView("No archived clients", systemImage: "archivebox")
             }
         }
-        .sheet(item: $editing) { target in
-            ClientEditView(target: target, context: context, businessCountry: businessCountry)
+        .navigationDestination(item: $opened) { client in
+            ClientDetailView(client: client, settings: try? BusinessProfile.current(in: context))
         }
     }
 }
@@ -47,7 +46,7 @@ struct ArchivedClientsView: View {
             okafor.isArchived = true
         }
         return NavigationStack {
-            ArchivedClientsView(yourCurrency: Currency(code: "AUD"), businessCountry: "AU")
+            ArchivedClientsView(yourCurrency: Currency(code: "AUD"))
         }
         .modelContainer(container)
     }

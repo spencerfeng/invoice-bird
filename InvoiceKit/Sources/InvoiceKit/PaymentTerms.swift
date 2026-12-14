@@ -12,4 +12,9 @@ public enum PaymentTerms {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: issued), to: calendar.startOfDay(for: due))
             .day ?? 0
     }
+
+    /// "Overdue 9 days": whole days since the due date, never negative.
+    public static func daysOverdue(due: Date, today: Date, calendar: Calendar) -> Int {
+        max(0, days(issued: due, due: today, calendar: calendar))
+    }
 }
