@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@  ★ Premium" : {
+      "comment" : "A Premium template in the Template menu"
+    },
+    "%@ · %@" : {
+      "comment" : "A temporary invoice row: its number and status",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ (archived)" : {
+
+    },
+    "%@ is a Premium template." : {
+
+    },
     "%@ leaves your client list and the New invoice picker." : {
 
     },
@@ -57,10 +77,19 @@
     "+ Add a second part (e.g. PST/SGST)" : {
 
     },
+    "Add" : {
+
+    },
+    "Add an item." : {
+
+    },
     "Add another rate" : {
 
     },
     "Add item" : {
+
+    },
+    "Add Item" : {
 
     },
     "Add your clients and items" : {
@@ -72,7 +101,16 @@
     "All countries" : {
 
     },
+    "Amount" : {
+
+    },
+    "Amount (excl. tax)" : {
+
+    },
     "Amounts are" : {
+
+    },
+    "Another invoice already has this number." : {
 
     },
     "Apt, suite, unit (optional)" : {
@@ -96,6 +134,9 @@
     "Back" : {
 
     },
+    "Bill to" : {
+
+    },
     "Billing address" : {
 
     },
@@ -111,7 +152,13 @@
     "Choose" : {
 
     },
+    "Choose a client" : {
+
+    },
     "Choose country" : {
+
+    },
+    "Choose who to bill." : {
 
     },
     "City" : {
@@ -150,7 +197,16 @@
     "Create an invoice, turn it into a PDF on your iPhone and email it to your client. No account needed." : {
 
     },
+    "Create my first invoice" : {
+
+    },
     "Currency" : {
+
+    },
+    "Decrease quantity" : {
+
+    },
+    "Default (%@)" : {
 
     },
     "Delete" : {
@@ -162,7 +218,22 @@
     "Delete client" : {
 
     },
+    "Delete item" : {
+
+    },
+    "Description" : {
+
+    },
+    "Description (shown on the invoice)" : {
+
+    },
     "Details for a bug report:" : {
+
+    },
+    "Draft" : {
+
+    },
+    "Due" : {
 
     },
     "Edit" : {
@@ -171,19 +242,43 @@
     "Edit Client" : {
 
     },
+    "Edit Invoice" : {
+
+    },
+    "Edit Item" : {
+
+    },
     "Email" : {
 
     },
     "Email it, then mark it paid when the money arrives" : {
 
     },
+    "Enter a number, like 2." : {
+
+    },
+    "Enter a number, like 95." : {
+
+    },
+    "Enter a quantity above 0." : {
+
+    },
     "Enter a rate from 0 to 100%." : {
+
+    },
+    "Enter a rate of 0 or more." : {
+
+    },
+    "Enter an invoice number." : {
 
     },
     "Enter the next invoice number." : {
 
     },
     "Enter your business name." : {
+
+    },
+    "Exclusive" : {
 
     },
     "Field error" : {
@@ -222,6 +317,15 @@
     "Go to Invoices" : {
 
     },
+    "Includes %@" : {
+
+    },
+    "Inclusive" : {
+
+    },
+    "Increase quantity" : {
+
+    },
     "INV-0042 stays in your list, marked void, and is no longer counted as owed." : {
 
     },
@@ -237,6 +341,15 @@
     "Invoices done in a minute." : {
 
     },
+    "Issue date" : {
+
+    },
+    "Items" : {
+
+    },
+    "Line total" : {
+
+    },
     "Make a PDF invoice on your iPhone" : {
 
     },
@@ -244,6 +357,12 @@
 
     },
     "More" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move up" : {
 
     },
     "Name" : {
@@ -255,16 +374,38 @@
     "Needed to send" : {
 
     },
+    "Net %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Net %1$lld · %2$@"
+          }
+        }
+      }
+    },
     "New client" : {
 
     },
     "New Client" : {
 
     },
+    "New invoice" : {
+
+    },
+    "New Invoice" : {
+
+    },
     "Next number" : {
 
     },
     "No archived clients" : {
+
+    },
+    "No client" : {
+
+    },
+    "No client chosen" : {
 
     },
     "No clients yet" : {
@@ -276,10 +417,16 @@
     "No invoices yet" : {
 
     },
+    "No tax" : {
+
+    },
     "None" : {
 
     },
     "Notes" : {
+
+    },
+    "Number" : {
 
     },
     "OK" : {
@@ -294,6 +441,12 @@
     "Optional, for client replies" : {
 
     },
+    "Overdue" : {
+
+    },
+    "Paid" : {
+
+    },
     "Phone" : {
 
     },
@@ -306,10 +459,16 @@
     "Private, not on the PDF" : {
 
     },
+    "Quantity" : {
+
+    },
     "Rate" : {
 
     },
     "Rate in percent" : {
+
+    },
+    "Recent items" : {
 
     },
     "Remove rate" : {
@@ -354,10 +513,16 @@
     "Second part rate in percent" : {
 
     },
+    "Sent" : {
+
+    },
     "Settings" : {
 
     },
     "Share PDF" : {
+
+    },
+    "Shows a calendar" : {
 
     },
     "State" : {
@@ -370,6 +535,9 @@
 
     },
     "Street address" : {
+
+    },
+    "Subtotal" : {
 
     },
     "Suburb" : {
@@ -387,6 +555,9 @@
     "Tap + to add your first client." : {
 
     },
+    "Tap + to make your first invoice." : {
+
+    },
     "Tap a client to edit them. Swipe left to delete or archive; archived clients stay on past invoices." : {
 
     },
@@ -400,6 +571,9 @@
 
     },
     "Template" : {
+
+    },
+    "Thanks for your business. Payment by bank transfer." : {
 
     },
     "Their %lld invoices stay." : {
@@ -430,6 +604,9 @@
     "This doesn't look like an email address." : {
 
     },
+    "Total due" : {
+
+    },
     "Town" : {
 
     },
@@ -443,6 +620,15 @@
 
     },
     "Use digits only, like 0001." : {
+
+    },
+    "Use up to 3 decimals." : {
+
+    },
+    "Use up to 4 decimals." : {
+
+    },
+    "Void" : {
 
     },
     "Void invoice" : {
@@ -475,9 +661,6 @@
           }
         }
       }
-    },
-    "Your invoices will appear here." : {
-
     },
     "Your prices are usually" : {
 

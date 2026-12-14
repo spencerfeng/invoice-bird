@@ -14,9 +14,19 @@ final class AppNavigation {
         showsSetup = alwaysShowSetup || (try? SetupProgress.resumeStep(in: context)) != nil
     }
 
-    /// Ends setup's screens and opens `tab`.
-    func leaveSetup(to tab: AppTab) {
+    /// Set by "Create my first invoice"; the Invoices tab opens a new invoice once, then clears it.
+    private(set) var wantsNewInvoice = false
+
+    /// Ends setup's screens and opens `tab`, with a new invoice on top if `creatingInvoice`.
+    func leaveSetup(to tab: AppTab, creatingInvoice: Bool = false) {
         selectedTab = tab
+        wantsNewInvoice = creatingInvoice
         showsSetup = false
+    }
+
+    /// Whether a new invoice was asked for; true only once per request.
+    func takeNewInvoiceRequest() -> Bool {
+        defer { wantsNewInvoice = false }
+        return wantsNewInvoice
     }
 }

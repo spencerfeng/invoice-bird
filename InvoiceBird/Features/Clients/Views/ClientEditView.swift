@@ -13,7 +13,15 @@ struct ClientEditView: View {
     @FocusState private var emailFocused: Bool
     @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 96
     @ScaledMetric(relativeTo: .subheadline) private var postcodeWidth: CGFloat = 118
-    init(target: ClientEditTarget, context: ModelContext, businessCountry: String) {
+    /// Told about the saved client, e.g. so a new invoice can bill a client added from its picker.
+    private let onSaved: (Client) -> Void
+    init(
+        target: ClientEditTarget,
+        context: ModelContext,
+        businessCountry: String,
+        onSaved: @escaping (Client) -> Void = { _ in },
+    ) {
+        self.onSaved = onSaved
         _model = State(initialValue: ClientEditModel(
             context: context,
             client: target.client,
@@ -200,7 +208,7 @@ struct ClientEditView: View {
 
     private func save() {
         do {
-            try model.save()
+            try onSaved(model.save())
             dismiss()
         } catch {
             saveFailed = true

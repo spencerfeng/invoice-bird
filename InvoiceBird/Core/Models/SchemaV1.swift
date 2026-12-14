@@ -1,8 +1,9 @@
 import Foundation
 import SwiftData
 
-/// The first version of the store. Every later change adds a new version and a stage in
-/// ``InvoiceBirdMigrationPlan``, so existing users' data always migrates.
+/// The first version of the store. From the first App Store release on, every change adds a new version and a stage
+/// in ``InvoiceBirdMigrationPlan``, so existing users' data always migrates. Until that release it may change in
+/// place (BUILD_PLAN, decided 2026-12-14); development installs must then be deleted, as their stores won't match.
 ///
 /// CloudKit rules apply from day one, even though only Premium users sync: every property is optional or
 /// has a default, every relationship is optional with an explicit inverse, and nothing is unique.

@@ -85,7 +85,8 @@ final class ClientEditModel {
     }
 
     /// ✓: creates the client, or updates the one being edited. Text is trimmed; blank fields are stored as empty.
-    func save() throws {
+    @discardableResult
+    func save() throws -> Client {
         let target = client ?? {
             let new = Client(name: "")
             context.insert(new)
@@ -106,6 +107,7 @@ final class ClientEditModel {
         target.taxID = taxID.trimmed.nilIfBlank
         target.notes = notes.trimmed.nilIfBlank
         try context.save()
+        return target
     }
 
     /// The red button at the bottom of Edit client: Delete, Archive or Unarchive. Nil for a new client.

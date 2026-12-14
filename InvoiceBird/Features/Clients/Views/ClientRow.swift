@@ -7,18 +7,12 @@ struct ClientRow: View {
     let row: ClientList.Row
     /// Your business's currency, for "$0.00" when nothing is owed.
     let yourCurrency: Currency?
-    @ScaledMetric(relativeTo: .subheadline) private var tileSize: CGFloat = 40
     @ScaledMetric(relativeTo: .caption2) private var countSize: CGFloat = 11
 
     var body: some View {
         Card {
             HStack(spacing: Theme.rowSpacing) {
-                Text(verbatim: row.initials)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: tileSize, height: tileSize)
-                    .background(Theme.field, in: .rect(cornerRadius: 12))
-                    .accessibilityHidden(true)
+                InitialsTile(row.initials)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: row.name)
                         .font(.subheadline.weight(.semibold))

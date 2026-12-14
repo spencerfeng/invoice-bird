@@ -16,6 +16,12 @@ public extension TaxRateParts {
         "\(displayName) \(Self.percentText(combinedPercent))"
     }
 
+    /// How a line names its rate (the item caption and the item sheet): "GST 10%", or just "GST free" for a 0%
+    /// rate, whose name already says it.
+    var lineLabel: String {
+        combinedPercent == 0 ? displayName : summary
+    }
+
     /// "12%", "9.975%": the decimals the user typed, without trailing zeros. Fixed to "." since the app is
     /// English only.
     static func percentText(_ percent: Decimal) -> String {

@@ -22,4 +22,10 @@ struct TaxRatePartsDisplayTests {
         #expect(TaxRateParts(name: "VAT", percent: dec("20.0")).summary == "VAT 20%")
         #expect(TaxRateParts(name: "Tax", percent: dec("8.25")).summary == "Tax 8.25%")
     }
+
+    @Test func `a line names its rate with the percent, except a 0% rate goes by its name`() {
+        #expect(gst10.lineLabel == "GST 10%")
+        #expect(gstFree.lineLabel == "GST free")
+        #expect(quebec.lineLabel == quebec.summary)
+    }
 }

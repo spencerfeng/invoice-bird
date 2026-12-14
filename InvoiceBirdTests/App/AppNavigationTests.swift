@@ -20,6 +20,19 @@ struct AppNavigationTests {
         #expect(navigation.selectedTab == .invoices)
     }
 
+    @Test func `creating the first invoice leaves setup for Invoices and asks once for a new invoice`() throws {
+        let store = try emptyStore()
+        let navigation = AppNavigation(context: store.mainContext)
+        #expect(navigation.takeNewInvoiceRequest() == false)
+
+        navigation.leaveSetup(to: .invoices, creatingInvoice: true)
+
+        #expect(!navigation.showsSetup)
+        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.takeNewInvoiceRequest())
+        #expect(navigation.takeNewInvoiceRequest() == false)
+    }
+
     @Test func `a finished setup opens straight to the tabs`() throws {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
