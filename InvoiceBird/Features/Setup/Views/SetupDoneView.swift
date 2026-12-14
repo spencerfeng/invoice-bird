@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// "You're all set" (board OnboardDone). Until the invoice editor exists (phase 7), Go to Invoices is the only
-/// button; "Create my first invoice" joins it then.
+/// "You're all set" (board OnboardDone): Create my first invoice, or Go to Invoices.
 struct SetupDoneView: View {
     let summary: SetupSummary
     let onGoToInvoices: () -> Void
+    let onCreateFirstInvoice: () -> Void
 
     var body: some View {
         SetupPage(horizontalPadding: 24, topPadding: 48) {
@@ -37,7 +37,10 @@ struct SetupDoneView: View {
                 .padding(.top, 24)
             }
         } footer: {
-            MainActionButton(title: "Go to Invoices", action: onGoToInvoices)
+            VStack(spacing: 10) {
+                MainActionButton(title: "Create my first invoice", action: onCreateFirstInvoice)
+                SecondaryActionButton(title: "Go to Invoices", action: onGoToInvoices)
+            }
         }
     }
 
@@ -60,7 +63,7 @@ struct SetupDoneView: View {
             let profile = try? BusinessProfile.current(in: context),
             let summary = try? SetupSummary(profile: profile, in: context)
         {
-            SetupDoneView(summary: summary) {}
+            SetupDoneView(summary: summary, onGoToInvoices: {}, onCreateFirstInvoice: {})
         }
     }
 

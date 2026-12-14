@@ -45,7 +45,7 @@ struct ClientList {
             [yourCurrency].compactMap { $0.map(Money.zero) } :
             owed.filter { $0.currency == yourCurrency } + owed.filter { $0.currency != yourCurrency }
         return amounts
-            .map { $0.amount.formatted(.currency(code: $0.currency.code).locale(locale)) }
+            .map { $0.text(locale: locale) }
             .joined(separator: " + ")
     }
 

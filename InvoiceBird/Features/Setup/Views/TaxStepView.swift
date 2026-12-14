@@ -142,12 +142,11 @@ private struct RateRowEditor: View {
                 .fieldError(text: errors.secondName ?? errors.secondPercent, insets: Self.partInsets)
                 CardDivider()
                 if let combined = model.combined(for: row) {
-                    CardRow(minHeight: 36) {
+                    CardRow(minHeight: 36, font: .footnote) {
                         Text(verbatim: combined.label).foregroundStyle(Theme.secondaryText)
                         Spacer()
                         Text(verbatim: combined.percent).fontWeight(.semibold)
                     }
-                    .font(.footnote)
                     .padding(.leading, 16)
                     .accessibilityElement(children: .combine)
                     CardDivider()

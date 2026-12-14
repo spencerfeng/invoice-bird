@@ -114,35 +114,10 @@ public struct TaxRateInput: Hashable, Sendable {
     }
 
     private static func checkPercent(_ text: String, locale: Locale) -> Result<Decimal, PercentProblem> {
-        guard let typed = parsePercent(text, locale: locale) else { return .failure(.notANumber) }
+        guard let typed = DecimalText.parse(text, locale: locale) else { return .failure(.notANumber) }
         guard typed.value >= 0, typed.value <= 100 else { return .failure(.outOfRange) }
         guard typed.decimals <= maxDecimals else { return .failure(.tooManyDecimals) }
         return .success(typed.value)
-    }
-
-    /// Reads digits with at most one of `locale`'s decimal separator and an optional leading minus.
-    /// Stricter than `Decimal(string:)`, which accepts "10abc" as 10 and "1e2" as 100.
-    private static func parsePercent(_ text: String, locale: Locale) -> (value: Decimal, decimals: Int)? {
-        // Every locale's separator is one character today; anything else falls back to ".".
-        let separator = locale.decimalSeparator.flatMap { $0.count == 1 ? Character($0) : nil } ?? "."
-        var body = Substring(text.trimmingCharacters(in: .whitespaces))
-        let negative = body.first == "-"
-        if negative {
-            body = body.dropFirst()
-        }
-
-        let pieces = body.split(separator: separator, maxSplits: 1, omittingEmptySubsequences: false)
-        let whole = pieces[0]
-        let fraction = pieces.count > 1 ? pieces[1] : ""
-        guard
-            !(whole.isEmpty && fraction.isEmpty),
-            (whole + fraction).allSatisfy(\.isASCIIDigit),
-            let magnitude = Decimal(
-                string: "\(whole.isEmpty ? "0" : whole).\(fraction.isEmpty ? "0" : fraction)",
-                locale: Locale(identifier: "en_US_POSIX"),
-            )
-        else { return nil }
-        return (negative ? -magnitude : magnitude, fraction.count)
     }
 }
 

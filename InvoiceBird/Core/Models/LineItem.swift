@@ -9,7 +9,6 @@ extension SchemaV1 {
         var itemDescription: String = ""
         var quantity: Decimal = 1
         var unitPrice: Decimal = 0
-        var unit: String = ""
         var sortIndex: Int = 0
         var invoice: Invoice?
         /// The rate picked from the user's list. A draft follows its current parts. Set it with

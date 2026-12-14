@@ -18,11 +18,15 @@ struct AppRootView: View {
 
     var body: some View {
         if navigation.showsSetup {
-            SetupView(context: container.mainContext, alwaysStartAtWelcome: alwaysShowSetup) {
-                navigation.leaveSetup(to: .invoices)
-            }
+            SetupView(
+                context: container.mainContext,
+                alwaysStartAtWelcome: alwaysShowSetup,
+                onGoToInvoices: { navigation.leaveSetup(to: .invoices) },
+                onCreateFirstInvoice: { navigation.leaveSetup(to: .invoices, creatingInvoice: true) },
+            )
         } else {
             RootView(selection: $navigation.selectedTab)
+                .environment(navigation)
         }
     }
 }

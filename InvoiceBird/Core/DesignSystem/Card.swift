@@ -17,16 +17,19 @@ struct Card<Content: View>: View {
     }
 }
 
-/// A card's row: at least 46 pt tall, 14 pt in from the card's edges, 15 pt text.
+/// A card's row: at least 46 pt tall, 14 pt in from the card's edges, 15 pt text unless `font` says otherwise.
+/// The font is a parameter because the row sets it on its contents, which a `.font` applied to the row from
+/// outside can't override.
 struct CardRow<Content: View>: View {
     var minHeight: CGFloat = 46
+    var font: Font = .subheadline
     @ViewBuilder let content: Content
 
     var body: some View {
         HStack(spacing: Theme.rowSpacing) {
             content
         }
-        .font(.subheadline)
+        .font(font)
         .padding(.horizontal, Theme.rowPadding)
         .frame(minHeight: minHeight)
     }

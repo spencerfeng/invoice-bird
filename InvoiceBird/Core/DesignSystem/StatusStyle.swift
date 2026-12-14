@@ -15,6 +15,17 @@ enum StatusStyle {
         }
     }
 
+    /// The status in words, as rows and the detail show it.
+    static func title(for status: InvoiceStatus) -> String {
+        switch status {
+        case .draft: String(localized: "Draft")
+        case .sent: String(localized: "Sent")
+        case .overdue: String(localized: "Overdue")
+        case .paid: String(localized: "Paid")
+        case .void: String(localized: "Void")
+        }
+    }
+
     static func color(for status: InvoiceStatus) -> Color {
         Color(colorResource(for: status))
     }

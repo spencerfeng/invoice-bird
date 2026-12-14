@@ -1,0 +1,280 @@
+import InvoiceKit
+import SwiftUI
+
+/// Add item / Edit item (board ItemEdit, with QuickBooks' wording): a ✕ / ✓ sheet. Recent items to start from,
+/// the description, quantity, rate (the price of one) and tax, and the line's amounts as you type. Editing adds a
+/// Delete item button.
+struct ItemEditView: View {
+    @State private var model: ItemEditModel
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focus: Field?
+    private let editor: InvoiceEditorModel
+    private let recent: [InvoiceEditorModel.Line]
+    private let lineID: InvoiceEditorModel.Line.ID?
+    /// "$0.00", shown until the quantity and price make sense.
+    private let zero: String
+
+    private enum Field { case quantity, price }
+
+    /// The quantity controls grow with the text size (44 × 34 pt buttons, a 64 pt field at the default size).
+    @ScaledMetric(relativeTo: .body) private var stepWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .body) private var stepHeight: CGFloat = 34
+    @ScaledMetric(relativeTo: .body) private var quantityWidth: CGFloat = 64
+
+    init(target: ItemEditTarget, editor: InvoiceEditorModel, currency: Currency) {
+        self.editor = editor
+        lineID = target.line?.id
+        recent = target.line == nil ? editor.recentItems() : []
+        zero = Money.zero(currency).text()
+        _model = State(initialValue: ItemEditModel(
+            line: target.line,
+            rates: editor.taxRates,
+            defaultRate: editor.defaultTaxRate,
+            amountsAre: editor.amountsAre,
+            currency: currency,
+        ))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if !recent.isEmpty {
+                        RecentItemChips(items: recent) { model.use($0) }
+                    }
+                    TextField(
+                        "Description",
+                        text: $model.description,
+                        prompt: Text("Description (shown on the invoice)"),
+                        axis: .vertical,
+                    )
+                    .lineLimit(2 ... 6)
+                    .font(.subheadline)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, Theme.rowPadding)
+                    .background(Theme.card, in: .rect(cornerRadius: Theme.cardCornerRadius))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.cardCornerRadius).strokeBorder(Theme.line, lineWidth: 1)
+                    }
+                    numbers
+                    if model.showsTaxRates {
+                        rates
+                    }
+                    amounts
+                    if let lineID {
+                        SecondaryActionButton(title: "Delete item", role: .destructive) {
+                            editor.deleteLine(id: lineID)
+                            dismiss()
+                        }
+                        .padding(.top, 8)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Theme.background)
+            .navigationTitle(model.isNew ? "Add Item" : "Edit Item")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetActions(confirmTitle: model.isNew ? "Add" : "Save", canConfirm: model.makeLine() != nil) {
+                dismiss()
+            } onConfirm: {
+                if let line = model.makeLine() {
+                    editor.upsert(line)
+                    dismiss()
+                }
+            }
+        }
+        .onChange(of: focus) { old, _ in
+            if old == .quantity {
+                model.leftQuantity()
+            }
+            if old == .price {
+                model.leftPrice()
+            }
+        }
+    }
+
+    private var numbers: some View {
+        Card {
+            CardRow {
+                Text("Quantity")
+                Spacer()
+                HStack(spacing: 4) {
+                    stepButton("Decrease quantity", "minus", enabled: model.canDecrease) { model.decrease() }
+                    TextField("Quantity", text: $model.quantity)
+                        .focused($focus, equals: .quantity)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.center)
+                        .fontWeight(.semibold)
+                        .fontDesign(.rounded)
+                        .frame(minWidth: 40, maxWidth: quantityWidth)
+                        .onChange(of: model.quantity) { model.quantityEdited() }
+                    stepButton("Increase quantity", "plus", enabled: true) { model.increase() }
+                }
+            }
+            .fieldError(text: model.quantityError, insets: Self.errorInsets)
+            CardDivider()
+            CardRow {
+                Text("Rate")
+                Spacer()
+                Text(verbatim: model.currencySymbol)
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
+                TextField("Rate", text: $model.unitPrice, prompt: Text(verbatim: "0.00"))
+                    .fixedSize()
+                    .focused($focus, equals: .price)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .onChange(of: model.unitPrice) { model.priceEdited() }
+            }
+            .fieldError(text: model.priceError, insets: Self.errorInsets)
+        }
+    }
+
+    private static let errorInsets = EdgeInsets(
+        top: 0,
+        leading: Theme.rowPadding,
+        bottom: 10,
+        trailing: Theme.rowPadding,
+    )
+
+    private func stepButton(
+        _ label: LocalizedStringKey,
+        _ symbol: String,
+        enabled: Bool,
+        action: @escaping () -> Void,
+    ) -> some View {
+        Button(action: action) {
+            Label(label, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                .font(.body.weight(.semibold))
+                .frame(width: stepWidth, height: stepHeight)
+                .background(Theme.field, in: .rect(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
+    }
+
+    private var rates: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The country's tax word ("GST"), as QuickBooks names its tax column; "Tax rate" would sit
+            // confusingly next to the item's Rate.
+            SectionCaption(text: editor.taxWord)
+            Card {
+                ForEach(Array(model.rates.enumerated()), id: \.element.persistentModelID) { index, rate in
+                    if index > 0 {
+                        CardDivider()
+                    }
+                    Button { model.taxRate = rate } label: {
+                        CardRow {
+                            Text(verbatim: model.label(for: rate))
+                            Spacer()
+                            if model.taxRate === rate {
+                                Image(systemName: "checkmark")
+                                    .font(.subheadline.bold())
+                                    .foregroundStyle(Theme.accent)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(model.taxRate === rate ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private var amounts: some View {
+        let amounts = model.amounts
+        return Card {
+            VStack(spacing: 6) {
+                amountRow(model.netLabel, amounts?.net ?? zero)
+                if let label = amounts?.taxLabel {
+                    amountRow(label, amounts?.tax ?? zero)
+                }
+                Theme.line.frame(height: 1).padding(.top, 2)
+                HStack {
+                    Text("Line total")
+                    Spacer()
+                    Text(verbatim: amounts?.total ?? zero)
+                        .fontDesign(.rounded)
+                        .monospacedDigit()
+                }
+                .font(.body.bold())
+                .padding(.top, 2)
+                .accessibilityElement(children: .combine)
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, Theme.rowPadding)
+        }
+    }
+
+    private func amountRow(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(verbatim: label)
+            Spacer()
+            Text(verbatim: value).monospacedDigit()
+        }
+        .font(.subheadline)
+        .foregroundStyle(Theme.secondaryText)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Recent items as chips above the description: tap one to fill in the sheet.
+private struct RecentItemChips: View {
+    let items: [InvoiceEditorModel.Line]
+    let onPick: (InvoiceEditorModel.Line) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(items) { item in
+                    Button { onPick(item) } label: {
+                        Text(verbatim: item.description)
+                            .font(.footnote.weight(.medium))
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 34)
+                            .background(Theme.card, in: .capsule)
+                            .overlay { Capsule().strokeBorder(Theme.line, lineWidth: 1) }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Recent items"))
+    }
+}
+
+#if DEBUG
+    @MainActor @ViewBuilder private func previewItem() -> some View {
+        let context = AppModelContainer.preview.mainContext
+        if
+            let settings = try? BusinessProfile.current(in: context),
+            let currency = Currency(code: settings.currencyCode)
+        {
+            ItemEditView(
+                target: .new,
+                editor: InvoiceEditorModel(context: context, settings: settings, today: .now),
+                currency: currency,
+            )
+            .modelContainer(AppModelContainer.preview)
+        }
+    }
+
+    #Preview("Add item") {
+        previewItem()
+    }
+
+    #Preview("Add item, dark") {
+        previewItem()
+            .preferredColorScheme(.dark)
+    }
+#endif

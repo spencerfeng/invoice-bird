@@ -12,8 +12,15 @@ struct SetupView: View {
     @State private var summary: SetupSummary?
     private let context: ModelContext
     let onGoToInvoices: () -> Void
+    let onCreateFirstInvoice: () -> Void
 
-    init(context: ModelContext, alwaysStartAtWelcome: Bool = false, onGoToInvoices: @escaping () -> Void) {
+    init(
+        context: ModelContext,
+        alwaysStartAtWelcome: Bool = false,
+        onGoToInvoices: @escaping () -> Void,
+        onCreateFirstInvoice: @escaping () -> Void = {},
+    ) {
+        self.onCreateFirstInvoice = onCreateFirstInvoice
         self.context = context
         _flow = State(initialValue: SetupFlow(context: context, alwaysStartAtWelcome: alwaysStartAtWelcome))
         self.onGoToInvoices = onGoToInvoices
@@ -37,7 +44,11 @@ struct SetupView: View {
                     }
                 case .done:
                     if let summary {
-                        SetupDoneView(summary: summary, onGoToInvoices: onGoToInvoices)
+                        SetupDoneView(
+                            summary: summary,
+                            onGoToInvoices: onGoToInvoices,
+                            onCreateFirstInvoice: onCreateFirstInvoice,
+                        )
                     }
                 case nil:
                     ProgressView()
