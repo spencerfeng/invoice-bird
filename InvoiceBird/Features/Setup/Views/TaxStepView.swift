@@ -198,28 +198,6 @@ private struct RateRowEditor: View {
     }
 }
 
-/// The board's square checkbox for "I'm not registered for GST": the label in the text colour, the box on the
-/// right.
-private struct CheckboxToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn.toggle()
-        } label: {
-            HStack {
-                configuration.label
-                Spacer()
-                Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
-                    .font(.title2)
-                    .foregroundStyle(configuration.isOn ? Theme.accent : Theme.secondaryText)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
-    }
-}
-
 #if DEBUG
     @MainActor private func previewTaxStep() -> some View {
         let context = AppModelContainer.preview.mainContext
