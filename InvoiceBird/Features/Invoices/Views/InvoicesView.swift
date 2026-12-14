@@ -2,16 +2,18 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Home: the invoices. + starts a new invoice (once the free-plan check allows it). Until phase 8 brings the real
-/// list (board Invoices: filters, status bars, summary tiles), invoices show in a simple temporary list, newest
-/// first; tap one to edit it.
+/// Home (board Invoices): + for a new invoice, the Outstanding, Overdue and Drafts tiles, the status chips,
+/// search, and the invoices, newest first. Tap one for its screen. The Collected chart above the tiles comes in
+/// phase 11.
 struct InvoicesView: View {
-    @Query(sort: \Invoice.createdAt, order: .reverse) private var invoices: [Invoice]
+    @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
     @Environment(\.modelContext) private var context
     /// Nil in previews; set at the root, where setup's "Create my first invoice" asks for a new invoice.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var editing: InvoiceEditorTarget?
+    @State private var filter = InvoiceFilter.all
+    @State private var search = ""
 
     var body: some View {
         NavigationStack {
@@ -23,18 +25,7 @@ struct InvoicesView: View {
                         Text("Tap + to make your first invoice.")
                     }
                 } else {
-                    List(invoices) { invoice in
-                        // Only drafts can be edited: a sent invoice's details are frozen (phase 8 adds its detail).
-                        let isDraft = invoice.status(today: .now, calendar: .current) == .draft
-                        Button { editing = .edit(invoice) } label: {
-                            TemporaryInvoiceRow(invoice: invoice)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(!isDraft)
-                        .cardListRow()
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    list
                 }
             }
             .screenTitle("Invoices") {
@@ -44,6 +35,11 @@ struct InvoicesView: View {
                             editing = .new
                         }
                     }
+                }
+            }
+            .navigationDestination(for: Invoice.self) { invoice in
+                if let settings = profiles.first {
+                    InvoiceDetailView(invoice: invoice, settings: settings, context: context)
                 }
             }
         }
@@ -58,36 +54,116 @@ struct InvoicesView: View {
             }
         }
     }
+
+    private var list: some View {
+        let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: .now, calendar: .current)
+        return List {
+            TilesCard(tiles: list.tiles(yourCurrency: profiles.first.flatMap { Currency(code: $0.currencyCode) }))
+                .cardListRow(top: 4, bottom: 8)
+            FilterChips(selection: $filter)
+                .cardListRow(top: 8, bottom: 2)
+            SearchField(text: $search, label: "Search invoices", prompt: "Search client or number")
+                .cardListRow(top: 6, bottom: 6)
+            if list.rows.isEmpty {
+                Group {
+                    if search.trimmingCharacters(in: .whitespaces).isEmpty {
+                        ContentUnavailableView(filter.emptyTitle, systemImage: "doc.text")
+                    } else {
+                        ContentUnavailableView.search(text: search)
+                    }
+                }
+                .cardListRow()
+            }
+            ForEach(list.rows) { row in
+                NavigationLink(value: row.invoice) {
+                    InvoiceRow(row: row)
+                }
+                .navigationLinkIndicatorVisibility(.hidden)
+                .cardListRow()
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+    }
 }
 
-/// Phase 7's stand-in row: number, client and total. Phase 8 replaces it with the board's row.
-private struct TemporaryInvoiceRow: View {
-    let invoice: Invoice
-
-    private var status: String {
-        StatusStyle.title(for: invoice.status(today: .now, calendar: .current))
-    }
+/// Outstanding, Overdue (in the Overdue colour) and Drafts, in one card.
+private struct TilesCard: View {
+    let tiles: InvoiceList.Tiles
 
     var body: some View {
-        Card {
-            HStack(spacing: Theme.rowSpacing) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: invoice.client?.name ?? String(localized: "No client"))
-                        .font(.subheadline.weight(.semibold))
-                    Text("\(invoice.number) · \(status)", comment: "A temporary invoice row: its number and status")
-                        .font(.caption)
-                        .foregroundStyle(Theme.secondaryText)
-                }
-                Spacer()
-                Text(verbatim: (try? invoice.totals().total.text()) ?? "")
-                    .font(.subheadline.weight(.semibold))
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
+        Card(cornerRadius: 22) {
+            HStack(alignment: .top, spacing: 8) {
+                tile("Outstanding", tiles.outstanding, color: .primary)
+                tile("Overdue", tiles.overdue, color: tiles.hasOverdue ? StatusStyle.color(for: .overdue) : .primary)
+                tile("Drafts", tiles.drafts, color: .primary)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, Theme.rowPadding)
+            .padding(Theme.rowPadding + 4)
         }
+    }
+
+    private func tile(_ label: LocalizedStringKey, _ value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(Theme.secondaryText)
+            Text(verbatim: value)
+                .font(.body.weight(.semibold))
+                .fontDesign(.rounded)
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// All, Draft, Unpaid, Paid: the chosen one filled in the text colour, the rest as white cards.
+private struct FilterChips: View {
+    @Binding var selection: InvoiceFilter
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(InvoiceFilter.allCases, id: \.self) { filter in
+                let isOn = filter == selection
+                Button { selection = filter } label: {
+                    Text(filter.title)
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 32)
+                        .foregroundStyle(isOn ? Theme.background : Color.primary)
+                        .background(isOn ? Color.primary : Theme.card, in: .capsule)
+                        .overlay { Capsule().strokeBorder(isOn ? .clear : Theme.line, lineWidth: 1) }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+            Spacer()
+        }
+    }
+}
+
+extension InvoiceFilter {
+    /// What an empty chip says when nothing is being searched.
+    var emptyTitle: LocalizedStringKey {
+        switch self {
+        case .all: "No invoices yet"
+        case .draft: "No drafts"
+        case .unpaid: "Nothing unpaid"
+        case .paid: "No paid invoices yet"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All"
+        case .draft: "Draft"
+        case .unpaid: "Unpaid"
+        case .paid: "Paid"
+        }
     }
 }
 

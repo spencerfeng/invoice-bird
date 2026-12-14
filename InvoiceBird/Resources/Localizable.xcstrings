@@ -24,6 +24,12 @@
     "%@ leaves your client list and the New invoice picker." : {
 
     },
+    "%@ stays in your list, marked void, and is no longer counted as owed." : {
+
+    },
+    "%@ will be deleted. Its number won't be used again." : {
+
+    },
     "%@, optional" : {
       "comment" : "The client's tax ID placeholder, e.g. \"ABN, optional\""
     },
@@ -77,6 +83,12 @@
     "+ Add a second part (e.g. PST/SGST)" : {
 
     },
+    "A4" : {
+
+    },
+    "Activity" : {
+
+    },
     "Add" : {
 
     },
@@ -96,6 +108,9 @@
 
     },
     "Address line 2" : {
+
+    },
+    "All" : {
 
     },
     "All countries" : {
@@ -200,7 +215,13 @@
     "Create my first invoice" : {
 
     },
+    "Created" : {
+
+    },
     "Currency" : {
+
+    },
+    "Date paid" : {
 
     },
     "Decrease quantity" : {
@@ -218,6 +239,9 @@
     "Delete client" : {
 
     },
+    "Delete invoice" : {
+
+    },
     "Delete item" : {
 
     },
@@ -230,11 +254,36 @@
     "Details for a bug report:" : {
 
     },
+    "Dismiss" : {
+
+    },
     "Draft" : {
+
+    },
+    "Draft · edited %@" : {
+
+    },
+    "Draft · edited today" : {
+
+    },
+    "Draft · edited yesterday" : {
+
+    },
+    "Drafts" : {
 
     },
     "Due" : {
 
+    },
+    "Due %@ · Net %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Due %1$@ · Net %2$lld"
+          }
+        }
+      }
     },
     "Edit" : {
 
@@ -246,6 +295,9 @@
 
     },
     "Edit Item" : {
+
+    },
+    "Edited" : {
 
     },
     "Email" : {
@@ -335,6 +387,9 @@
     "Invoice numbers" : {
 
     },
+    "Invoice preview" : {
+
+    },
     "Invoices" : {
 
     },
@@ -344,7 +399,13 @@
     "Issue date" : {
 
     },
+    "It will still count as 1 of your %lld free invoices this month." : {
+
+    },
     "Items" : {
+
+    },
+    "Letter" : {
 
     },
     "Line total" : {
@@ -353,10 +414,22 @@
     "Make a PDF invoice on your iPhone" : {
 
     },
+    "Mark as not sent" : {
+
+    },
     "Mark as sent" : {
 
     },
+    "Mark paid" : {
+
+    },
+    "Mark unpaid" : {
+
+    },
     "More" : {
+
+    },
+    "More actions" : {
 
     },
     "Move down" : {
@@ -396,6 +469,9 @@
     "New Invoice" : {
 
     },
+    "New invoice for this client" : {
+
+    },
     "Next number" : {
 
     },
@@ -411,10 +487,19 @@
     "No clients yet" : {
 
     },
+    "No drafts" : {
+
+    },
     "No invoices" : {
 
     },
+    "No invoices for this client yet." : {
+
+    },
     "No invoices yet" : {
+
+    },
+    "No paid invoices yet" : {
 
     },
     "No tax" : {
@@ -424,6 +509,9 @@
 
     },
     "Notes" : {
+
+    },
+    "Nothing unpaid" : {
 
     },
     "Number" : {
@@ -441,10 +529,38 @@
     "Optional, for client replies" : {
 
     },
+    "Outstanding" : {
+
+    },
     "Overdue" : {
 
     },
+    "Overdue %lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overdue %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overdue %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Paid" : {
+
+    },
+    "Paid %@" : {
 
     },
     "Phone" : {
@@ -498,10 +614,16 @@
     "Search" : {
 
     },
+    "Search client or number" : {
+
+    },
     "Search clients" : {
 
     },
     "Search countries" : {
+
+    },
+    "Search invoices" : {
 
     },
     "Search name or email" : {
@@ -513,7 +635,16 @@
     "Second part rate in percent" : {
 
     },
+    "Send invoice" : {
+
+    },
+    "Sending arrives with PDFs." : {
+
+    },
     "Sent" : {
+
+    },
+    "Sent · due %@" : {
 
     },
     "Settings" : {
@@ -558,7 +689,7 @@
     "Tap + to make your first invoice." : {
 
     },
-    "Tap a client to edit them. Swipe left to delete or archive; archived clients stay on past invoices." : {
+    "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." : {
 
     },
     "Tax" : {
@@ -604,6 +735,12 @@
     "This doesn't look like an email address." : {
 
     },
+    "Today, %@" : {
+
+    },
+    "Total %@" : {
+
+    },
     "Total due" : {
 
     },
@@ -617,6 +754,9 @@
 
     },
     "Unarchive client" : {
+
+    },
+    "Unpaid" : {
 
     },
     "Use digits only, like 0001." : {
@@ -634,10 +774,16 @@
     "Void invoice" : {
 
     },
+    "Voided" : {
+
+    },
     "Where the client is. Their country is left off the PDF when it matches your own." : {
 
     },
     "You're all set" : {
+
+    },
+    "Your address isn't on your invoices yet." : {
 
     },
     "Your business" : {

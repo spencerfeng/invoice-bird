@@ -19,7 +19,10 @@ struct InvoiceEditorView: View {
         self.settings = settings
         let model = switch target {
         case .new: InvoiceEditorModel(context: context, settings: settings, today: .now)
+        case let .newFor(client): InvoiceEditorModel(context: context, settings: settings, today: .now, client: client)
         case let .edit(invoice): InvoiceEditorModel(context: context, settings: settings, invoice: invoice)
+        case let .duplicate(invoice):
+            InvoiceEditorModel(context: context, settings: settings, duplicating: invoice, today: .now)
         }
         _model = State(initialValue: model)
     }

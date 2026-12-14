@@ -4,15 +4,7 @@ import Foundation
 /// invoices.
 public struct ClientBalance: Hashable, Sendable {
     /// One of the client's invoices: where it stands and its total.
-    public struct Entry: Hashable, Sendable {
-        public let status: InvoiceStatus
-        public let total: Money
-
-        public init(status: InvoiceStatus, total: Money) {
-            self.status = status
-            self.total = total
-        }
-    }
+    public typealias Entry = InvoiceAmount
 
     /// The total of sent and overdue invoices, one amount per currency, in currency code order. Drafts aren't
     /// owed yet; paid and void invoices aren't owed at all.
@@ -39,10 +31,7 @@ public struct ClientBalance: Hashable, Sendable {
     public let count: Count
 
     public init(_ entries: [Entry]) {
-        let unpaid = entries.filter { [.sent, .overdue].contains($0.status) }.map(\.total)
-        owed = Dictionary(grouping: unpaid, by: \.currency)
-            .map { currency, amounts in amounts.sum(in: currency) }
-            .sorted { $0.currency.code < $1.currency.code }
+        owed = InvoiceAmount.totals(entries) { [.sent, .overdue].contains($0) }
         tone = if entries.contains(where: { $0.status == .overdue }) {
             .overdue
         } else if owed.isEmpty {

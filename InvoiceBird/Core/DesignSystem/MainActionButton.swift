@@ -7,6 +7,8 @@ struct MainActionButton: View {
     let title: LocalizedStringKey
     /// What's still needed, shown above the button while it's disabled. Already localized by the view model.
     var missing: String?
+    /// An icon before the title, e.g. the envelope on Send invoice.
+    var systemImage: String?
     let action: () -> Void
 
     var body: some View {
@@ -18,11 +20,18 @@ struct MainActionButton: View {
                     .multilineTextAlignment(.center)
             }
             Button(action: action) {
-                Text(title)
-                    .font(.body.bold())
-                    .foregroundStyle(missing == nil ? Theme.onAccent : Theme.secondaryText)
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(missing == nil ? Theme.accent : Theme.line, in: .capsule)
+                Label {
+                    Text(title)
+                } icon: {
+                    if let systemImage {
+                        Image(systemName: systemImage)
+                    }
+                }
+                .labelStyle(.titleAndIcon)
+                .font(.body.bold())
+                .foregroundStyle(missing == nil ? Theme.onAccent : Theme.secondaryText)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(missing == nil ? Theme.accent : Theme.line, in: .capsule)
             }
             .buttonStyle(.plain)
             .disabled(missing != nil)

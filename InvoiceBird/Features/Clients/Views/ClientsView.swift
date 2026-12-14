@@ -11,6 +11,7 @@ struct ClientsView: View {
     @Environment(\.modelContext) private var context
     @State private var search = ""
     @State private var editing: ClientEditTarget?
+    @State private var opened: Client?
 
     var body: some View {
         NavigationStack {
@@ -28,8 +29,11 @@ struct ClientsView: View {
             .screenTitle("Clients") {
                 AddButton(title: "New client") { editing = .new }
             }
+            .navigationDestination(item: $opened) { client in
+                ClientDetailView(client: client, settings: profiles.first)
+            }
             .navigationDestination(for: ArchivedClientsRoute.self) { _ in
-                ArchivedClientsView(yourCurrency: yourCurrency, businessCountry: businessCountry)
+                ArchivedClientsView(yourCurrency: yourCurrency)
             }
         }
         .sheet(item: $editing) { target in
@@ -40,7 +44,7 @@ struct ClientsView: View {
     private var list: some View {
         let rows = ClientList(clients: clients, today: .now, calendar: .current, search: search).rows
         return List {
-            SearchField(text: $search)
+            SearchField(text: $search, label: "Search clients", prompt: "Search name or email")
                 .cardListRow(top: 6, bottom: 10)
             if rows.isEmpty, !clients.isEmpty {
                 ContentUnavailableView.search(text: search)
@@ -48,14 +52,14 @@ struct ClientsView: View {
             }
             ForEach(rows) { row in
                 ClientListRow(row: row, yourCurrency: yourCurrency) {
-                    editing = .edit(row.client)
+                    opened = row.client
                 } perform: { action in
                     try row.client.perform(action, in: context)
                 }
             }
             Footnote(
                 text: String(
-                    localized: "Tap a client to edit them. Swipe left to delete or archive; archived clients stay on past invoices." // swiftlint:disable:this line_length
+                    localized: "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." // swiftlint:disable:this line_length
                 )
             )
             .cardListRow(top: 8, bottom: 8)
@@ -84,32 +88,6 @@ struct ClientsView: View {
 
 /// The Archived link's destination.
 struct ArchivedClientsRoute: Hashable {}
-
-/// The board's search box: a white card with a hairline border, 42 pt tall.
-private struct SearchField: View {
-    @Binding var text: String
-
-    var body: some View {
-        TextField("Search clients", text: $text, prompt: Text("Search name or email"))
-            .font(.subheadline)
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            .submitLabel(.search)
-            .padding(.horizontal, Theme.rowPadding)
-            .frame(minHeight: 42)
-            .background(Theme.card, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1) }
-    }
-}
-
-extension View {
-    /// A list row drawn as its own card on the page background: no separator, 16 pt from the screen's edges.
-    func cardListRow(top: CGFloat = 4, bottom: CGFloat = 4) -> some View {
-        listRowInsets(EdgeInsets(top: top, leading: 16, bottom: bottom, trailing: 16))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-    }
-}
 
 #if DEBUG
     #Preview("Clients") {
