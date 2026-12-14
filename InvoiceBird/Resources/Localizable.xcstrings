@@ -21,6 +21,16 @@
     "%@ is a Premium template." : {
 
     },
+    "%@ is already used, so the next invoice is %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is already used, so the next invoice is %2$@."
+          }
+        }
+      }
+    },
     "%@ leaves your client list and the New invoice picker." : {
 
     },
@@ -87,6 +97,16 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "%lld overdue" : {
 
     },
@@ -112,6 +132,9 @@
         }
       }
     },
+    "+ Add a second part (e.g. PST)" : {
+
+    },
     "+ Add a second part (e.g. PST/SGST)" : {
 
     },
@@ -122,6 +145,12 @@
 
     },
     "Add" : {
+
+    },
+    "Add a rate" : {
+
+    },
+    "Add a rate first" : {
 
     },
     "Add an item." : {
@@ -196,6 +225,9 @@
     "Archived (%lld)" : {
 
     },
+    "Ask each time" : {
+
+    },
     "Back" : {
 
     },
@@ -214,10 +246,16 @@
     "Cancel" : {
 
     },
+    "Change it in Your business. It sets your currency. Your rates stay as they are." : {
+
+    },
     "Choose" : {
 
     },
     "Choose a client" : {
+
+    },
+    "Choose a rate" : {
 
     },
     "Choose app" : {
@@ -286,6 +324,12 @@
     "Default (%@)" : {
 
     },
+    "Default rate" : {
+
+    },
+    "Defaults for new invoices" : {
+
+    },
     "Delete" : {
 
     },
@@ -299,6 +343,12 @@
 
     },
     "Delete item" : {
+
+    },
+    "Delete this rate" : {
+
+    },
+    "Deletes this rate. It isn't used on any invoice." : {
 
     },
     "Description" : {
@@ -344,6 +394,12 @@
         }
       }
     },
+    "Due on receipt" : {
+
+    },
+    "e.g. %@" : {
+
+    },
     "Edit" : {
 
     },
@@ -354,6 +410,9 @@
 
     },
     "Edit Item" : {
+
+    },
+    "Edit rate" : {
 
     },
     "Edited" : {
@@ -392,6 +451,9 @@
     "Exclusive" : {
 
     },
+    "Exclusive of tax" : {
+
+    },
     "Field error" : {
 
     },
@@ -413,16 +475,31 @@
     "First invoice" : {
 
     },
+    "First part" : {
+
+    },
     "Fix the email address to continue." : {
 
     },
     "Fix the next invoice number to continue." : {
 
     },
+    "For new invoices. Invoices you've already made keep their currency." : {
+
+    },
+    "Free invoices this month" : {
+
+    },
     "From your iPhone's region" : {
 
     },
+    "Get Premium" : {
+
+    },
     "Get started" : {
+
+    },
+    "Give this rate a name, like %@." : {
 
     },
     "Gmail, Outlook, Spark… via share sheet" : {
@@ -467,6 +544,9 @@
     "Inclusive" : {
 
     },
+    "Inclusive of tax" : {
+
+    },
     "Increase quantity" : {
 
     },
@@ -486,6 +566,9 @@
     "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone." : {
 
     },
+    "Invoice Bird Premium" : {
+
+    },
     "Invoice numbers" : {
 
     },
@@ -501,16 +584,25 @@
     "Issued" : {
 
     },
+    "It leaves the rate menus. Invoices that use it stay as they are, and you can restore it under Archived." : {
+
+    },
     "It will still count as 1 of your %lld free invoices this month." : {
 
     },
     "Items" : {
 
     },
+    "Leading zeros are kept. Each new invoice takes the next number." : {
+
+    },
     "Letter" : {
 
     },
     "Line total" : {
+
+    },
+    "Logo" : {
 
     },
     "Mail composer preview" : {
@@ -552,10 +644,19 @@
     "Name" : {
 
     },
+    "Name both parts, like %@." : {
+
+    },
+    "Name, address, email, tax ID" : {
+
+    },
     "Name, e.g. PST" : {
 
     },
     "Needed to send" : {
+
+    },
+    "Net %lld" : {
 
     },
     "Net %lld · %@" : {
@@ -581,6 +682,12 @@
 
     },
     "New invoice for this client" : {
+
+    },
+    "New rate" : {
+
+    },
+    "Next invoice" : {
 
     },
     "Next number" : {
@@ -619,6 +726,9 @@
     "None" : {
 
     },
+    "Not registered" : {
+
+    },
     "Not yet" : {
 
     },
@@ -631,8 +741,21 @@
     "Number" : {
 
     },
+    "Number format" : {
+
+    },
     "OK" : {
 
+    },
+    "On %@: %@ tax" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On %1$@: %2$@ tax"
+          }
+        }
+      }
     },
     "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
 
@@ -696,7 +819,16 @@
     "Paid %@" : {
 
     },
+    "Paper size" : {
+
+    },
     "Payment" : {
+
+    },
+    "Payment terms" : {
+
+    },
+    "PDF & sending" : {
 
     },
     "Phone" : {
@@ -709,6 +841,12 @@
 
     },
     "Prefix" : {
+
+    },
+    "Premium is coming in a later update: unlimited invoices, all 6 templates and iCloud sync, with one purchase." : {
+
+    },
+    "Prices are" : {
 
     },
     "Private, not on the PDF" : {
@@ -741,6 +879,9 @@
     "Required" : {
 
     },
+    "Restore" : {
+
+    },
     "Restoring from iCloud…" : {
 
     },
@@ -768,10 +909,16 @@
     "Search countries" : {
 
     },
+    "Search currencies" : {
+
+    },
     "Search invoices" : {
 
     },
     "Search name or email" : {
+
+    },
+    "Second part" : {
 
     },
     "Second part name" : {
@@ -789,6 +936,9 @@
     "Send invoice" : {
 
     },
+    "Send with" : {
+
+    },
     "Sent" : {
 
     },
@@ -799,6 +949,9 @@
 
     },
     "Share PDF" : {
+
+    },
+    "Shown on invoices next to the tax amount." : {
 
     },
     "Shows a calendar" : {
@@ -841,6 +994,9 @@
 
     },
     "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." : {
+
+    },
+    "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates already used on invoices can be archived but not deleted, so past invoices stay correct." : {
 
     },
     "Tap to preview the full PDF · %@ · %@" : {
@@ -926,7 +1082,19 @@
     "Unarchive client" : {
 
     },
+    "Unlimited invoices, all templates, iCloud sync" : {
+
+    },
     "Unpaid" : {
+
+    },
+    "Up to 3 decimal places, e.g. 8.875. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." : {
+
+    },
+    "Use a single rate" : {
+
+    },
+    "Use digits only, e.g. 0042." : {
 
     },
     "Use digits only, like 0001." : {
@@ -937,6 +1105,28 @@
     },
     "Use up to 4 decimals." : {
 
+    },
+    "Used on %lld invoices. Changing the %% won't affect invoices you've already sent." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used on %lld invoice. Changing the %% won't affect invoices you've already sent."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used on %lld invoices. Changing the %% won't affect invoices you've already sent."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Void" : {
 
@@ -954,6 +1144,9 @@
 
     },
     "Yes, mark as sent" : {
+
+    },
+    "You can still change these on any invoice or item." : {
 
     },
     "You're all set" : {
@@ -985,6 +1178,9 @@
       }
     },
     "Your prices are usually" : {
+
+    },
+    "Your tax rates" : {
 
     },
     "ZIP code" : {

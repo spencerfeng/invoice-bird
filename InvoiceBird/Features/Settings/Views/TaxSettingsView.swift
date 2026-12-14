@@ -1,0 +1,197 @@
+import InvoiceKit
+import SwiftData
+import SwiftUI
+
+/// Settings › Tax (board TaxSettings): the country, Not registered, the defaults for new invoices, your rates
+/// and the archived ones.
+struct TaxSettingsView: View {
+    @State private var model: TaxSettingsModel
+    @State private var editing: RateEditTarget?
+    /// Archive or Delete confirmed in the rate's sheet, done once the sheet has closed.
+    @State private var removing: TaxRate?
+    @State private var saveFailed = false
+    @Query(sort: \TaxRate.createdAt) private var allRates: [TaxRate]
+
+    init(settings: BusinessProfile, context: ModelContext) {
+        _model = State(initialValue: TaxSettingsModel(settings: settings, context: context))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                countrySection
+                Card {
+                    CardRow {
+                        Toggle(isOn: Binding(
+                            get: { model.settings.notRegistered },
+                            set: { value in $saveFailed.attempt { try model.setNotRegistered(value) } },
+                        )) {
+                            Text(verbatim: model.notRegisteredLabel)
+                        }
+                        .toggleStyle(CheckboxToggleStyle())
+                    }
+                }
+                defaultsSection
+                ratesSection
+                if !archived.isEmpty {
+                    archivedSection
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 32)
+        }
+        .background(Theme.background)
+        .navigationTitle("Tax")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing, onDismiss: removeConfirmedRate) { target in
+            RateEditView(rate: target.rate, settings: model.settings, context: model.context) {
+                removing = target.rate
+            }
+            .tint(Theme.accent)
+        }
+        .saveFailedAlert(isPresented: $saveFailed)
+    }
+
+    private var countrySection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionCaption(text: String(localized: "Country")).padding(.bottom, -6)
+            Card {
+                SettingsRow(title: "Country", value: model.country)
+            }
+            Footnote(
+                text: String(
+                    localized: "Change it in Your business. It sets your currency. Your rates stay as they are."
+                )
+            )
+        }
+    }
+
+    private var defaultsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionCaption(text: String(localized: "Defaults for new invoices")).padding(.bottom, -6)
+            Card {
+                SettingsMenuRow(title: "Prices are", value: model.pricesAre.title) {
+                    ForEach(model.pricesChoices) { choice in
+                        Button(choice.title) { $saveFailed.attempt { try model.setPricesAre(choice.amountsAre) } }
+                    }
+                }
+                CardDivider()
+                SettingsMenuRow(title: "Default rate", value: model.defaultRateTitle) {
+                    if rates.isEmpty {
+                        Text("Add a rate first")
+                    }
+                    ForEach(rates) { rate in
+                        Button(rate.parts.summary) { $saveFailed.attempt { try model.setDefaultRate(rate) } }
+                    }
+                }
+                .disabled(model.settings.notRegistered)
+            }
+            Footnote(text: String(localized: "You can still change these on any invoice or item."))
+        }
+    }
+
+    private var ratesSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionCaption(text: String(localized: "Your tax rates")).padding(.bottom, -6)
+            Card {
+                ForEach(rates) { rate in
+                    Button { editing = .edit(rate) } label: {
+                        SettingsRow(
+                            title: Text(verbatim: rate.parts.displayName),
+                            value: TaxRateParts.percentText(rate.parts.combinedPercent),
+                            showsChevron: true,
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    CardDivider()
+                }
+                Button { editing = .new } label: {
+                    CardRow {
+                        Label("Add a rate", systemImage: "plus")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Theme.accent)
+                        Spacer()
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            Footnote(text: String(
+                localized: "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates already used on invoices can be archived but not deleted, so past invoices stay correct." // swiftlint:disable:this line_length
+            ))
+        }
+    }
+
+    private var archivedSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionCaption(text: String(localized: "Archived"))
+            Card {
+                ForEach(archived) { rate in
+                    CardRow {
+                        Text(verbatim: rate.parts.displayName)
+                        Spacer()
+                        Text(verbatim: TaxRateParts.percentText(rate.parts.combinedPercent))
+                            .foregroundStyle(Theme.secondaryText)
+                        Text(verbatim: "·").foregroundStyle(Theme.secondaryText)
+                        Button("Restore") { $saveFailed.attempt { try model.restore(rate) } }
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Theme.accent)
+                    }
+                    if rate != archived.last {
+                        CardDivider()
+                    }
+                }
+            }
+        }
+    }
+
+    private var rates: [TaxRate] {
+        TaxSettingsModel.live(allRates)
+    }
+
+    private var archived: [TaxRate] {
+        TaxSettingsModel.archived(allRates)
+    }
+
+    private func removeConfirmedRate() {
+        guard let rate = removing else { return }
+        removing = nil
+        $saveFailed.attempt { try model.remove(rate) }
+    }
+}
+
+/// Which rate the sheet opens for.
+enum RateEditTarget: Identifiable {
+    case new
+    case edit(TaxRate)
+
+    var rate: TaxRate? {
+        if case let .edit(rate) = self {
+            return rate
+        }
+        return nil
+    }
+
+    /// Nil for a new rate.
+    var id: PersistentIdentifier? {
+        rate?.persistentModelID
+    }
+}
+
+#if DEBUG
+    @MainActor private func previewTax() -> some View {
+        let context = AppModelContainer.preview.mainContext
+        let profile = (try? BusinessProfile.current(in: context)) ?? BusinessProfile(name: "Preview")
+        return NavigationStack { TaxSettingsView(settings: profile, context: context) }
+    }
+
+    #Preview("Tax") {
+        previewTax()
+    }
+
+    #Preview("Tax, dark") {
+        previewTax()
+            .preferredColorScheme(.dark)
+    }
+#endif
