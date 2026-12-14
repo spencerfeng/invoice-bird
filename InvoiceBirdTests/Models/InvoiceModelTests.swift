@@ -52,7 +52,7 @@ struct InvoiceModelTests {
         #expect(invoice.sentAt == day(2026, 12, 7))
     }
 
-    @Test func `sending freezes the client's details, the template and the colour`() throws {
+    @Test func `sending on Premium freezes the client's details, the template and the colour`() throws {
         let store = try emptyStore()
         let context = store.mainContext
         let profile = BusinessProfile(name: "Incremental Digital")
@@ -74,7 +74,7 @@ struct InvoiceModelTests {
         context.insert(client)
         invoice.client = client
 
-        try invoice.markSent(at: day(2026, 12, 7), settings: profile)
+        try invoice.markSent(at: day(2026, 12, 7), settings: profile, isPremium: true)
         client.name = "Northwind Studio Pty Ltd"
         client.contactName = "Sam Lee"
         client.taxID = nil
@@ -91,7 +91,7 @@ struct InvoiceModelTests {
         #expect(invoice.sentWith?.accentColor == "#0F766E")
     }
 
-    @Test func `an invoice's own template wins over Settings when it is sent`() throws {
+    @Test func `on Premium, an invoice's own template wins over Settings when it is sent`() throws {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Incremental Digital")
         store.mainContext.insert(profile)
@@ -99,7 +99,7 @@ struct InvoiceModelTests {
         profile.templateID = "classic"
         invoice.templateID = "elegant"
 
-        try invoice.markSent(at: day(2026, 12, 7), settings: profile)
+        try invoice.markSent(at: day(2026, 12, 7), settings: profile, isPremium: true)
         #expect(invoice.sentWith?.templateID == "elegant")
     }
 

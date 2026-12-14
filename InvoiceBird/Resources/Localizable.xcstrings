@@ -24,6 +24,16 @@
     "%@ leaves your client list and the New invoice picker." : {
 
     },
+    "%@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@"
+          }
+        }
+      }
+    },
     "%@ stays in your list, marked void, and is no longer counted as owed." : {
 
     },
@@ -80,6 +90,28 @@
     "%lld overdue" : {
 
     },
+    "%lld pages" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "+ Add a second part (e.g. PST/SGST)" : {
 
     },
@@ -110,6 +142,9 @@
     "Address line 2" : {
 
     },
+    "After sharing, you'll be asked whether you sent it." : {
+
+    },
     "All" : {
 
     },
@@ -122,10 +157,25 @@
     "Amount (excl. tax)" : {
 
     },
+    "Amount due" : {
+
+    },
     "Amounts are" : {
 
     },
+    "Amounts are exclusive of tax" : {
+
+    },
+    "Amounts are inclusive of tax" : {
+
+    },
+    "Another email app" : {
+
+    },
     "Another invoice already has this number." : {
+
+    },
+    "Apple Mail" : {
 
     },
     "Apt, suite, unit (optional)" : {
@@ -170,6 +220,9 @@
     "Choose a client" : {
 
     },
+    "Choose app" : {
+
+    },
     "Choose country" : {
 
     },
@@ -201,6 +254,9 @@
 
     },
     "Couldn't save" : {
+
+    },
+    "Couldn't send" : {
 
     },
     "Country" : {
@@ -252,6 +308,9 @@
 
     },
     "Details for a bug report:" : {
+
+    },
+    "Did you send %@?" : {
 
     },
     "Dismiss" : {
@@ -366,8 +425,41 @@
     "Get started" : {
 
     },
+    "Gmail, Outlook, Spark… via share sheet" : {
+
+    },
     "Go to Invoices" : {
 
+    },
+    "Hello, please find invoice %@ for %@ attached, due %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hello, please find invoice %1$@ for %2$@ attached, due %3$@."
+          }
+        }
+      }
+    },
+    "Hi %@ team, please find invoice %@ for %@ attached, due %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hi %1$@ team, please find invoice %2$@ for %3$@ attached, due %4$@."
+          }
+        }
+      }
+    },
+    "Hi %@, please find invoice %@ for %@ attached, due %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hi %1$@, please find invoice %2$@ for %3$@ attached, due %4$@."
+          }
+        }
+      }
     },
     "Includes %@" : {
 
@@ -381,13 +473,20 @@
     "INV-0042 stays in your list, marked void, and is no longer counted as owed." : {
 
     },
+    "Invoice %@ from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Invoice %1$@ from %2$@"
+          }
+        }
+      }
+    },
     "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone." : {
 
     },
     "Invoice numbers" : {
-
-    },
-    "Invoice preview" : {
 
     },
     "Invoices" : {
@@ -397,6 +496,9 @@
 
     },
     "Issue date" : {
+
+    },
+    "Issued" : {
 
     },
     "It will still count as 1 of your %lld free invoices this month." : {
@@ -409,6 +511,12 @@
 
     },
     "Line total" : {
+
+    },
+    "Mail composer preview" : {
+
+    },
+    "Mail couldn't send the email. Please try again." : {
 
     },
     "Make a PDF invoice on your iPhone" : {
@@ -424,6 +532,9 @@
 
     },
     "Mark unpaid" : {
+
+    },
+    "Marked as Sent automatically when Mail reports it was sent." : {
 
     },
     "More" : {
@@ -508,6 +619,9 @@
     "None" : {
 
     },
+    "Not yet" : {
+
+    },
     "Notes" : {
 
     },
@@ -521,6 +635,15 @@
 
     },
     "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
+
+    },
+    "Open in Mail" : {
+
+    },
+    "Open the full PDF" : {
+
+    },
+    "Opens the share sheet with the PDF. The subject and message are copied, ready to paste." : {
 
     },
     "Optional" : {
@@ -557,10 +680,23 @@
         }
       }
     },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Paid" : {
 
     },
     "Paid %@" : {
+
+    },
+    "Payment" : {
 
     },
     "Phone" : {
@@ -569,10 +705,16 @@
     "Postcode" : {
 
     },
+    "Pre-filled, PDF attached, stays in this app" : {
+
+    },
     "Prefix" : {
 
     },
     "Private, not on the PDF" : {
+
+    },
+    "Qty" : {
 
     },
     "Quantity" : {
@@ -585,6 +727,9 @@
 
     },
     "Recent items" : {
+
+    },
+    "Remember my choice (change in Settings)" : {
 
     },
     "Remove rate" : {
@@ -635,10 +780,13 @@
     "Second part rate in percent" : {
 
     },
-    "Send invoice" : {
+    "Send %@" : {
 
     },
-    "Sending arrives with PDFs." : {
+    "Send another way…" : {
+
+    },
+    "Send invoice" : {
 
     },
     "Sent" : {
@@ -668,6 +816,9 @@
     "Street address" : {
 
     },
+    "Subject:" : {
+
+    },
     "Subtotal" : {
 
     },
@@ -692,6 +843,16 @@
     "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." : {
 
     },
+    "Tap to preview the full PDF · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap to preview the full PDF · %1$@ · %2$@"
+          }
+        }
+      }
+    },
     "Tax" : {
 
     },
@@ -705,6 +866,12 @@
 
     },
     "Thanks for your business. Payment by bank transfer." : {
+
+    },
+    "The other app doesn't tell us whether the email went out. The subject and message were copied, ready to paste." : {
+
+    },
+    "The PDF couldn't be made. Check the invoice's lines." : {
 
     },
     "Their %lld invoices stay." : {
@@ -735,10 +902,13 @@
     "This doesn't look like an email address." : {
 
     },
+    "To:" : {
+
+    },
     "Today, %@" : {
 
     },
-    "Total %@" : {
+    "Total" : {
 
     },
     "Total due" : {
@@ -771,6 +941,9 @@
     "Void" : {
 
     },
+    "VOID" : {
+
+    },
     "Void invoice" : {
 
     },
@@ -778,6 +951,9 @@
 
     },
     "Where the client is. Their country is left off the PDF when it matches your own." : {
+
+    },
+    "Yes, mark as sent" : {
 
     },
     "You're all set" : {

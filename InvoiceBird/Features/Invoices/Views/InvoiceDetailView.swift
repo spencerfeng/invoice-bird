@@ -44,6 +44,9 @@ struct InvoiceDetailView: View {
     @State private var actionFailed = false
     /// Delete waits until the screen has gone: reading a deleted invoice while the screen closes crashes.
     @State private var deletesOnClose = false
+    @State private var viewingPDF = false
+    /// Send invoice or Share PDF, handled by `InvoiceSendFlow`.
+    @State private var sendRequest: InvoiceSendFlow.Request?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     private let settings: BusinessProfile
@@ -69,7 +72,10 @@ struct InvoiceDetailView: View {
                 if showsHint {
                     addressHint
                 }
-                InvoicePreviewCard(invoice: model.invoice, settings: settings)
+                PDFThumbnailCard(firstPage: model.pdf?.firstPage, caption: model.previewCaption) {
+                    model.redrawPDF()
+                    viewingPDF = model.pdf != nil
+                }
                 actions
                 activity
             }
@@ -79,43 +85,14 @@ struct InvoiceDetailView: View {
         .background(Theme.background)
         .navigationTitle(model.invoice.number)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            // The board's bar has no title; the number heads the screen. The navigation title stays for VoiceOver
-            // and the back menu.
-            ToolbarItem(placement: .principal) {
-                Color.clear.accessibilityHidden(true)
-            }
-            if model.canEdit || !model.menuActions.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    EditAndMoreCapsule(
-                        canEdit: model.canEdit,
-                        onEdit: { editing = .edit(model.invoice) },
-                        menuItems: {
-                            ForEach(model.menuActions, id: \.self) { action in
-                                Button(role: action.isDestructive ? .destructive : nil) {
-                                    start(action)
-                                } label: {
-                                    Text(action.menuTitle)
-                                }
-                            }
-                        },
-                    )
-                    // On the capsule, so Delete and Void's confirmation opens from the ⋯ that started it.
-                    .confirmationDialog(
-                        Text(confirming?.menuTitle ?? ""),
-                        isPresented: $showsConfirmation,
-                        titleVisibility: .visible,
-                        presenting: confirming,
-                    ) { action in
-                        Button(role: .destructive) { run(action, at: .now) } label: { Text(action.menuTitle) }
-                    } message: { action in
-                        Text(verbatim: confirmationMessage(for: action))
-                    }
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+        // The board's back button and Edit ⋯ capsule are drawn on the page, not in the system bar: iOS 27.3's
+        // bar stopped drawing the text of a custom item ("Edit" went blank). The navigation title stays for
+        // VoiceOver and the back menu; swiping back still works with the bar hidden.
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            topBar
         }
-        // The bar's back button in the text colour, as on the board, not the app's teal.
+        // The ⋯ menu's items in the text colour, as on the board, not the app's teal.
         .tint(Color.primary)
         .sheet(item: $editing) { target in
             InvoiceEditorView(target: target, context: context, settings: settings)
@@ -128,6 +105,21 @@ struct InvoiceDetailView: View {
             .tint(Theme.accent)
         }
         .saveFailedAlert(isPresented: $actionFailed)
+        // Back from another screen or tab, the client or the business may have changed.
+        .onAppear { model.redrawPDF() }
+        .sheet(isPresented: $viewingPDF) {
+            if let pdf = model.pdf {
+                PDFViewerSheet(pdf: pdf, title: model.invoice.number)
+                    .tint(Theme.accent)
+            }
+        }
+        .modifier(InvoiceSendFlow(
+            invoice: model.invoice,
+            settings: settings,
+            pdf: model.pdf,
+            request: $sendRequest,
+            failed: $actionFailed,
+        ))
         .onDisappear {
             // The confirmed Delete, now that nothing on screen reads the invoice. A draft's delete only fails if
             // the store can't save, which has nowhere left to report; the draft then simply stays.
@@ -190,17 +182,63 @@ struct InvoiceDetailView: View {
         .background(HintBackground(), in: .rect(cornerRadius: 14))
     }
 
+    // MARK: Top bar
+
+    private var topBar: some View {
+        HStack {
+            CircleButton(title: "Back", systemImage: "chevron.left") { dismiss() }
+            Spacer()
+            if model.canEdit || !model.menuActions.isEmpty || model.status != .void {
+                EditAndMoreCapsule(
+                    canEdit: model.canEdit,
+                    onEdit: { editing = .edit(model.invoice) },
+                    menuItems: {
+                        if model.status != .void {
+                            Button("Send another way…") { request(.sendAnotherWay) }
+                                .disabled(model.pdf == nil)
+                        }
+                        ForEach(model.menuActions, id: \.self) { action in
+                            Button(role: action.isDestructive ? .destructive : nil) {
+                                start(action)
+                            } label: {
+                                Text(action.menuTitle)
+                            }
+                        }
+                    },
+                )
+                // On the capsule, so Delete and Void's confirmation opens from the ⋯ that started it.
+                .confirmationDialog(
+                    Text(confirming?.menuTitle ?? ""),
+                    isPresented: $showsConfirmation,
+                    titleVisibility: .visible,
+                    presenting: confirming,
+                ) { action in
+                    Button(role: .destructive) { run(action, at: .now) } label: { Text(action.menuTitle) }
+                } message: { action in
+                    Text(verbatim: confirmationMessage(for: action))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background(Theme.background)
+    }
+
     // MARK: Actions
 
     private var actions: some View {
         VStack(spacing: 10) {
             MainActionButton(
                 title: "Send invoice",
-                missing: String(localized: "Sending arrives with PDFs."),
+                missing: model
+                    .pdf == nil ? String(localized: "The PDF couldn't be made. Check the invoice's lines.") : nil,
                 systemImage: "envelope",
-            ) {}
+            ) { request(.send) }
             HStack(spacing: 10) {
-                ActionTile(title: "Share PDF", systemImage: "square.and.arrow.up", isEnabled: false) {}
+                ActionTile(title: "Share PDF", systemImage: "square.and.arrow.up", isEnabled: model.pdf?.file != nil) {
+                    request(.share)
+                }
                 ActionTile(title: "Duplicate", systemImage: "plus.square.on.square", isEnabled: true) {
                     if FreeLimit.allowsNewInvoice(in: context) {
                         editing = .duplicate(model.invoice)
@@ -238,6 +276,16 @@ struct InvoiceDetailView: View {
             }
             .padding(.vertical, 12)
             .padding(.horizontal, Theme.rowPadding)
+        }
+    }
+
+    // MARK: PDF and sending
+
+    /// Sends or shares the PDF as it is now.
+    private func request(_ request: InvoiceSendFlow.Request) {
+        model.redrawPDF()
+        if model.pdf != nil {
+            sendRequest = request
         }
     }
 

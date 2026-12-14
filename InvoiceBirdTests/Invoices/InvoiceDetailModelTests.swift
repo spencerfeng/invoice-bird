@@ -1,6 +1,7 @@
 import Foundation
 @testable import Invoice_Bird
 import InvoiceKit
+import PDFKit
 import SwiftData
 import Testing
 
@@ -154,5 +155,22 @@ struct InvoiceDetailModelTests {
 
         now = day(2026, 12, 22)
         #expect(model.status == .overdue)
+    }
+
+    @Test func `the preview is the real PDF, redrawn on request so it never goes stale`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = draft(in: store)
+        let model = detail(invoice, profile, in: store)
+
+        let first = try #require(model.pdf)
+        #expect(first.pageCount == 1)
+        #expect(first.file?.lastPathComponent == "INV-0042 Northwind Studio.pdf")
+        #expect(model.previewCaption == "Tap to preview the full PDF · A4 · 1 page")
+        #expect(PDFDocument(data: first.data)?.string?.contains("Northwind Studio") == true)
+
+        invoice.client?.name = "Northwind Labs"
+        model.redrawPDF()
+        let text = try #require(model.pdf.flatMap { PDFDocument(data: $0.data)?.string })
+        #expect(text.contains("Northwind Labs"))
     }
 }
