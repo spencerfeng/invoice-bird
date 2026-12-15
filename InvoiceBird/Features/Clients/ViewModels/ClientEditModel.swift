@@ -121,9 +121,3 @@ final class ClientEditModel {
         try client.perform(client.listAction, in: context)
     }
 }
-
-private extension String {
-    var trimmed: String {
-        trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-}

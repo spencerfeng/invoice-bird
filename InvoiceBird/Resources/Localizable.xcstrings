@@ -168,7 +168,19 @@
     "Add your clients and items" : {
 
     },
+    "Adding logo" : {
+
+    },
+    "Address" : {
+
+    },
     "Address line 2" : {
+
+    },
+    "Adjust" : {
+
+    },
+    "Adjust logo" : {
 
     },
     "After sharing, you'll be asked whether you sent it." : {
@@ -178,6 +190,9 @@
 
     },
     "All countries" : {
+
+    },
+    "All optional. Labels follow the country, for example City, State, ZIP code in the US." : {
 
     },
     "Amount" : {
@@ -228,7 +243,13 @@
     "Ask each time" : {
 
     },
+    "Auto trim" : {
+
+    },
     "Back" : {
+
+    },
+    "Bank, account name and number" : {
 
     },
     "Bill to" : {
@@ -249,10 +270,16 @@
     "Change it in Your business. It sets your currency. Your rates stay as they are." : {
 
     },
+    "Changing it also changes your currency for new invoices. Your rates stay as they are." : {
+
+    },
     "Choose" : {
 
     },
     "Choose a client" : {
+
+    },
+    "Choose a File" : {
 
     },
     "Choose a rate" : {
@@ -262,6 +289,9 @@
 
     },
     "Choose country" : {
+
+    },
+    "Choose from Photos" : {
 
     },
     "Choose who to bill." : {
@@ -297,6 +327,9 @@
     "Couldn't send" : {
 
     },
+    "Couldn't use that image" : {
+
+    },
     "Country" : {
 
     },
@@ -310,6 +343,21 @@
 
     },
     "Created" : {
+
+    },
+    "Crop area" : {
+
+    },
+    "Crop more from the bottom" : {
+
+    },
+    "Crop more from the left" : {
+
+    },
+    "Crop more from the right" : {
+
+    },
+    "Crop more from the top" : {
 
     },
     "Currency" : {
@@ -361,6 +409,12 @@
 
     },
     "Did you send %@?" : {
+
+    },
+    "Discard changes" : {
+
+    },
+    "Discard changes?" : {
 
     },
     "Dismiss" : {
@@ -757,6 +811,9 @@
         }
       }
     },
+    "On your invoice" : {
+
+    },
     "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
 
     },
@@ -825,6 +882,9 @@
     "Payment" : {
 
     },
+    "Payment details" : {
+
+    },
     "Payment terms" : {
 
     },
@@ -849,6 +909,9 @@
     "Prices are" : {
 
     },
+    "Printed on your invoices so clients know how to pay." : {
+
+    },
     "Private, not on the PDF" : {
 
     },
@@ -870,6 +933,15 @@
     "Remember my choice (change in Settings)" : {
 
     },
+    "Remove" : {
+
+    },
+    "Remove background" : {
+
+    },
+    "Remove logo" : {
+
+    },
     "Remove rate" : {
 
     },
@@ -877,6 +949,9 @@
 
     },
     "Required" : {
+
+    },
+    "Reset" : {
 
     },
     "Restore" : {
@@ -949,6 +1024,25 @@
 
     },
     "Share PDF" : {
+
+    },
+    "Show the whole image" : {
+
+    },
+    "Showing %lld%% by %lld%% of the image" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Showing %1$lld%% by %2$lld%% of the image"
+          }
+        }
+      }
+    },
+    "Shown at the top of every PDF" : {
+
+    },
+    "Shown on invoices" : {
 
     },
     "Shown on invoices next to the tax amount." : {
@@ -1024,6 +1118,9 @@
     "Thanks for your business. Payment by bank transfer." : {
 
     },
+    "The label follows your region: ABN, VAT number, GST number, EIN." : {
+
+    },
     "The other app doesn't tell us whether the email went out. The subject and message were copied, ready to paste." : {
 
     },
@@ -1076,6 +1173,9 @@
     "Town or city" : {
 
     },
+    "Try another image, such as a PNG or a photo." : {
+
+    },
     "Unarchive" : {
 
     },
@@ -1098,6 +1198,9 @@
 
     },
     "Use digits only, like 0001." : {
+
+    },
+    "Use the actions to crop a side, or show the whole image." : {
 
     },
     "Use up to 3 decimals." : {
@@ -1140,6 +1243,9 @@
     "Voided" : {
 
     },
+    "Website" : {
+
+    },
     "Where the client is. Their country is left off the PDF when it matches your own." : {
 
     },
@@ -1156,6 +1262,15 @@
 
     },
     "Your business" : {
+
+    },
+    "Your Business" : {
+
+    },
+    "Your changes to these details won't be saved." : {
+
+    },
+    "Your changes to these details won't be saved. Your logo is already saved." : {
 
     },
     "Your country sets the currency and the tax name. You enter your own rates on the next step." : {
@@ -1176,6 +1291,12 @@
           }
         }
       }
+    },
+    "Your logo" : {
+
+    },
+    "Your logo comes off every PDF. Your business name stays at the top." : {
+
     },
     "Your prices are usually" : {
 

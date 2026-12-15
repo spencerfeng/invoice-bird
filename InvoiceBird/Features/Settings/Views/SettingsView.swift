@@ -21,7 +21,7 @@ struct SettingsView: View {
 
 /// The screens Settings opens.
 private enum SettingsDestination: Hashable {
-    case currency, tax
+    case business, currency, tax
 }
 
 private struct SettingsContent: View {
@@ -40,7 +40,10 @@ private struct SettingsContent: View {
         let _ = invoices.count // swiftlint:disable:this redundant_discardable_let
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                BusinessRow(settings: model.settings)
+                NavigationLink(value: SettingsDestination.business) {
+                    BusinessRow(settings: model.settings)
+                }
+                .buttonStyle(.plain)
                 PremiumCard(used: model.freeInvoicesLine, progress: model.freeInvoicesProgress) {
                     showingPremium = true
                 }
@@ -53,6 +56,8 @@ private struct SettingsContent: View {
         }
         .navigationDestination(for: SettingsDestination.self) { destination in
             switch destination {
+            case .business:
+                BusinessProfileView(settings: model.settings, context: model.context)
             case .currency:
                 CurrencyPickerView(selection: model.settings.currencyCode) { code in
                     $saveFailed.attempt { try model.setCurrency(code) }
@@ -146,28 +151,18 @@ private struct BusinessRow: View {
                         .foregroundStyle(Theme.secondaryText)
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 8)
         }
     }
 
-    @ViewBuilder private var logo: some View {
-        if let data = settings.logoProcessedData, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 52, height: 52)
-                .accessibilityLabel(Text("Logo"))
-        } else {
-            Text("Logo")
-                .font(.caption2)
-                .foregroundStyle(Theme.secondaryText)
-                .frame(width: 52, height: 52)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(Theme.secondaryText, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                }
-                .accessibilityHidden(true)
+    private var logo: some View {
+        LogoTile(logo: settings.logoProcessedData) {
+            Text("Logo").font(.caption2)
         }
     }
 }
