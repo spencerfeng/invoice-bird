@@ -144,9 +144,9 @@ Notes: tested first: InvoiceKit `AccentColor` (presets, hex, WCAG contrast, `pri
 
 **Milestone 1 reached:** a user can set up, add a client, make an invoice, and email the PDF.
 
-## Phase 10: Settings and tax management (M) — slices A and B built 2026-12-15 (check on a device pending) \[Settings, BusinessProfile, TaxSettings, RateEdit, RateEditCA\]
+## Phase 10: Settings and tax management (M) — slices A and B built 2026-12-15, checked on a device \[Settings, BusinessProfile, TaxSettings, RateEdit, RateEditCA\]
 
-1. [ ] Your business screen (name, email, phone, website, tax ID labelled by country such as ABN, VAT number or EIN, payment details, country change and the separate address fields). Logo: PhotosPicker or Files, then an Adjust logo sheet (free crop, Auto trim and Remove background on by default (Vision foreground mask for photos, colour-key for plain backgrounds; test both), Reset, live invoice-header preview, light and dark, ✕/✓); keep the original plus the crop rect so Adjust works later. The logo row shows Add, or Adjust and Remove (Remove asks first). \[LogoCrop\] Built in slice B; ticked once Remove background on a photo (Vision) is checked on a device.
+1. [x] Your business screen (name, email, phone, website, tax ID labelled by country such as ABN, VAT number or EIN, payment details, country change and the separate address fields). Logo: PhotosPicker or Files, then an Adjust logo sheet (free crop, Auto trim and Remove background on by default (Vision foreground mask for photos, colour-key for plain backgrounds; test both), Reset, live invoice-header preview, light and dark, ✕/✓); keep the original plus the crop rect so Adjust works later. The logo row shows Add, or Adjust and Remove (Remove asks first). \[LogoCrop\] Built in slice B; Remove background on a photo (Vision) checked on a device (2026-12-15).
 2. [x] Settings > Tax: Prices are menu, Default rate menu, rate list, archived rates, Not registered toggle.
 3. [x] Add and edit rates (name, %, optional second part for combined taxes), archive with confirmation.
 4. PDF settings: paper size, template, accent; Sending default.
