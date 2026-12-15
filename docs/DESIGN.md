@@ -207,10 +207,11 @@ Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, it
 - Address: Street, line 2, Suburb, State, Postcode, Country ↕ (country change also changes currency and the tax word for new rates; existing rates stay).
 - Tax: tax ID with the country's label (ABN, VAT number, GST number, EIN).
 - Payment details: bank, account name, BSB / IBAN, account number (printed on the PDF).
+- Saves on ✓. With unsaved edits, Back asks "Discard changes?"; otherwise the system's back and swipe back work. The logo saves from its own sheet, at once.
 
 ### Adjust logo [LogoCrop]
 
-Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in the middle with a free-shape crop frame and pinch zoom; a transparent background shows as a checkerboard. "On your invoice" header preview below. Text buttons at the bottom: Reset, Remove background, Auto trim (both on by default). Remove background runs on the device: Vision `VNGenerateForegroundInstanceMaskRequest` for photos, colour-key for plain single-colour backgrounds. Auto trim removes plain or transparent margins. Keep the original image and crop rect so it can be adjusted again. Free for everyone.
+Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in the middle with a free-shape crop frame drawn as in the Photos crop screen (corner brackets, a thirds grid while dragging; drag a corner or an edge); a transparent background shows as a checkerboard. A "↺ Reset" capsule centred above the image, as in Photos, shown only once there's a crop or a switch turned off. "On your invoice" header preview below, with the business's own title and next number. Remove background and Auto trim are switch rows in a card at the bottom (both on by default). Remove background runs on the device: Vision `VNGenerateForegroundInstanceMaskRequest` for photos, colour-key for plain single-colour backgrounds. Auto trim removes plain or transparent margins. Keep the original image and crop rect so it can be adjusted again. Free for everyone.
 
 ### Settings > Tax [TaxSettings, RateEdit, RateEditCA]
 
