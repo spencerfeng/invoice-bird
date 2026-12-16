@@ -2,9 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Home (board Invoices): + for a new invoice, the Outstanding, Overdue and Drafts tiles, the status chips,
-/// search, and the invoices, newest first. Tap one for its screen. The Collected chart above the tiles comes in
-/// phase 11.
+/// Home (board Invoices): + for a new invoice, the summary card (Collected with its chart, then Outstanding,
+/// Overdue and Drafts), the status chips, search, and the invoices, newest first. Tap one for its screen.
 struct InvoicesView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
@@ -14,6 +13,10 @@ struct InvoicesView: View {
     @State private var editing: InvoiceEditorTarget?
     @State private var filter = InvoiceFilter.all
     @State private var search = ""
+    /// Read again when the app comes back and when the day changes, so Overdue, "edited today" and the chart's
+    /// current month move on while the app stays open.
+    @State private var today = Date.now
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -48,6 +51,14 @@ struct InvoicesView: View {
                 editing = .new
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                today = .now
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            today = .now
+        }
         .sheet(item: $editing) { target in
             if let settings = profiles.first {
                 InvoiceEditorView(target: target, context: context, settings: settings)
@@ -56,10 +67,20 @@ struct InvoicesView: View {
     }
 
     private var list: some View {
-        let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: .now, calendar: .current)
+        let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: today, calendar: .current)
         return List {
-            TilesCard(tiles: list.tiles(yourCurrency: profiles.first.flatMap { Currency(code: $0.currencyCode) }))
-                .cardListRow(top: 4, bottom: 8)
+            TilesCard(
+                tiles: list.tiles(yourCurrency: profiles.first.flatMap { Currency(code: $0.currencyCode) }),
+                collected: profiles.first.flatMap { profile in
+                    CollectedCard(
+                        invoices: invoices,
+                        currencyCode: profile.currencyCode,
+                        today: today,
+                        calendar: .current,
+                    )
+                },
+            )
+            .cardListRow(top: 4, bottom: 8)
             FilterChips(selection: $filter)
                 .cardListRow(top: 8, bottom: 2)
             SearchField(text: $search, label: "Search invoices", prompt: "Search client or number")
@@ -88,16 +109,27 @@ struct InvoicesView: View {
     }
 }
 
-/// Outstanding, Overdue (in the Overdue colour) and Drafts, in one card.
+/// The summary card (board Invoices): Collected with its chart, then Outstanding, Overdue (in the Overdue colour) and
+/// Drafts.
 private struct TilesCard: View {
     let tiles: InvoiceList.Tiles
+    let collected: CollectedCard?
 
     var body: some View {
         Card(cornerRadius: 22) {
-            HStack(alignment: .top, spacing: 8) {
-                tile("Outstanding", tiles.outstanding, color: .primary)
-                tile("Overdue", tiles.overdue, color: tiles.hasOverdue ? StatusStyle.color(for: .overdue) : .primary)
-                tile("Drafts", tiles.drafts, color: .primary)
+            VStack(alignment: .leading, spacing: 14) {
+                if let collected {
+                    CollectedChart(card: collected)
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    tile("Outstanding", tiles.outstanding, color: .primary)
+                    tile(
+                        "Overdue",
+                        tiles.overdue,
+                        color: tiles.hasOverdue ? StatusStyle.color(for: .overdue) : .primary,
+                    )
+                    tile("Drafts", tiles.drafts, color: .primary)
+                }
             }
             .padding(Theme.rowPadding + 4)
         }

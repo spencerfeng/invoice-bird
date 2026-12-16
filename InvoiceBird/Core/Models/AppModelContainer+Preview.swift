@@ -44,10 +44,13 @@
             let gstFree = rate("GST free", 0)
             profile.defaultTaxRate = gst
             let harbor = client("Harbor & Pine", "accounts@harborpine.example")
+            let northwindStudio = client("Northwind Studio", "billing@northwind.example")
+            let okafor = client("Okafor Legal", "office@okafor.example")
+            let brightPath = client("Bright Path Co.", "finance@brightpath.example")
 
             let northwind = invoice(
                 "INV-0042",
-                for: client("Northwind Studio", "billing@northwind.example"),
+                for: northwindStudio,
                 issued: -6,
                 due: 8,
                 lines: [
@@ -73,7 +76,7 @@
 
             let paid = invoice(
                 "INV-0040",
-                for: client("Okafor Legal", "office@okafor.example"),
+                for: okafor,
                 issued: -30,
                 due: -16,
                 lines: [
@@ -81,11 +84,12 @@
                 ],
             )
             try paid.markSent(at: days(-30), settings: profile)
-            try paid.markPaid(on: days(-15))
+            // Early this month, so the chart's This month shows it whatever the date.
+            try paid.markPaid(on: min(paidDay(monthsAgo: 0), today))
 
             let sent = invoice(
                 "INV-0039",
-                for: client("Bright Path Co.", "finance@brightpath.example"),
+                for: brightPath,
                 issued: -7,
                 due: 7,
                 lines: [
@@ -94,6 +98,19 @@
             )
             try sent.markSent(at: days(-7), settings: profile)
 
+            try insertVoid(for: harbor, profile: profile, rate: gst)
+            let paidHistory: [(Client, Decimal)] = [
+                (northwindStudio, 2400), (okafor, 3300), (brightPath, 2900), (northwindStudio, 3700),
+                (harbor, 3500), (okafor, 4100), (northwindStudio, 3800), (brightPath, 4300),
+                (okafor, 4000), (northwindStudio, 4600), (harbor, 4080),
+            ]
+            try insertPaidHistory(paidHistory, profile: profile, rate: gstFree)
+
+            try context.save()
+        }
+
+        /// A cancelled poster: void, so it counts in no total.
+        private func insertVoid(for harbor: Client, profile: BusinessProfile, rate gst: TaxRate) throws {
             let void = invoice(
                 "INV-0038",
                 for: harbor,
@@ -103,8 +120,38 @@
             )
             try void.markSent(at: days(-40), settings: profile)
             try void.void(at: days(-38))
+        }
 
-            try context.save()
+        /// A year of money in for the Collected chart: one paid invoice in each of the 11 months before this one,
+        /// $40,680 in all, so with this month's $3,150 the board's $43,830. Oldest first.
+        private func insertPaidHistory(
+            _ history: [(Client, Decimal)],
+            profile: BusinessProfile,
+            rate gstFree: TaxRate,
+        ) throws {
+            for (index, (client, amount)) in history.enumerated() {
+                let monthsAgo = history.count - index
+                let paidOn = paidDay(monthsAgo: monthsAgo)
+                let offset = calendar.dateComponents([.day], from: today, to: paidOn).day ?? 0
+                let past = invoice(
+                    String(format: "INV-%04d", 27 + index),
+                    for: client,
+                    issued: offset - 14,
+                    due: offset,
+                    lines: [Line(text: "Design retainer", quantity: 1, price: amount, rate: gstFree)],
+                )
+                try past.markSent(at: days(offset - 14), settings: profile)
+                try past.markPaid(on: paidOn)
+            }
+        }
+
+        /// The 10th of the month `monthsAgo` months before this one.
+        private func paidDay(monthsAgo: Int) -> Date {
+            let month = calendar.date(byAdding: .month, value: -monthsAgo, to: today) ?? today
+            var parts = calendar.dateComponents([.year, .month], from: month)
+            parts.day = 10
+            parts.hour = 12
+            return calendar.date(from: parts) ?? month
         }
 
         private func days(_ offset: Int) -> Date {
