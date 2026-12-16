@@ -69,7 +69,10 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - InvoiceBirdTests
+      - path: InvoiceBirdTests
+        # The PDF reference images are read from disk beside the tests (`#filePath`), not from the bundle.
+        excludes:
+          - "**/__Snapshots__/**"
     dependencies:
       - target: InvoiceBird
     settings:

@@ -23,6 +23,11 @@ struct InvoicePDFHeader: View {
         document.accent.color
     }
 
+    /// Modern's band and Bold's block: the accent darkened, if needed, to 4.5:1, so their small white text reads.
+    private var band: Color {
+        document.accent.behindWhiteText.color
+    }
+
     /// The name in bold under a logo (with no logo the slot already shows it).
     @ViewBuilder private func nameUnderLogo(size: CGFloat = 13, alignment: TextAlignment = .leading) -> some View {
         if document.business.logo != nil {
@@ -120,56 +125,82 @@ struct InvoicePDFHeader: View {
         .padding(.top, PDFStyle.margin)
     }
 
-    /// Modern: the logo stays on white with the title in the accent beside it, then a thin accent strip across
-    /// the page, then the name and details.
+    /// Modern (board TemplatePicker): a full-width band in the accent with the logo (straight on the band) and
+    /// the name in white on the left, the title and number in white on the right; the details under it.
     private var modern: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
-                LogoSlot(document: document, size: CGSize(width: 200, height: 56), alignment: .leading)
-                Spacer(minLength: 24)
-                TitleBlock(document: document, color: accent)
-            }
-            .padding(.horizontal, PDFStyle.margin - 4)
-            .padding(.top, PDFStyle.margin - 8)
-            .padding(.bottom, 20)
-            accent.frame(height: 10)
-            VStack(alignment: .leading, spacing: 0) {
-                nameUnderLogo()
-                BusinessLines(document: document)
-            }
-            .padding(.horizontal, PDFStyle.margin - 4)
-            .padding(.top, 10)
-        }
-    }
-
-    /// Bold: a full-width accent block with the logo on a white tile and the title in white, then the name and
-    /// details under it.
-    private var bold: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
-                LogoSlot(document: document, size: CGSize(width: 170, height: 48), alignment: .leading)
-                    .padding(.vertical, 14)
-                    .padding(.horizontal, 18)
-                    .background(.white, in: .rect(cornerRadius: 14))
+                BrandOnColour(document: document)
                 Spacer(minLength: 24)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(verbatim: document.title)
-                        .font(PDFStyle.font(28, .black))
-                        .tracking(2.2)
+                        .font(PDFStyle.font(20, .heavy))
+                        .tracking(2)
                     Text(verbatim: document.number).opacity(0.85)
                 }
                 .foregroundStyle(.white)
             }
-            .padding(.horizontal, PDFStyle.margin - 12)
-            .padding(.vertical, 30)
-            .background(accent)
-            VStack(alignment: .leading, spacing: 0) {
-                nameUnderLogo()
-                BusinessLines(document: document)
-            }
-            .padding(.horizontal, PDFStyle.margin - 12)
-            .padding(.top, 10)
+            .padding(.horizontal, PDFStyle.margin)
+            .padding(.vertical, 26)
+            .frame(maxWidth: .infinity)
+            .background(band)
+            BusinessLines(document: document)
+                .padding(.horizontal, PDFStyle.margin)
+                .padding(.top, 10)
         }
+    }
+
+    /// Bold (board TemplatePicker): a full-width accent block with the logo (straight on the colour) and the name
+    /// on the left and a small title on the right, then the amount due, large, with its due date; the details
+    /// under it. The number moves to the parties block, which leaves the amount out (`PartiesBlock`).
+    private var bold: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 22) {
+                HStack(alignment: .center) {
+                    BrandOnColour(document: document)
+                    Spacer(minLength: 24)
+                    Text(verbatim: document.title)
+                        .font(PDFStyle.font(11, .heavy))
+                        .tracking(1.5)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: document.amountDue)
+                        .font(PDFStyle.font(30, .heavy))
+                    Text(verbatim: String(localized: "Due \(document.due)"))
+                        .opacity(0.85)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, PDFStyle.margin)
+            .padding(.vertical, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(band)
+            BusinessLines(document: document)
+                .padding(.horizontal, PDFStyle.margin)
+                .padding(.top, 10)
+        }
+    }
+}
+
+/// On a colour band (Modern, Bold): the logo straight on the colour, then the name in white; or with no logo
+/// just the name.
+private struct BrandOnColour: View {
+    let document: InvoiceDocument
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let data = document.business.logo, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: LogoSlot.drawnWidth(of: image.size, in: CGSize(width: 150, height: 40)), height: 40)
+            }
+            Text(verbatim: document.business.name)
+                .font(PDFStyle.font(document.business.logo == nil ? 16 : 12, .bold))
+                // Wraps as far as it needs: a long legal name is never cut off on a tax invoice.
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(.white)
     }
 }
 
@@ -181,10 +212,12 @@ struct LogoSlot: View {
 
     var body: some View {
         if let data = document.business.logo, let image = UIImage(data: data) {
+            // As wide as the logo draws, never wider than the slot, so a square logo leaves no empty space
+            // beside it.
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
-                .frame(width: size.width, height: size.height, alignment: alignment)
+                .frame(width: Self.drawnWidth(of: image.size, in: size), height: size.height, alignment: alignment)
         } else {
             // The name takes the slot's height but isn't held to the logo's width: up to half the page, on one line.
             Text(verbatim: document.business.name)
@@ -194,6 +227,14 @@ struct LogoSlot: View {
                 .frame(maxWidth: document.paperSize.points.width / 2, alignment: alignment)
                 .frame(height: size.height, alignment: alignment)
         }
+    }
+}
+
+extension LogoSlot {
+    /// The width a logo of `imageSize` takes when scaled to fit `slot`.
+    static func drawnWidth(of imageSize: CGSize, in slot: CGSize) -> CGFloat {
+        guard imageSize.width > 0, imageSize.height > 0 else { return slot.width }
+        return min(slot.width, slot.height * imageSize.width / imageSize.height)
     }
 }
 

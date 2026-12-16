@@ -51,13 +51,24 @@ public struct AccentColor: Hashable, Sendable {
 
     /// The colour the PDF prints: this one, or, under 3:1 on white, the same hue darkened just enough to reach it.
     public var printable: AccentColor {
-        guard contrastOnWhite < Self.minimumContrast else { return self }
-        // Find the lightest scale of the colour that still reads at 3:1.
+        darkened(toContrast: Self.minimumContrast)
+    }
+
+    /// The colour of a band with small white text on it (the Modern and Bold headers): darkened to 4.5:1, the
+    /// contrast small type needs.
+    public var behindWhiteText: AccentColor {
+        darkened(toContrast: Self.smallTextContrast)
+    }
+
+    /// This colour, or the same hue darkened just enough to reach `contrast` against white.
+    private func darkened(toContrast contrast: Double) -> AccentColor {
+        guard contrastOnWhite < contrast else { return self }
+        // Find the lightest scale of the colour that still reads.
         var low = 0.0
         var high = 1.0
         for _ in 0 ..< 24 {
             let mid = (low + high) / 2
-            if scaled(by: mid).contrastOnWhite >= Self.minimumContrast {
+            if scaled(by: mid).contrastOnWhite >= contrast {
                 low = mid
             } else {
                 high = mid
@@ -66,6 +77,7 @@ public struct AccentColor: Hashable, Sendable {
         return scaled(by: low)
     }
 
+    static let smallTextContrast = 4.5
     static let minimumContrast = 3.0
 
     private func scaled(by factor: Double) -> AccentColor {

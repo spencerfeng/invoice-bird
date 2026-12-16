@@ -1,0 +1,193 @@
+import Foundation
+@testable import Invoice_Bird
+import InvoiceKit
+import SwiftData
+import Testing
+
+/// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the templates, the preview and the accent
+/// colour, on the free plan and on Premium.
+@MainActor
+struct TemplatePickerModelTests {
+    private let australia = Locale(identifier: "en_AU")
+    private func profile(in store: ModelContainer) -> BusinessProfile {
+        let profile = BusinessProfile(name: "Feng Design Studio")
+        profile.countryCode = "AU"
+        profile.currencyCode = "AUD"
+        store.mainContext.insert(profile)
+        return profile
+    }
+
+    @Test func `on the free plan Classic in Ink is chosen, and the other five are marked Premium`() throws {
+        let store = try emptyStore()
+        let model = TemplatePickerModel(
+            settings: profile(in: store),
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+
+        #expect(model.showsPremiumBanner)
+        #expect(model.options.map(\.name) == ["Classic", "Modern", "Minimal", "Bold", "Elegant", "Compact"])
+        #expect(model.options.map(\.showsPremiumBadge) == [false, true, true, true, true, true])
+        #expect(model.chosen == .classic)
+        #expect(model.previewing == .classic)
+        #expect(model.selectedAccent == .ink)
+    }
+
+    @Test func `on the free plan a Premium template can be previewed but not chosen`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+
+        try model.tap(.modern)
+        #expect(model.previewing == .modern)
+        #expect(model.chosen == .classic)
+        #expect(settings.templateID == "classic")
+        #expect(model.previewNote == "Modern is a Premium template. Your invoices use Classic.")
+
+        try model.tap(.classic)
+        #expect(model.previewNote == nil)
+    }
+
+    @Test func `on the free plan a colour other than Ink asks for Premium, and nothing changes`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+        let blue = try #require(AccentColor.presets.first { $0.name == "Blue" })
+
+        #expect(try model.tap(blue) == .needsPremium(title: "Blue is a Premium colour"))
+        #expect(try model.tap(.ink) == nil)
+        #expect(try model.chooseCustom(hex: "#FF6600") == .needsPremium(title: "Custom colours are Premium"))
+        #expect(settings.accentColor == nil)
+        #expect(model.selectedAccent == .ink)
+    }
+
+    @Test func `on Premium every template and colour can be chosen, saved at once for new invoices`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: true,
+            locale: australia,
+            calendar: sydney,
+        )
+        #expect(model.showsPremiumBanner == false)
+        #expect(model.options.allSatisfy { !$0.showsPremiumBadge })
+
+        try model.tap(.bold)
+        #expect(settings.templateID == "bold")
+        #expect(model.chosen == .bold)
+        #expect(model.previewNote == nil)
+
+        let plum = try #require(AccentColor.presets.first { $0.name == "Plum" })
+        #expect(try model.tap(plum) == nil)
+        #expect(settings.accentColor == plum.hex)
+        #expect(model.selectedAccent == plum)
+
+        try model.chooseCustom(hex: "#ff6600")
+        #expect(settings.accentColor == "#FF6600")
+        try model.tap(.ink)
+        #expect(settings.accentColor == nil)
+        #expect(store.mainContext.hasChanges == false)
+
+        let reopened = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: true,
+            locale: australia,
+            calendar: sydney,
+        )
+        #expect(reopened.previewing == .bold)
+    }
+
+    @Test func `the preview is a sample invoice from your business in the previewed template`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        settings.accentColor = "#2457D6"
+        let free = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+        try free.tap(.modern)
+
+        let document = try #require(free.previewDocument)
+        #expect(document.template == .modern)
+        #expect(document.accent == .ink, "colours are Premium, so the free preview stays in Ink")
+        #expect(document.business.name == "Feng Design Studio")
+        #expect(document.title == "TAX INVOICE")
+        #expect(document.billTo.name == "Northwind Studio")
+        #expect(document.lines.map(\.description) == ["Brand identity design", "Website design, per page"])
+        #expect(document.total == "$2,400.00", "no default rate, so no tax: the preview never suggests one")
+        #expect(try store.mainContext.fetch(FetchDescriptor<Invoice>()).isEmpty, "the sample is never saved")
+
+        let premium = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: true,
+            locale: australia,
+            calendar: sydney,
+        )
+        try premium.tap(.elegant)
+        #expect(premium.previewDocument?.template == .elegant)
+        #expect(premium.previewDocument?.accent == AccentColor.stored("#2457D6").printable)
+    }
+
+    @Test func `with a default rate the sample shows your own tax, and still is never saved`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let gst = TaxRate(name: "GST", percent: 10)
+        store.mainContext.insert(gst)
+        settings.defaultTaxRate = gst
+        try store.mainContext.save()
+
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+        let document = try #require(model.previewDocument)
+        #expect(document.taxRows.map(\.label) == ["GST 10% on $1,800.00"])
+        #expect(document.total == "$2,580.00")
+        try store.mainContext.save()
+        #expect(try store.mainContext.fetch(FetchDescriptor<Invoice>()).isEmpty)
+        #expect(try store.mainContext.fetch(FetchDescriptor<Client>()).isEmpty)
+        #expect(try store.mainContext.fetch(FetchDescriptor<LineItem>()).isEmpty)
+    }
+
+    @Test func `a saved custom colour shows as the custom circle, and an unreadable one changes nothing`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: true,
+            locale: australia,
+            calendar: sydney,
+        )
+        #expect(model.selectsCustom == false)
+
+        try model.chooseCustom(hex: "#FF6600")
+        #expect(model.selectsCustom)
+        try model.chooseCustom(hex: "not a colour")
+        #expect(settings.accentColor == "#FF6600")
+    }
+}

@@ -18,8 +18,21 @@
     "%@ (archived)" : {
 
     },
+    "%@ is a Premium colour" : {
+
+    },
     "%@ is a Premium template." : {
 
+    },
+    "%@ is a Premium template. Your invoices use %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is a Premium template. Your invoices use %2$@."
+          }
+        }
+      }
     },
     "%@ is already used, so the next invoice is %@." : {
       "localizations" : {
@@ -141,6 +154,9 @@
     "A4" : {
 
     },
+    "Accent colour" : {
+
+    },
     "Activity" : {
 
     },
@@ -258,6 +274,9 @@
     "Billing address" : {
 
     },
+    "Brand identity design" : {
+
+    },
     "Business" : {
 
     },
@@ -298,6 +317,12 @@
 
     },
     "City" : {
+
+    },
+    "Classic is black on the free plan. Premium adds accent colours for every template, plus the 5 other templates, unlimited invoices and iCloud sync." : {
+
+    },
+    "Classic is free. Premium adds the other 5 templates and accent colours for all 6, Classic included. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." : {
 
     },
     "Client" : {
@@ -361,6 +386,12 @@
 
     },
     "Currency" : {
+
+    },
+    "Custom colour" : {
+
+    },
+    "Custom colours are Premium" : {
 
     },
     "Date paid" : {
@@ -436,6 +467,9 @@
 
     },
     "Due" : {
+
+    },
+    "Due %@" : {
 
     },
     "Due %@ · Net %lld" : {
@@ -623,7 +657,13 @@
     "Invoice Bird Premium" : {
 
     },
+    "Invoice no." : {
+
+    },
     "Invoice numbers" : {
+
+    },
+    "Invoice Template" : {
 
     },
     "Invoices" : {
@@ -780,6 +820,12 @@
     "None" : {
 
     },
+    "Northwind Studio" : {
+
+    },
+    "Not now" : {
+
+    },
     "Not registered" : {
 
     },
@@ -812,6 +858,9 @@
       }
     },
     "On your invoice" : {
+
+    },
+    "One Premium upgrade unlocks every template" : {
 
     },
     "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
@@ -903,7 +952,16 @@
     "Prefix" : {
 
     },
+    "Premium" : {
+
+    },
     "Premium is coming in a later update: unlimited invoices, all 6 templates and iCloud sync, with one purchase." : {
+
+    },
+    "Preview" : {
+
+    },
+    "Preview of %@" : {
 
     },
     "Prices are" : {
@@ -1000,6 +1058,9 @@
 
     },
     "Second part rate in percent" : {
+
+    },
+    "See Premium" : {
 
     },
     "Send %@" : {
@@ -1113,6 +1174,9 @@
 
     },
     "Template" : {
+
+    },
+    "Thanks for your business." : {
 
     },
     "Thanks for your business. Payment by bank transfer." : {
@@ -1244,6 +1308,9 @@
 
     },
     "Website" : {
+
+    },
+    "Website design, per page" : {
 
     },
     "Where the client is. Their country is left off the PDF when it matches your own." : {

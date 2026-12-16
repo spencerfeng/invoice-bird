@@ -174,4 +174,12 @@ struct SettingsModelTests {
         #expect(model.sendWithChoices.map(\.title) == ["Ask each time", "Apple Mail", "Another email app"])
         #expect(model.sendWithChoices.map(\.method) == [nil, .appleMail, .otherApp])
     }
+
+    @Test func `the Template row shows what prints: Classic on the free plan, the choice on Premium`() throws {
+        let store = try emptyStore()
+        let profile = boardProfile(in: store)
+        profile.templateID = "modern"
+        #expect(SettingsModel(settings: profile, context: store.mainContext, isPremium: false).template == "Classic")
+        #expect(SettingsModel(settings: profile, context: store.mainContext, isPremium: true).template == "Modern")
+    }
 }

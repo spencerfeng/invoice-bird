@@ -32,4 +32,14 @@ struct AccentColorTests {
         #expect(printed.contrastOnWhite < 3.2)
         #expect(printed.red > printed.blue)
     }
+
+    @Test func `under white text a colour is darkened to 4.5 to 1, enough for small type`() throws {
+        let light = try #require(AccentColor(hex: "#FFE066"))
+        let band = light.behindWhiteText
+        #expect(band.contrastOnWhite >= 4.5)
+        #expect(light.printable.contrastOnWhite < 4.5, "paper text and rules only need 3:1")
+        for preset in AccentColor.presets {
+            #expect(preset.behindWhiteText == preset, "every preset already reads under white text")
+        }
+    }
 }

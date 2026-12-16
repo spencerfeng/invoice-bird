@@ -63,6 +63,7 @@ struct InvoiceDocument {
         calendar: Calendar = .current,
         locale: Locale = .current,
         isPremium: Bool = Plan.isPremium,
+        look override: InvoiceLook? = nil,
     ) throws {
         let totals = try invoice.totals()
         let sent = invoice.sentWith
@@ -71,10 +72,12 @@ struct InvoiceDocument {
         let hasTax = invoice.amountsAre != .noTax
 
         // A draft prints its choice on Premium and Classic in Ink on the free plan; a sent one prints what froze.
-        let look = sent.map { (template: InvoiceTemplate(id: $0.templateID), accentColor: $0.accentColor) }
+        // `override` is the Invoice Template screen's preview of a template and colour not yet chosen.
+        let look = override
+            ?? sent.map { InvoiceLook(template: InvoiceTemplate(id: $0.templateID), accentColor: $0.accentColor) }
             ?? invoice.draftLook(settings: settings, isPremium: isPremium)
         template = look.template
-        accent = AccentColor.stored(look.accentColor).printable
+        accent = look.accent.printable
         paperSize = settings.paperSize
         title = country.documentTitle(registered: !settings.notRegistered).uppercased()
         number = invoice.number

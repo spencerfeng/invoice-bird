@@ -1,18 +1,50 @@
 import InvoiceKit
 
 /// Free or Premium (DESIGN.md, Free and Premium). Everyone is on the free plan until phase 12 adds the purchase;
-/// the free plan prints Classic in Ink.
+/// the free plan prints Classic in Ink. This is the one place that rule lives.
 enum Plan {
     static var isPremium: Bool {
         false
     }
+
+    /// What prints for a chosen template and colour: the choice on Premium, Classic in Ink on the free plan.
+    static func printed(_ chosen: InvoiceLook, isPremium: Bool) -> InvoiceLook {
+        isPremium ? chosen : .classicInInk
+    }
+}
+
+/// A PDF's template and accent colour (a hex; nil is Ink).
+struct InvoiceLook: Equatable {
+    var template: InvoiceTemplate
+    var accentColor: String?
+
+    static let classicInInk = InvoiceLook(template: .classic, accentColor: nil)
+
+    var accent: AccentColor {
+        AccentColor.stored(accentColor)
+    }
+}
+
+extension BusinessProfile {
+    /// Settings' choice for new invoices, whether or not the plan prints it.
+    var chosenLook: InvoiceLook {
+        InvoiceLook(template: InvoiceTemplate(id: templateID), accentColor: accentColor)
+    }
+
+    /// What new invoices print.
+    func printedLook(isPremium: Bool = Plan.isPremium) -> InvoiceLook {
+        Plan.printed(chosenLook, isPremium: isPremium)
+    }
 }
 
 extension Invoice {
-    /// The template and colour (a hex, nil for Ink) an invoice prints before it's sent: its own choice, else
-    /// Settings', on Premium; Classic in Ink on the free plan. Sending freezes exactly this.
-    func draftLook(settings: BusinessProfile, isPremium: Bool) -> (template: InvoiceTemplate, accentColor: String?) {
-        guard isPremium else { return (.classic, nil) }
-        return (InvoiceTemplate(id: templateID ?? settings.templateID), settings.accentColor)
+    /// What an invoice prints before it's sent: its own template, else Settings', in Settings' colour, as the plan
+    /// allows. Sending freezes exactly this.
+    func draftLook(settings: BusinessProfile, isPremium: Bool) -> InvoiceLook {
+        let chosen = InvoiceLook(
+            template: InvoiceTemplate(id: templateID ?? settings.templateID),
+            accentColor: settings.accentColor,
+        )
+        return Plan.printed(chosen, isPremium: isPremium)
     }
 }
