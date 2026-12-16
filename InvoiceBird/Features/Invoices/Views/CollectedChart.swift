@@ -1,5 +1,4 @@
 import Charts
-import InvoiceKit
 import SwiftUI
 
 /// The top of the Invoices card (board Invoices): "Collected", the headline for the 12 months showing and their
@@ -18,8 +17,7 @@ struct CollectedChart: View {
 
     /// The last bar showing: the headline's window ends there.
     private var lastShown: Int {
-        let first = card.bars.lastIndex { $0.start <= scrollStart } ?? 0
-        return min(card.lastIndex, first + CollectedIncome.visibleMonths - 1)
+        card.lastShown(scrolledTo: scrollStart)
     }
 
     var body: some View {
@@ -60,7 +58,8 @@ struct CollectedChart: View {
         .animation(.easeOut(duration: 0.2), value: lastShown)
         // A new month has started: move on with it, unless the user had scrolled back.
         .onChange(of: card.latestWindowStart) { previous, latest in
-            if scrollStart == previous {
+            // Within a day of the old start counts as there: the chart may stop a little either side of the 1st.
+            if abs(scrollStart.timeIntervalSince(previous)) < 24 * 3600 {
                 scrollStart = latest
             }
         }
@@ -123,7 +122,7 @@ private struct MonthBars: View {
             }
         }
         .chartScrollableAxes(.horizontal)
-        .chartXVisibleDomain(length: Self.twelveMonths)
+        .chartXVisibleDomain(length: CollectedCard.visibleLength)
         .chartScrollPosition(x: $scrollStart)
         .chartScrollTargetBehavior(.valueAligned(matching: DateComponents(day: 1)))
         .frame(height: chartHeight)
@@ -152,7 +151,4 @@ private struct MonthBars: View {
     private var stubHeight: Double {
         tallest * 0.04
     }
-
-    /// Twelve months, in seconds, for the visible domain.
-    private static let twelveMonths: TimeInterval = 365.25 * 24 * 3600
 }
