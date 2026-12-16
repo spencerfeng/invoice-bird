@@ -14,18 +14,31 @@ struct AppStorePremiumStoreTests {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "StoreKit/Premium.storekit")
 
-    private func session() throws -> SKTestSession {
+    /// A session that owns nothing. StoreKit clears transactions asynchronously, so this waits until the last
+    /// test's purchase is really gone (the time limit bounds the wait).
+    private func session() async throws -> SKTestSession {
         let session = try SKTestSession(contentsOf: Self.configuration)
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        let store = AppStorePremiumStore()
+        while await store.isEntitled() {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         return session
+    }
+
+    /// Buys Premium as if on another device, and waits for it to reach this one through the App Store's updates.
+    private func buyElsewhere(_ session: SKTestSession, following store: AppStorePremiumStore) async throws {
+        var changes = store.changes().makeAsyncIterator()
+        try await session.buyProduct(identifier: AppStorePremiumStore.productID)
+        _ = await changes.next()
     }
 
     @Test(
         .timeLimit(.minutes(1))
     ) func `buying Premium owns it, a refund takes it away, and a purchase elsewhere brings it back`() async throws {
-        let session = try session()
+        let session = try await session()
         let store = AppStorePremiumStore()
 
         #expect(await store.displayPrice() == "$19.99")
@@ -41,15 +54,16 @@ struct AppStorePremiumStoreTests {
         _ = await changes.next()
         #expect(await store.isEntitled() == false, "refunded")
 
-        try await session.buyProduct(identifier: AppStorePremiumStore.productID)
+        try await buyElsewhere(session, following: store)
         #expect(await store.isEntitled(), "bought on another device, as Restore Purchases finds it")
     }
 
     @Test(.timeLimit(.minutes(1))) func `restore finds Premium bought with this Apple Account`() async throws {
-        let session = try session()
-        try await session.buyProduct(identifier: AppStorePremiumStore.productID)
+        let session = try await session()
+        let store = AppStorePremiumStore()
+        try await buyElsewhere(session, following: store)
         let access = PremiumAccess(
-            store: AppStorePremiumStore(),
+            store: store,
             defaults: UserDefaults(suiteName: #function) ?? .standard,
         )
         defer { UserDefaults.standard.removePersistentDomain(forName: #function) }
@@ -59,7 +73,7 @@ struct AppStorePremiumStoreTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func `an Ask to Buy waits, then arrives once it's approved`() async throws {
-        let session = try session()
+        let session = try await session()
         session.askToBuyEnabled = true
         defer { session.askToBuyEnabled = false }
         let store = AppStorePremiumStore()
