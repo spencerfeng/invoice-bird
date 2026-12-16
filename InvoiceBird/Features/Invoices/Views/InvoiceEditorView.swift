@@ -190,7 +190,7 @@ struct InvoiceEditorView: View {
             ForEach(InvoiceTemplate.allCases) { template in
                 Button { model.pick(template) } label: {
                     Label {
-                        if template.isPremium {
+                        if model.showsPremiumBadge(on: template) {
                             Text("\(template.name)  ★ Premium", comment: "A Premium template in the Template menu")
                         } else {
                             Text(verbatim: template.name)

@@ -268,6 +268,21 @@ struct InvoiceEditorModelTests {
         #expect(try editor.save().templateID == "classic")
     }
 
+    @Test func `on Premium any template can be picked, with no Premium badge`() throws {
+        let store = try emptyStore()
+        let editor = newEditor(in: store)
+        editor.premiumOverride = true
+        #expect(editor.showsPremiumBadge(on: .modern) == false)
+
+        editor.pick(.modern)
+        #expect(editor.template == .modern)
+        #expect(editor.premiumTemplateNote == nil)
+
+        editor.premiumOverride = false
+        #expect(editor.showsPremiumBadge(on: .modern))
+        #expect(editor.showsPremiumBadge(on: .classic) == false)
+    }
+
     @Test func `lines can be added, changed, reordered and deleted`() throws {
         let store = try emptyStore()
         let editor = newEditor(in: store)

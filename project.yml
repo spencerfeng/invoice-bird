@@ -75,6 +75,7 @@ targets:
           - "**/__Snapshots__/**"
     dependencies:
       - target: InvoiceBird
+      - sdk: StoreKitTest.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.spencerfeng.invoicebird.tests
@@ -88,11 +89,16 @@ schemes:
       targets:
         InvoiceBird: all
         InvoiceBirdTests: [test]
+    run:
+      # Purchases in Xcode runs use the local StoreKit configuration, until the product is in App Store Connect.
+      storeKitConfiguration: StoreKit/Premium.storekit
     test:
       gatherCoverageData: true
       # Where the app target's extracted strings (.stringsdata) land, for LocalizationCatalogTests.
       environmentVariables:
         LOCALIZATION_STRINGSDATA_DIR: $(TARGET_TEMP_DIR)
+        # The test host never reaches the App Store and is never Premium (PremiumAccess.shared).
+        INVOICE_BIRD_TESTS: "1"
       coverageTargets:
         - InvoiceBird
         - package: InvoiceKit/InvoiceKit

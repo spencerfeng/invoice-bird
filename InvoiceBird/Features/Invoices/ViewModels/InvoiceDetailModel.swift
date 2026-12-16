@@ -25,8 +25,10 @@ final class InvoiceDetailModel {
         context: ModelContext,
         calendar: Calendar = .current,
         locale: Locale = .current,
+        isPremium: Bool? = nil,
         now: @escaping () -> Date = { .now },
     ) {
+        premiumOverride = isPremium
         self.invoice = invoice
         self.settings = settings
         self.context = context
@@ -103,10 +105,17 @@ final class InvoiceDetailModel {
         status == .draft || status == .sent || status == .overdue
     }
 
-    /// Added to the Delete and Void confirmations on the free plan (everyone, until Premium in phase 12): an
-    /// invoice made this month still counts toward its 2 free invoices.
+    /// Live, so the free plan's note follows a purchase or refund. Tests fix it.
+    private var isPremium: Bool {
+        premiumOverride ?? Plan.isPremium
+    }
+
+    private let premiumOverride: Bool?
+
+    /// Added to the Delete and Void confirmations on the free plan: an invoice made this month still counts toward
+    /// its 2 free invoices. Premium has no count, so nothing.
     var freePlanNote: String? {
-        guard calendar.isDate(invoice.createdAt, equalTo: today, toGranularity: .month) else { return nil }
+        guard !isPremium, calendar.isDate(invoice.createdAt, equalTo: today, toGranularity: .month) else { return nil }
         return String(
             localized: "It will still count as 1 of your \(FreeLimit.invoicesPerMonth) free invoices this month."
         )

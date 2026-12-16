@@ -1,0 +1,38 @@
+{
+  "identifier" : "6E0F3C2A",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "19.99",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Unlimited invoices, all 6 templates and iCloud sync, with one purchase.",
+          "displayName" : "Invoice Bird Premium",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.spencerfeng.invoicebird.premium",
+      "referenceName" : "Invoice Bird Premium",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -29,6 +29,8 @@ private struct SettingsContent: View {
     @State private var editingNumberFormat = false
     @State private var showingPremium = false
     @State private var saveFailed = false
+    /// Restore Purchases at the bottom: the Premium screen's own model, so it says the same things.
+    @State private var restoring = PremiumScreenModel(access: .shared)
     /// Read so the next number and the free count follow invoices made or deleted anywhere.
     @Query private var invoices: [Invoice]
 
@@ -44,11 +46,16 @@ private struct SettingsContent: View {
                     BusinessRow(settings: model.settings)
                 }
                 .buttonStyle(.plain)
-                PremiumCard(used: model.freeInvoicesLine, progress: model.freeInvoicesProgress) {
+                PremiumCard(
+                    isPremium: model.isPremium,
+                    used: model.freeInvoicesLine,
+                    progress: model.freeInvoicesProgress,
+                ) {
                     showingPremium = true
                 }
                 invoicesSection
                 pdfSection
+                restoreButton
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -73,9 +80,37 @@ private struct SettingsContent: View {
                 .tint(Theme.accent)
         }
         .sheet(isPresented: $showingPremium) {
-            PremiumSoonSheet()
+            PremiumSheet()
         }
         .saveFailedAlert(isPresented: $saveFailed)
+        .alert(
+            Text("Restore Purchases"),
+            isPresented: Binding { restoring.problem != nil } set: {
+                if !$0 {
+                    restoring.problem = nil
+                }
+            },
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(verbatim: restoring.problem ?? "")
+        }
+    }
+
+    /// Restore Purchases: on success the Premium sheet opens on "Premium restored"; otherwise it says why.
+    private var restoreButton: some View {
+        Button("Restore Purchases") {
+            Task {
+                if await restoring.restore() {
+                    showingPremium = true
+                }
+            }
+        }
+        .disabled(restoring.isBusy)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Theme.accent)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
     }
 
     private var invoicesSection: some View {
