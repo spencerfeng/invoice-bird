@@ -18,6 +18,9 @@
     "%@ (archived)" : {
 
     },
+    "%@ (so far)" : {
+
+    },
     "%@ is a Premium colour" : {
 
     },
@@ -334,6 +337,12 @@
     "Close" : {
 
     },
+    "Collected" : {
+
+    },
+    "Collected each month" : {
+
+    },
     "Company" : {
 
     },
@@ -626,6 +635,9 @@
         }
       }
     },
+    "In %@. Invoices in other currencies aren't included." : {
+
+    },
     "Includes %@" : {
 
     },
@@ -723,6 +735,9 @@
     "Marked as Sent automatically when Mail reports it was sent." : {
 
     },
+    "Month" : {
+
+    },
     "More" : {
 
     },
@@ -814,6 +829,12 @@
     "No paid invoices yet" : {
 
     },
+    "No payments in these months" : {
+
+    },
+    "No payments yet" : {
+
+    },
     "No tax" : {
 
     },
@@ -833,6 +854,9 @@
 
     },
     "Notes" : {
+
+    },
+    "Nothing collected" : {
 
     },
     "Nothing unpaid" : {
@@ -1217,6 +1241,9 @@
 
     },
     "This doesn't look like an email address." : {
+
+    },
+    "This month" : {
 
     },
     "To:" : {

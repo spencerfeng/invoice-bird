@@ -1,0 +1,111 @@
+import Foundation
+import InvoiceKit
+
+/// The Invoices "Collected" card (board Invoices): what came in each month, from paid invoices only (an invoice
+/// marked unpaid, or void, leaves the totals; archived clients' invoices still count), in the business's
+/// currency. The headline adds up the 12 months showing.
+struct CollectedCard {
+    /// One bar: the month's short name, the year under January, its total for the chart (Swift Charts plots
+    /// `Double`; the money itself stays `Decimal` in ``income``), and what VoiceOver says for it.
+    struct Bar: Identifiable, Equatable {
+        let start: Date
+        let label: String
+        let year: String?
+        let amount: Double
+        let isCurrent: Bool
+        /// "December 2026".
+        let spokenMonth: String
+        /// "$3,150", or "Nothing collected".
+        let spokenAmount: String
+
+        var id: Date {
+            start
+        }
+    }
+
+    let bars: [Bar]
+    private let income: CollectedIncome
+    private let currency: Currency
+    private let locale: Locale
+    private let calendar: Calendar
+
+    /// Nil only if no currency can be worked out: neither the business's nor any payment's.
+    @MainActor
+    init?(invoices: [Invoice], currencyCode: String, today: Date, calendar: Calendar, locale: Locale = .current) {
+        self.locale = locale
+        self.calendar = calendar
+        let payments = invoices.compactMap { invoice -> CollectedIncome.Payment? in
+            guard
+                invoice.status(today: today, calendar: calendar) == .paid,
+                let paidAt = invoice.paidAt,
+                let total = try? invoice.totals().total
+            else { return nil }
+            return CollectedIncome.Payment(paidAt: paidAt, total: total)
+        }
+        guard let currency = Currency(code: currencyCode) ?? payments.first?.total.currency else { return nil }
+        self.currency = currency
+        income = CollectedIncome(payments: payments, currency: currency, today: today, calendar: calendar)
+        let monthName = Date.FormatStyle(locale: locale, calendar: calendar).month(.abbreviated)
+        let yearName = Date.FormatStyle(locale: locale, calendar: calendar).year(.defaultDigits)
+        let spokenName = Date.FormatStyle(locale: locale, calendar: calendar).month(.wide).year(.defaultDigits)
+        bars = income.months.map { month in
+            let isJanuary = calendar.component(.month, from: month.start) == 1
+            return Bar(
+                start: month.start,
+                label: month.start.formatted(monthName),
+                year: isJanuary ? month.start.formatted(yearName) : nil,
+                amount: NSDecimalNumber(decimal: month.total.amount).doubleValue,
+                isCurrent: month.isCurrent,
+                spokenMonth: month.start.formatted(spokenName),
+                spokenAmount: month.total.amount == 0 ?
+                    String(localized: "Nothing collected") : Self.whole(month.total, locale: locale),
+            )
+        }
+    }
+
+    var lastIndex: Int {
+        bars.count - 1
+    }
+
+    /// The first of the newest 12 months: where the chart starts, and where it moves on to once a new month
+    /// starts (unless the user has scrolled back).
+    var latestWindowStart: Date {
+        income.window(endingWith: lastIndex).first.start
+    }
+
+    /// "$43,830": the 12 months ending with bar `index`, in whole units.
+    func headline(endingWith index: Int) -> String {
+        Self.whole(income.window(endingWith: index).total, locale: locale)
+    }
+
+    /// "Jan 2026 – Dec 2026 (so far)".
+    func range(endingWith index: Int) -> String {
+        let window = income.window(endingWith: index)
+        let style = Date.FormatStyle(locale: locale, calendar: calendar).month(.abbreviated).year(.defaultDigits)
+        let range = "\(window.first.start.formatted(style)) – \(window.last.start.formatted(style))"
+        return window.includesThisMonth ? String(localized: "\(range) (so far)") : range
+    }
+
+    /// "$3,150": the corner's This month.
+    var thisMonth: String {
+        income.thisMonth.map { Self.whole($0, locale: locale) } ?? ""
+    }
+
+    /// Over the chart when the 12 months ending with bar `index` have nothing in: "No payments yet" until anything
+    /// is paid in this currency, then "No payments in these months".
+    func emptyNote(endingWith index: Int) -> String? {
+        guard income.window(endingWith: index).months.allSatisfy({ $0.total.amount == 0 }) else { return nil }
+        let everPaid = income.months.contains { $0.total.amount != 0 } || income.leavesOutOtherCurrencies
+        return everPaid ? String(localized: "No payments in these months") : String(localized: "No payments yet")
+    }
+
+    /// Said under the chart when invoices in other currencies aren't in it.
+    var otherCurrenciesNote: String? {
+        guard income.leavesOutOtherCurrencies else { return nil }
+        return String(localized: "In \(currency.code). Invoices in other currencies aren't included.")
+    }
+
+    private static func whole(_ money: Money, locale: Locale) -> String {
+        money.amount.formatted(.currency(code: money.currency.code).precision(.fractionLength(0)).locale(locale))
+    }
+}
