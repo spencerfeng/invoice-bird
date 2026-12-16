@@ -144,14 +144,14 @@ Notes: tested first: InvoiceKit `AccentColor` (presets, hex, WCAG contrast, `pri
 
 **Milestone 1 reached:** a user can set up, add a client, make an invoice, and email the PDF.
 
-## Phase 10: Settings and tax management (M) — slices A and B built 2026-12-15, checked on a device; slice C built 2026-12-15 (check on a device pending) \[Settings, BusinessProfile, TaxSettings, RateEdit, RateEditCA\]
+## Phase 10: Settings and tax management (M) — ✅ built 2026-12-15 (slices A, B and C), checked on a device \[Settings, BusinessProfile, TaxSettings, RateEdit, RateEditCA\]
 
 1. [x] Your business screen (name, email, phone, website, tax ID labelled by country such as ABN, VAT number or EIN, payment details, country change and the separate address fields). Logo: PhotosPicker or Files, then an Adjust logo sheet (free crop, Auto trim and Remove background on by default (Vision foreground mask for photos, colour-key for plain backgrounds; test both), Reset, live invoice-header preview, light and dark, ✕/✓); keep the original plus the crop rect so Adjust works later. The logo row shows Add, or Adjust and Remove (Remove asks first). \[LogoCrop\] Built in slice B; Remove background on a photo (Vision) checked on a device (2026-12-15).
 2. [x] Settings > Tax: Prices are menu, Default rate menu, rate list, archived rates, Not registered toggle.
 3. [x] Add and edit rates (name, %, optional second part for combined taxes), archive with confirmation.
 4. [x] PDF settings: paper size, template, accent; Sending default.
 5. [x] Invoices section: Number format (prefix and next number with a preview), Currency, Amounts are default, Payment terms (e.g. Net 14, sets new invoices' due date).
-6. Premium card at the top of Settings: free = Get Premium plus the "Free invoices this month" bar; Premium = Active with the iCloud sync switch. Built as a placeholder here, wired in phase 12.
+6. [x] Premium card at the top of Settings: free = Get Premium plus the "Free invoices this month" bar; Premium = Active with the iCloud sync switch. Built as a placeholder here, wired in phase 12.
 
 Tests: number format preview and next number, payment terms to due date, tax ID label per country, logo crop rect round-trip, rate archive rules.
 
