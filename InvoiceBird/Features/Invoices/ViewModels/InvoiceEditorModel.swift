@@ -184,6 +184,10 @@ final class InvoiceEditorModel {
             target.freezeSentDetails(settings: settings)
         }
         try context.save()
+        // Counted once it exists (DESIGN.md, Free and Premium): + and Duplicate, never an edit.
+        if invoice == nil {
+            counter.record(target)
+        }
         return target
     }
 
@@ -294,6 +298,9 @@ final class InvoiceEditorModel {
     var defaultTemplateLabel: String {
         String(localized: "Default (\(InvoiceTemplate(id: settings.templateID).name))")
     }
+
+    /// The free plan's counter, which every new invoice is recorded in. Tests give their own.
+    @ObservationIgnored var counter = FreeInvoiceCounter.shared
 
     /// Live, so the Template menu follows a purchase or refund. Tests fix it.
     @ObservationIgnored var premiumOverride: Bool?

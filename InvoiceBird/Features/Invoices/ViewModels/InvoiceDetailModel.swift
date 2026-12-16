@@ -117,7 +117,7 @@ final class InvoiceDetailModel {
     var freePlanNote: String? {
         guard !isPremium, calendar.isDate(invoice.createdAt, equalTo: today, toGranularity: .month) else { return nil }
         return String(
-            localized: "It will still count as 1 of your \(FreeLimit.invoicesPerMonth) free invoices this month."
+            localized: "It will still count as 1 of your \(FreeInvoiceCount.invoicesPerMonth) free invoices this month."
         )
     }
 

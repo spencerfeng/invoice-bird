@@ -6,6 +6,8 @@ struct PremiumSheet: View {
     /// You're Premium offers Choose for a template; not when the sheet was opened from the template picker,
     /// which is right underneath.
     var offersTemplateChoice = true
+    /// Board PremiumLimit: opened by New invoice or Duplicate past the free plan's cap.
+    var limitNote: PremiumLimitNote?
     var access = PremiumAccess.shared
 
     var body: some View {
@@ -14,7 +16,7 @@ struct PremiumSheet: View {
                 if let welcome = access.welcome {
                     PremiumThanksView(welcome: welcome, offersTemplateChoice: offersTemplateChoice)
                 } else {
-                    PremiumView(access: access)
+                    PremiumView(access: access, limitNote: limitNote)
                 }
             }
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -25,6 +27,15 @@ struct PremiumSheet: View {
             if access.welcome != nil {
                 access.welcomeShown()
             }
+        }
+    }
+}
+
+extension View {
+    /// New invoice and Duplicate past the free plan's cap: the Premium screen, headed with this month's limit.
+    func premiumLimitSheet(isPresented: Binding<Bool>) -> some View {
+        sheet(isPresented: isPresented) {
+            PremiumSheet(limitNote: PremiumLimitNote(today: .now, calendar: .current))
         }
     }
 }

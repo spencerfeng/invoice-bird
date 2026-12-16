@@ -45,6 +45,13 @@ struct InvoiceBirdApp: App {
                     AppRootView(container: container, alwaysShowSetup: Self.alwaysShowSetup(in: .standard))
                         .modelContainer(container)
                         .task { await PremiumAccess.shared.start() }
+                        .task {
+                            FreeInvoiceCounter.shared.recordInvoicesMadeThisMonth(
+                                in: container.mainContext,
+                                today: .now,
+                            )
+                            await FreeInvoiceCounter.shared.followICloud()
+                        }
                 case let .failed(reason):
                     StoreErrorView(reason: reason)
                 }

@@ -5,15 +5,21 @@ import SwiftUI
 /// Store's price, and Restore Purchases.
 struct PremiumView: View {
     @State private var model: PremiumScreenModel
+    /// Board PremiumLimit: New invoice or Duplicate is past the free plan's cap.
+    private let limitNote: PremiumLimitNote?
     @Environment(\.dismiss) private var dismiss
 
-    init(access: PremiumAccess) {
+    init(access: PremiumAccess, limitNote: PremiumLimitNote? = nil) {
         _model = State(initialValue: PremiumScreenModel(access: access))
+        self.limitNote = limitNote
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
+                if let limitNote {
+                    limitCard(limitNote)
+                }
                 header
                 benefits
                 templates
@@ -52,7 +58,7 @@ struct PremiumView: View {
                 .frame(width: 72, height: 72)
                 .background(Theme.accent, in: .rect(cornerRadius: 18))
                 .accessibilityHidden(true)
-                .padding(.top, 52)
+                .padding(.top, limitNote == nil ? 52 : 0)
             Text("Invoice Bird Premium")
                 .font(.title.bold())
                 .fontDesign(.rounded)
@@ -63,6 +69,16 @@ struct PremiumView: View {
                 .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
+    }
+
+    /// "You've used your 2 free invoices for December." in bold, then when they come back, on a soft accent card.
+    private func limitCard(_ note: PremiumLimitNote) -> some View {
+        (Text(verbatim: note.title).bold() + Text(verbatim: " ") + Text(verbatim: note.detail))
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Theme.accent.opacity(0.12), in: .rect(cornerRadius: 14))
+            .padding(.top, 52)
     }
 
     private var benefits: some View {
@@ -184,6 +200,15 @@ private struct BenefitRow: View {
 
 #Preview("Premium") {
     PremiumView(access: .preview)
+}
+
+#Preview("Premium, past the free limit") {
+    PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current))
+}
+
+#Preview("Premium, past the free limit, dark") {
+    PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current))
+        .preferredColorScheme(.dark)
 }
 
 #Preview("Premium, dark") {

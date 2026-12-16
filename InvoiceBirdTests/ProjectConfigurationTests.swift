@@ -18,6 +18,11 @@ struct ProjectConfigurationTests {
         let containers = entitlements["com.apple.developer.icloud-container-identifiers"] as? [String]
         #expect(containers == ["iCloud.\(bundleID)"])
         #expect(entitlements["com.apple.developer.icloud-services"] as? [String] == ["CloudKit"])
+        // The free plan's counter lives in iCloud's key-value store (DESIGN.md, Free and Premium).
+        #expect(
+            entitlements["com.apple.developer.ubiquity-kvstore-identifier"] as? String
+                == "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
+        )
     }
 
     @Test func `app version comes from the xcconfig`() throws {

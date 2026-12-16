@@ -26,8 +26,15 @@ struct SettingsModelTests {
         _ profile: BusinessProfile,
         in store: ModelContainer,
         today: Date = day(2026, 12, 15),
+        counter: FreeInvoiceCounter = FreeInvoiceCounter(stores: [MemoryCountStore()], calendar: sydney),
     ) -> SettingsModel {
-        SettingsModel(settings: profile, context: store.mainContext, locale: australia, calendar: sydney) { today }
+        SettingsModel(
+            settings: profile,
+            context: store.mainContext,
+            locale: australia,
+            calendar: sydney,
+            counter: counter,
+        ) { today }
     }
 
     @Test func `the rows read like the board`() throws {
@@ -81,6 +88,24 @@ struct SettingsModelTests {
         }
         #expect(model.freeInvoicesLine == "2 of 2", "never more than the limit")
         #expect(model.freeInvoicesProgress == 1)
+    }
+
+    @Test func `a deleted invoice still shows on the free plan's card`() throws {
+        let store = try emptyStore()
+        let profile = boardProfile(in: store)
+        let counter = FreeInvoiceCounter(stores: [MemoryCountStore()], calendar: sydney)
+        let made = Invoice(
+            number: "INV-0041",
+            currencyCode: "AUD",
+            issueDate: day(2026, 12, 2),
+            dueDate: day(2026, 12, 16),
+        )
+        made.createdAt = day(2026, 12, 2)
+        store.mainContext.insert(made)
+        counter.record(made)
+        store.mainContext.delete(made)
+
+        #expect(settings(profile, in: store, counter: counter).freeInvoicesLine == "1 of 2")
     }
 
     @Test func `the number format shows the next number, skipping numbers already used`() throws {
