@@ -44,6 +44,7 @@ struct InvoiceBirdApp: App {
                 case let .ready(container):
                     AppRootView(container: container, alwaysShowSetup: Self.alwaysShowSetup(in: .standard))
                         .modelContainer(container)
+                        .task { await PremiumAccess.shared.start() }
                 case let .failed(reason):
                     StoreErrorView(reason: reason)
                 }

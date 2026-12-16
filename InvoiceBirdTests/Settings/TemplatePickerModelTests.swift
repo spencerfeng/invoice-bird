@@ -114,6 +114,24 @@ struct TemplatePickerModelTests {
         #expect(reopened.previewing == .bold)
     }
 
+    @Test func `buying Premium while previewing a Premium template chooses it`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: false,
+            locale: australia,
+            calendar: sydney,
+        )
+        try model.tap(.elegant)
+
+        model.premiumOverride = true
+        try model.premiumArrived()
+        #expect(model.chosen == .elegant)
+        #expect(settings.templateID == InvoiceTemplate.elegant.id)
+    }
+
     @Test func `the preview is a sample invoice from your business in the previewed template`() throws {
         let store = try emptyStore()
         let settings = profile(in: store)

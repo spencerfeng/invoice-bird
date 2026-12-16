@@ -18,14 +18,19 @@ final class SettingsModel {
     private let locale: Locale
     private let calendar: Calendar
     private let now: () -> Date
-    private let isPremium: Bool
+    /// Live, so the Premium card and the Template row follow a purchase, restore or refund. Tests fix it.
+    var isPremium: Bool {
+        premiumOverride ?? Plan.isPremium
+    }
+
+    private let premiumOverride: Bool?
 
     init(
         settings: BusinessProfile,
         context: ModelContext,
         locale: Locale = .current,
         calendar: Calendar = .current,
-        isPremium: Bool = Plan.isPremium,
+        isPremium: Bool? = nil,
         now: @escaping () -> Date = { .now },
     ) {
         self.settings = settings
@@ -33,7 +38,7 @@ final class SettingsModel {
         self.locale = locale
         self.calendar = calendar
         self.now = now
-        self.isPremium = isPremium
+        premiumOverride = isPremium
     }
 
     // MARK: Premium card (free plan)

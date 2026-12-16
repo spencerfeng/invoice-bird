@@ -160,6 +160,9 @@
     "Accent colour" : {
 
     },
+    "Active" : {
+
+    },
     "Activity" : {
 
     },
@@ -206,6 +209,9 @@
 
     },
     "All" : {
+
+    },
+    "All 6 templates" : {
 
     },
     "All countries" : {
@@ -373,6 +379,9 @@
     "Create an invoice, turn it into a PDF on your iPhone and email it to your client. No account needed." : {
 
     },
+    "Create as many as you need. Free includes 2 new invoices a month." : {
+
+    },
     "Create my first invoice" : {
 
     },
@@ -460,6 +469,9 @@
     "Dismiss" : {
 
     },
+    "Done" : {
+
+    },
     "Draft" : {
 
     },
@@ -545,6 +557,9 @@
     "Enter your business name." : {
 
     },
+    "Everything, with one purchase. No subscription." : {
+
+    },
     "Exclusive" : {
 
     },
@@ -593,6 +608,9 @@
     "Get Premium" : {
 
     },
+    "Get Premium · %@" : {
+
+    },
     "Get started" : {
 
     },
@@ -634,6 +652,9 @@
           }
         }
       }
+    },
+    "iCloud sync and backup" : {
+
     },
     "In %@. Invoices in other currencies aren't included." : {
 
@@ -735,6 +756,9 @@
     "Marked as Sent automatically when Mail reports it was sent." : {
 
     },
+    "Modern, Minimal, Bold, Elegant and Compact, plus accent colours on every template, Classic included." : {
+
+    },
     "Month" : {
 
     },
@@ -826,6 +850,9 @@
     "No invoices yet" : {
 
     },
+    "No monthly limit any more." : {
+
+    },
     "No paid invoices yet" : {
 
     },
@@ -862,6 +889,9 @@
     "Nothing unpaid" : {
 
     },
+    "Now unlocked" : {
+
+    },
     "Number" : {
 
     },
@@ -885,6 +915,9 @@
 
     },
     "One Premium upgrade unlocks every template" : {
+
+    },
+    "One-time purchase. Price shown in your App Store currency." : {
 
     },
     "Only Company is required. Email can wait until you send, so you can add a client quickly from inside a new invoice." : {
@@ -967,6 +1000,9 @@
     "Phone" : {
 
     },
+    "Pick one in Settings › Template." : {
+
+    },
     "Postcode" : {
 
     },
@@ -979,7 +1015,10 @@
     "Premium" : {
 
     },
-    "Premium is coming in a later update: unlimited invoices, all 6 templates and iCloud sync, with one purchase." : {
+    "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." : {
+
+    },
+    "Premium restored" : {
 
     },
     "Preview" : {
@@ -1037,6 +1076,9 @@
 
     },
     "Restore" : {
+
+    },
+    "Restore Purchases" : {
 
     },
     "Restoring from iCloud…" : {
@@ -1200,10 +1242,16 @@
     "Template" : {
 
     },
+    "Thanks for supporting Invoice Bird. Everything is unlocked now." : {
+
+    },
     "Thanks for your business." : {
 
     },
     "Thanks for your business. Payment by bank transfer." : {
+
+    },
+    "The App Store couldn't finish. Check your connection and try again." : {
 
     },
     "The label follows your region: ABN, VAT number, GST number, EIN." : {
@@ -1240,6 +1288,9 @@
     "This appears at the top of every invoice. You can change it later in Settings." : {
 
     },
+    "This Apple Account hasn't bought Premium, so there's nothing to restore." : {
+
+    },
     "This doesn't look like an email address." : {
 
     },
@@ -1271,6 +1322,9 @@
 
     },
     "Unarchive client" : {
+
+    },
+    "Unlimited invoices" : {
 
     },
     "Unlimited invoices, all templates, iCloud sync" : {
@@ -1334,10 +1388,16 @@
     "Voided" : {
 
     },
+    "Waiting for approval. Premium unlocks as soon as it's approved." : {
+
+    },
     "Website" : {
 
     },
     "Website design, per page" : {
+
+    },
+    "Welcome back. Everything is unlocked on this iPhone." : {
 
     },
     "Where the client is. Their country is left off the PDF when it matches your own." : {
@@ -1350,6 +1410,9 @@
 
     },
     "You're all set" : {
+
+    },
+    "You're Premium" : {
 
     },
     "Your address isn't on your invoices yet." : {
@@ -1385,6 +1448,12 @@
           }
         }
       }
+    },
+    "Your invoices and clients on all your Apple devices, and safe if you change phones." : {
+
+    },
+    "Your invoices and clients, on all your Apple devices." : {
+
     },
     "Your logo" : {
 

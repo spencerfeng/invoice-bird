@@ -32,7 +32,13 @@ final class TemplatePickerModel {
     private(set) var previewing: InvoiceTemplate
 
     let settings: BusinessProfile
-    let isPremium: Bool
+    /// Live: a purchase made from this screen's See Premium unlocks it at once. Tests fix it.
+    var isPremium: Bool {
+        premiumOverride ?? Plan.isPremium
+    }
+
+    /// Fixed by tests; nil follows ``Plan/isPremium``.
+    @ObservationIgnored var premiumOverride: Bool?
     private let context: ModelContext
     private let locale: Locale
     private let calendar: Calendar
@@ -40,16 +46,16 @@ final class TemplatePickerModel {
     init(
         settings: BusinessProfile,
         context: ModelContext,
-        isPremium: Bool = Plan.isPremium,
+        isPremium: Bool? = nil,
         locale: Locale = .current,
         calendar: Calendar = .current,
     ) {
         self.settings = settings
         self.context = context
-        self.isPremium = isPremium
+        premiumOverride = isPremium
         self.locale = locale
         self.calendar = calendar
-        previewing = settings.printedLook(isPremium: isPremium).template
+        previewing = settings.printedLook(isPremium: isPremium ?? Plan.isPremium).template
     }
 
     var showsPremiumBanner: Bool {
@@ -134,6 +140,13 @@ final class TemplatePickerModel {
         guard isPremium else { return }
         settings.templateID = template.id
         try context.saveOrRollback()
+    }
+
+    /// Premium has just arrived (bought from this screen's See Premium): the template being previewed is the one
+    /// the user wanted, so it's chosen.
+    func premiumArrived() throws {
+        guard isPremium, previewing != chosen else { return }
+        try tap(previewing)
     }
 
     /// A preset swatch: chosen on Premium (Ink stored as none); on the free plan only Ink, the rest ask.

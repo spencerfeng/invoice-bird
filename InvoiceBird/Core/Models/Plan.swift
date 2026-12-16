@@ -1,10 +1,11 @@
 import InvoiceKit
 
-/// Free or Premium (DESIGN.md, Free and Premium). Everyone is on the free plan until phase 12 adds the purchase;
-/// the free plan prints Classic in Ink. This is the one place that rule lives.
+/// Free or Premium (DESIGN.md, Free and Premium): the free plan prints Classic in Ink. This is the one place that
+/// rule lives.
 enum Plan {
-    static var isPremium: Bool {
-        false
+    /// Live: follows purchases, restores and refunds (``PremiumAccess``).
+    @MainActor static var isPremium: Bool {
+        PremiumAccess.shared.isPremium
     }
 
     /// What prints for a chosen template and colour: the choice on Premium, Classic in Ink on the free plan.
@@ -32,7 +33,7 @@ extension BusinessProfile {
     }
 
     /// What new invoices print.
-    func printedLook(isPremium: Bool = Plan.isPremium) -> InvoiceLook {
+    func printedLook(isPremium: Bool) -> InvoiceLook {
         Plan.printed(chosenLook, isPremium: isPremium)
     }
 }

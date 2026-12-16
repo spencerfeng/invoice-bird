@@ -139,6 +139,20 @@ struct InvoiceDetailModelTests {
         #expect(detail(invoice, profile, in: store, today: day(2027, 1, 5)).freePlanNote == nil)
     }
 
+    @Test func `on Premium delete and void say nothing about free invoices`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = draft(in: store)
+        let premium = InvoiceDetailModel(
+            invoice: invoice,
+            settings: profile,
+            context: store.mainContext,
+            calendar: sydney,
+            locale: australia,
+            isPremium: true,
+        ) { day(2026, 12, 10) }
+        #expect(premium.freePlanNote == nil)
+    }
+
     @Test func `an open screen keeps up with the clock, so Sent turns Overdue after the due date`() throws {
         let store = try emptyStore()
         let (invoice, profile) = draft(in: store)

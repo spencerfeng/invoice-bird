@@ -295,10 +295,21 @@ final class InvoiceEditorModel {
         String(localized: "Default (\(InvoiceTemplate(id: settings.templateID).name))")
     }
 
-    /// The Template menu: nil goes back to the default. Premium templates need Premium, which comes in phase 12;
-    /// until then everyone is on the free plan.
+    /// Live, so the Template menu follows a purchase or refund. Tests fix it.
+    @ObservationIgnored var premiumOverride: Bool?
+
+    private var isPremium: Bool {
+        premiumOverride ?? Plan.isPremium
+    }
+
+    /// "★ Premium" beside a template in the menu: on the free plan only.
+    func showsPremiumBadge(on template: InvoiceTemplate) -> Bool {
+        !isPremium && template.isPremium
+    }
+
+    /// The Template menu: nil goes back to the default. On the free plan a Premium template only explains itself.
     func pick(_ choice: InvoiceTemplate?) {
-        if let choice, choice.isPremium {
+        if let choice, showsPremiumBadge(on: choice) {
             premiumTemplateNote = String(localized: "\(choice.name) is a Premium template.")
             return
         }
