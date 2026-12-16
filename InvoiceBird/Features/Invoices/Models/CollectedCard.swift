@@ -67,6 +67,20 @@ struct CollectedCard {
         bars.count - 1
     }
 
+    /// How much of the timeline the chart shows: 365 days, so twelve whole months always fit (they span 365 or
+    /// 366 days). A longer length (365.25 days) couldn't fit at the right end, so the chart stopped short of
+    /// the newest window's 1st and the headline fell back a month.
+    static let visibleLength: TimeInterval = 365 * 24 * 3600
+
+    /// The last bar of the 12 showing when the chart's leading edge is at `scrollStart`: the window starts at the
+    /// month nearest that edge, as the chart may stop a little either side of the 1st.
+    func lastShown(scrolledTo scrollStart: Date) -> Int {
+        let first = bars.indices.min { lhs, rhs in
+            abs(bars[lhs].start.timeIntervalSince(scrollStart)) < abs(bars[rhs].start.timeIntervalSince(scrollStart))
+        } ?? 0
+        return min(lastIndex, first + CollectedIncome.visibleMonths - 1)
+    }
+
     /// The first of the newest 12 months: where the chart starts, and where it moves on to once a new month
     /// starts (unless the user has scrolled back).
     var latestWindowStart: Date {

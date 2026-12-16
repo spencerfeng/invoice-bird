@@ -122,4 +122,31 @@ struct CollectedCardTests {
         let otherCurrencyOnly = try card([paid(100, on: day(2026, 12, 2), currency: "GBP", in: store)])
         #expect(otherCurrencyOnly.emptyNote(endingWith: otherCurrencyOnly.lastIndex) == "No payments in these months")
     }
+
+    @Test func `the headline follows the month nearest the chart's leading edge, not the one before it`() throws {
+        let store = try emptyStore()
+        let collected = try card([paid(13.2, on: day(2026, 12, 16), in: store)])
+        // Scrolled right to the end, Swift Charts can stop a few hours short of 1 January.
+        let justBefore = try #require(sydney.date(
+            byAdding: .hour,
+            value: -6,
+            to: sydney.startOfDay(for: day(2026, 1, 1)),
+        ))
+        #expect(collected.lastShown(scrolledTo: justBefore) == collected.lastIndex)
+        #expect(collected
+            .range(endingWith: collected.lastShown(scrolledTo: justBefore)) == "Jan 2026 – Dec 2026 (so far)")
+        #expect(collected.headline(endingWith: collected.lastShown(scrolledTo: justBefore)) == "$13")
+        #expect(collected.lastShown(scrolledTo: day(2026, 1, 2)) == collected.lastIndex)
+        #expect(collected.lastShown(scrolledTo: day(2025, 12, 5)) == collected.lastIndex - 1)
+    }
+
+    @Test func `the chart's visible length fits inside every 12 months, so the newest 12 can be shown whole`() throws {
+        var start = sydney.startOfDay(for: day(2024, 1, 1))
+        for _ in 0 ..< 48 {
+            let end = try #require(sydney.date(byAdding: .month, value: 12, to: start))
+            #expect(CollectedCard.visibleLength <= end.timeIntervalSince(start), "12 months from \(start)")
+            #expect(CollectedCard.visibleLength > end.timeIntervalSince(start) - 2 * 86400, "no more than a day short")
+            start = try #require(sydney.date(byAdding: .month, value: 1, to: start))
+        }
+    }
 }
