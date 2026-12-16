@@ -117,4 +117,35 @@ struct InvoicePDFTests {
         #expect(Int(size.height) == 792)
         #expect(text(pdf).contains("VOID"))
     }
+
+    @Test func `the Bold template puts the amount due and its due date in the colour block, and the number below it`(
+    ) throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        let document = try InvoiceDocument(
+            invoice: invoice,
+            settings: profile,
+            calendar: sydney,
+            locale: fixtures.australia,
+            look: InvoiceLook(template: .bold, accentColor: "#B42318"),
+        )
+        let page = try #require(PDFDocument(data: InvoicePDF.render(document))?.page(at: 0)?.string)
+
+        let inOrder = [
+            "Feng Design Studio",
+            "TAX INVOICE",
+            "$2,580.00",
+            "Due 21 Dec 2026",
+            "BILL TO",
+            "Northwind Studio",
+            "INV-0042",
+        ]
+        var cursor = page.startIndex
+        for words in inOrder {
+            let found = page.range(of: words, range: cursor ..< page.endIndex)
+            #expect(found != nil, "\(words) missing or out of order")
+            cursor = found?.upperBound ?? cursor
+        }
+        #expect(page.components(separatedBy: "$2,580.00").count == 3, "in the block and as the Total, not a third time")
+    }
 }

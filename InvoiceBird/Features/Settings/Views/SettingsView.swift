@@ -21,7 +21,7 @@ struct SettingsView: View {
 
 /// The screens Settings opens.
 private enum SettingsDestination: Hashable {
-    case business, currency, tax
+    case business, currency, tax, template
 }
 
 private struct SettingsContent: View {
@@ -64,6 +64,8 @@ private struct SettingsContent: View {
                 }
             case .tax:
                 TaxSettingsView(settings: model.settings, context: model.context)
+            case .template:
+                TemplatePickerView(settings: model.settings, context: model.context)
             }
         }
         .sheet(isPresented: $editingNumberFormat) {
@@ -117,8 +119,10 @@ private struct SettingsContent: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: String(localized: "PDF & sending"))
             Card {
-                // The template picker comes in this phase's third slice.
-                SettingsRow(title: "Template", value: model.template)
+                NavigationLink(value: SettingsDestination.template) {
+                    SettingsRow(title: "Template", value: model.template, showsChevron: true)
+                }
+                .buttonStyle(.plain)
                 CardDivider()
                 SettingsMenuRow(title: "Paper size", value: model.paperSize, look: .plain) {
                     ForEach(PaperSize.allCases, id: \.self) { size in

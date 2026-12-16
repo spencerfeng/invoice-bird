@@ -25,7 +25,7 @@ struct RenderedPDF: Equatable {
         data = InvoicePDF.render(document)
         let pdf = PDFDocument(data: data)
         pageCount = pdf?.pageCount ?? 1
-        firstPage = pdf?.page(at: 0)?.thumbnail(of: CGSize(width: 420, height: 544), for: .mediaBox)
+        firstPage = pdf?.page(at: 0)?.thumbnail(width: 420)
         file = try? data.temporaryFile(named: SendInvoiceModel.fileName(for: invoice))
     }
 }

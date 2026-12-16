@@ -18,12 +18,14 @@ final class SettingsModel {
     private let locale: Locale
     private let calendar: Calendar
     private let now: () -> Date
+    private let isPremium: Bool
 
     init(
         settings: BusinessProfile,
         context: ModelContext,
         locale: Locale = .current,
         calendar: Calendar = .current,
+        isPremium: Bool = Plan.isPremium,
         now: @escaping () -> Date = { .now },
     ) {
         self.settings = settings
@@ -31,6 +33,7 @@ final class SettingsModel {
         self.locale = locale
         self.calendar = calendar
         self.now = now
+        self.isPremium = isPremium
     }
 
     // MARK: Premium card (free plan)
@@ -134,8 +137,9 @@ final class SettingsModel {
 
     // MARK: PDF and sending
 
+    /// What new invoices print: Classic on the free plan, whatever is saved.
     var template: String {
-        InvoiceTemplate(id: settings.templateID).name
+        settings.printedLook(isPremium: isPremium).template.name
     }
 
     var paperSize: String {

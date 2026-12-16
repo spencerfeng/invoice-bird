@@ -89,11 +89,17 @@ struct PartiesBlock: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
-                PDFLabel(text: String(localized: "Amount due"))
-                Text(verbatim: document.amountDue)
-                    .font(PDFStyle.font(20, .bold))
-                    .foregroundStyle(document.template.amountColor(document.accent))
-                    .padding(.top, 3)
+                // Bold prints the amount due large in its colour block, so here it gives the number instead.
+                if document.template == .bold {
+                    PDFLabel(text: String(localized: "Invoice no."))
+                    Text(verbatim: document.number).padding(.top, 3)
+                } else {
+                    PDFLabel(text: String(localized: "Amount due"))
+                    Text(verbatim: document.amountDue)
+                        .font(PDFStyle.font(20, .bold))
+                        .foregroundStyle(document.template.amountColor(document.accent))
+                        .padding(.top, 3)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
