@@ -49,6 +49,8 @@ targets:
           - iCloud.com.spencerfeng.invoicebird
         com.apple.developer.icloud-services:
           - CloudKit
+        # The free plan's counter (FreeInvoiceCounter), so it survives a reinstall and follows the account.
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.spencerfeng.invoicebird

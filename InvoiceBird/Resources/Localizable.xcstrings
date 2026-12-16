@@ -1415,6 +1415,16 @@
     "You're Premium" : {
 
     },
+    "You've used your %lld free invoices for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You've used your %1$lld free invoices for %2$@."
+          }
+        }
+      }
+    },
     "Your address isn't on your invoices yet." : {
 
     },
@@ -1448,6 +1458,9 @@
           }
         }
       }
+    },
+    "Your free invoices reset on %@. Your drafts, sent invoices and clients are all still here." : {
+
     },
     "Your invoices and clients on all your Apple devices, and safe if you change phones." : {
 

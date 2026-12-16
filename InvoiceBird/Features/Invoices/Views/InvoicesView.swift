@@ -11,6 +11,8 @@ struct InvoicesView: View {
     /// Nil in previews; set at the root, where setup's "Create my first invoice" asks for a new invoice.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var editing: InvoiceEditorTarget?
+    /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
+    @State private var showingLimit = false
     @State private var filter = InvoiceFilter.all
     @State private var search = ""
     /// Read again when the app comes back and when the day changes, so Overdue, "edited today" and the chart's
@@ -33,11 +35,7 @@ struct InvoicesView: View {
             }
             .screenTitle("Invoices") {
                 if profiles.first != nil {
-                    AddButton(title: "New invoice") {
-                        if FreeLimit.allowsNewInvoice(in: context) {
-                            editing = .new
-                        }
-                    }
+                    AddButton(title: "New invoice") { startNewInvoice() }
                 }
             }
             .navigationDestination(for: Invoice.self) { invoice in
@@ -48,7 +46,7 @@ struct InvoicesView: View {
         }
         .task {
             if navigation?.takeNewInvoiceRequest() == true, profiles.first != nil {
-                editing = .new
+                startNewInvoice()
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -59,10 +57,22 @@ struct InvoicesView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .now
         }
+        .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editing) { target in
             if let settings = profiles.first {
                 InvoiceEditorView(target: target, context: context, settings: settings)
             }
+        }
+    }
+
+    /// + and setup's "Create my first invoice": the editor, or past the free plan's cap (after a reinstall, the
+    /// Keychain or iCloud still remembers this month's) the Premium screen's limit version. Setup has finished by
+    /// then, so the Premium screen is never part of setup.
+    private func startNewInvoice() {
+        if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
+            editing = .new
+        } else {
+            showingLimit = true
         }
     }
 

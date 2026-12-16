@@ -24,6 +24,7 @@ final class SettingsModel {
     }
 
     private let premiumOverride: Bool?
+    private let counter: FreeInvoiceCounter
 
     init(
         settings: BusinessProfile,
@@ -31,8 +32,10 @@ final class SettingsModel {
         locale: Locale = .current,
         calendar: Calendar = .current,
         isPremium: Bool? = nil,
+        counter: FreeInvoiceCounter = .shared,
         now: @escaping () -> Date = { .now },
     ) {
+        self.counter = counter
         self.settings = settings
         self.context = context
         self.locale = locale
@@ -44,16 +47,17 @@ final class SettingsModel {
     // MARK: Premium card (free plan)
 
     var freeInvoicesUsed: Int {
-        FreeLimit.used(in: context, today: now(), calendar: calendar)
+        counter.used(in: context, today: now())
     }
 
     /// "1 of 2", never past the limit.
     var freeInvoicesLine: String {
-        String(localized: "\(min(freeInvoicesUsed, FreeLimit.invoicesPerMonth)) of \(FreeLimit.invoicesPerMonth)")
+        let limit = FreeInvoiceCount.invoicesPerMonth
+        return String(localized: "\(min(freeInvoicesUsed, limit)) of \(limit)")
     }
 
     var freeInvoicesProgress: Double {
-        min(1, Double(freeInvoicesUsed) / Double(FreeLimit.invoicesPerMonth))
+        min(1, Double(freeInvoicesUsed) / Double(FreeInvoiceCount.invoicesPerMonth))
     }
 
     // MARK: Invoices

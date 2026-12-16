@@ -38,6 +38,8 @@ struct InvoiceDetailView: View {
     @State private var hint: AddressHint
     @State private var showsHint: Bool
     @State private var editing: InvoiceEditorTarget?
+    /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
+    @State private var showingLimit = false
     @State private var confirming: InvoiceAction?
     @State private var showsConfirmation = false
     @State private var pickingPaidDate = false
@@ -94,6 +96,7 @@ struct InvoiceDetailView: View {
         }
         // The ⋯ menu's items in the text colour, as on the board, not the app's teal.
         .tint(Color.primary)
+        .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editing) { target in
             InvoiceEditorView(target: target, context: context, settings: settings)
                 .tint(Theme.accent)
@@ -240,8 +243,10 @@ struct InvoiceDetailView: View {
                     request(.share)
                 }
                 ActionTile(title: "Duplicate", systemImage: "plus.square.on.square", isEnabled: true) {
-                    if FreeLimit.allowsNewInvoice(in: context) {
+                    if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
                         editing = .duplicate(model.invoice)
+                    } else {
+                        showingLimit = true
                     }
                 }
                 if let action = model.mainStatusAction {

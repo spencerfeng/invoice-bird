@@ -11,6 +11,8 @@ struct ClientDetailView: View {
     @Environment(\.modelContext) private var context
     @State private var editingClient = false
     @State private var editingInvoice: InvoiceEditorTarget?
+    /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
+    @State private var showingLimit = false
 
     var body: some View {
         let row = ClientList(clients: [client], today: .now, calendar: .current, search: "").rows.first
@@ -28,8 +30,10 @@ struct ClientDetailView: View {
             }
             if !client.isArchived, settings != nil {
                 MainActionButton(title: "New invoice for this client") {
-                    if FreeLimit.allowsNewInvoice(in: context) {
+                    if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
                         editingInvoice = .newFor(client)
+                    } else {
+                        showingLimit = true
                     }
                 }
                 .cardListRow(top: 4, bottom: 12)
@@ -69,6 +73,7 @@ struct ClientDetailView: View {
         .sheet(isPresented: $editingClient) {
             ClientEditView(target: .edit(client), context: context, businessCountry: settings?.countryCode ?? "")
         }
+        .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editingInvoice) { target in
             if let settings {
                 InvoiceEditorView(target: target, context: context, settings: settings)
