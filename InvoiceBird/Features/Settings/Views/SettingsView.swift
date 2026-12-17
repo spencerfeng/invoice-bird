@@ -10,7 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let settings = profiles.first {
+                if let settings = profiles.current {
                     SettingsContent(settings: settings, context: context)
                 }
             }

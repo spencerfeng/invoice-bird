@@ -48,6 +48,8 @@ struct SyncDuplicatesTests {
         _ = business("First phone", createdOn: day(2026, 12, 5), in: store)
 
         #expect(try BusinessProfile.current(in: store.mainContext)?.name == "First phone")
+        let queried = try store.mainContext.fetch(FetchDescriptor<BusinessProfile>())
+        #expect(queried.current?.name == "First phone", "screens reading a query pick the same one")
     }
 
     private func rate(_ name: String, _ percent: String, createdOn created: Date, in store: ModelContainer) -> TaxRate {

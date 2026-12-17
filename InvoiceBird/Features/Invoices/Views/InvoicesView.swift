@@ -34,18 +34,18 @@ struct InvoicesView: View {
                 }
             }
             .screenTitle("Invoices") {
-                if profiles.first != nil {
+                if profiles.current != nil {
                     AddButton(title: "New invoice") { startNewInvoice() }
                 }
             }
             .navigationDestination(for: Invoice.self) { invoice in
-                if let settings = profiles.first {
+                if let settings = profiles.current {
                     InvoiceDetailView(invoice: invoice, settings: settings, context: context)
                 }
             }
         }
         .task {
-            if navigation?.takeNewInvoiceRequest() == true, profiles.first != nil {
+            if navigation?.takeNewInvoiceRequest() == true, profiles.current != nil {
                 startNewInvoice()
             }
         }
@@ -59,7 +59,7 @@ struct InvoicesView: View {
         }
         .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editing) { target in
-            if let settings = profiles.first {
+            if let settings = profiles.current {
                 InvoiceEditorView(target: target, context: context, settings: settings)
             }
         }
@@ -80,8 +80,8 @@ struct InvoicesView: View {
         let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: today, calendar: .current)
         return List {
             TilesCard(
-                tiles: list.tiles(yourCurrency: profiles.first.flatMap { Currency(code: $0.currencyCode) }),
-                collected: profiles.first.flatMap { profile in
+                tiles: list.tiles(yourCurrency: profiles.current.flatMap { Currency(code: $0.currencyCode) }),
+                collected: profiles.current.flatMap { profile in
                     CollectedCard(
                         invoices: invoices,
                         currencyCode: profile.currencyCode,

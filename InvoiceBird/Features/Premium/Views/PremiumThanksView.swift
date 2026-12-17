@@ -23,7 +23,7 @@ struct PremiumThanksView: View {
                             UnlockedRow(title: "Unlimited invoices", detail: "No monthly limit any more.")
                             CardDivider()
                             UnlockedRow(title: "All 6 templates", detail: "Pick one in Settings › Template.") {
-                                if offersTemplateChoice, let settings = profiles.first {
+                                if offersTemplateChoice, let settings = profiles.current {
                                     NavigationLink("Choose") {
                                         TemplatePickerView(settings: settings, context: context)
                                     }

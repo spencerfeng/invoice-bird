@@ -15,13 +15,18 @@ struct ClientEditView: View {
     @ScaledMetric(relativeTo: .subheadline) private var postcodeWidth: CGFloat = 118
     /// Told about the saved client, e.g. so a new invoice can bill a client added from its picker.
     private let onSaved: (Client) -> Void
+    /// Asked to delete the client instead of deleting it here, so the client's own screen can close first: a
+    /// screen still showing a deleted client can crash SwiftData.
+    private let onDelete: (() -> Void)?
     init(
         target: ClientEditTarget,
         context: ModelContext,
         businessCountry: String,
         onSaved: @escaping (Client) -> Void = { _ in },
+        onDelete: (() -> Void)? = nil,
     ) {
         self.onSaved = onSaved
+        self.onDelete = onDelete
         _model = State(initialValue: ClientEditModel(
             context: context,
             client: target.client,
@@ -191,19 +196,27 @@ struct ClientEditView: View {
     @ViewBuilder private func removeButton(_ removal: Client.ListAction) -> some View {
         if removal.needsConfirmation, let client = model.client {
             SecondaryActionButton(verbatim: removal.title, role: .destructive) {
-                confirming = ClientActionRequest(client: client) { _ in try model.remove() }
+                confirming = ClientActionRequest(client: client) { _ in try remove(removal) }
             }
             // On the button, so the dialog opens next to it.
             .confirmClientAction($confirming) { dismiss() }
         } else {
             SecondaryActionButton(verbatim: removal.title) {
                 do {
-                    try model.remove()
+                    try remove(removal)
                     dismiss()
                 } catch {
                     saveFailed = true
                 }
             }
+        }
+    }
+
+    private func remove(_ removal: Client.ListAction) throws {
+        if removal == .delete, let onDelete {
+            onDelete()
+        } else {
+            try model.remove()
         }
     }
 

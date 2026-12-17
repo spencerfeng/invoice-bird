@@ -3,7 +3,8 @@ import SwiftData
 import SwiftUI
 
 /// The client list (board Clients): search, a card per client, swipe left to delete or archive, and the
-/// archived clients behind a link at the bottom. + adds a client; tapping one edits it.
+/// archived clients behind a link at the bottom. + adds a client; tapping one opens its screen, and from there its
+/// invoices.
 struct ClientsView: View {
     @Query(Client.active) private var clients: [Client]
     @Query(Client.archived) private var archived: [Client]
@@ -11,10 +12,12 @@ struct ClientsView: View {
     @Environment(\.modelContext) private var context
     @State private var search = ""
     @State private var editing: ClientEditTarget?
-    @State private var opened: Client?
+    /// Every push goes through this one path, with every destination declared here: mixing a pushed item with
+    /// pushed values made tapping a client's invoice push the client again on top.
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if clients.isEmpty, archived.isEmpty {
                     ContentUnavailableView {
@@ -29,11 +32,16 @@ struct ClientsView: View {
             .screenTitle("Clients") {
                 AddButton(title: "New client") { editing = .new }
             }
-            .navigationDestination(item: $opened) { client in
-                ClientDetailView(client: client, settings: profiles.first)
+            .navigationDestination(for: Client.self) { client in
+                ClientDetailView(client: client, settings: business, onDelete: delete)
+            }
+            .navigationDestination(for: Invoice.self) { invoice in
+                if let business {
+                    InvoiceDetailView(invoice: invoice, settings: business, context: context)
+                }
             }
             .navigationDestination(for: ArchivedClientsRoute.self) { _ in
-                ArchivedClientsView(yourCurrency: yourCurrency)
+                ArchivedClientsView(yourCurrency: yourCurrency) { path.append($0) }
             }
         }
         .sheet(item: $editing) { target in
@@ -52,7 +60,7 @@ struct ClientsView: View {
             }
             ForEach(rows) { row in
                 ClientListRow(row: row, yourCurrency: yourCurrency) {
-                    opened = row.client
+                    path.append(row.client)
                 } perform: { action in
                     try row.client.perform(action, in: context)
                 }
@@ -77,12 +85,31 @@ struct ClientsView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
+    /// Deleting a client from its own screen: that screen closes first, without animation so nothing still shows
+    /// the client, and the client is deleted on the next turn.
+    private func delete(_ client: Client) {
+        var closing = Transaction()
+        closing.disablesAnimations = true
+        withTransaction(closing) {
+            if !path.isEmpty {
+                path.removeLast()
+            }
+        }
+        Task {
+            try? client.perform(.delete, in: context)
+        }
+    }
+
+    private var business: BusinessProfile? {
+        profiles.current
+    }
+
     private var yourCurrency: Currency? {
-        profiles.first.flatMap { Currency(code: $0.currencyCode) }
+        business.flatMap { Currency(code: $0.currencyCode) }
     }
 
     private var businessCountry: String {
-        profiles.first?.countryCode ?? ""
+        business?.countryCode ?? ""
     }
 }
 
