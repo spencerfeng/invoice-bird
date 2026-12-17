@@ -11,15 +11,29 @@ final class LiveStore {
     private(set) var isSyncing = false
     /// What went wrong when the store couldn't be opened at all, for the error screen.
     private(set) var failure: String?
+    /// Goes up when tidying removed something the screens may be showing, so they restart on what's left.
+    private(set) var screenRestarts = 0
+    /// Sync is wanted but the store with sync wouldn't open: this iPhone's store is open instead, and nothing will
+    /// come from iCloud.
+    private(set) var syncWontOpen = false
 
     @ObservationIgnored private let open: @MainActor (Bool) throws -> ModelContainer
+    @ObservationIgnored private let opened: @MainActor (Bool) -> Void
     /// Whether sync is wanted, applied once nothing holds the store.
     @ObservationIgnored private var wantsSync: Bool
     /// Screens open that reopening would close: the Premium sheet (You're Premium) and the editors.
     @ObservationIgnored private var holdCount = 0
+    /// Tidying that waits for the screens holding the store to close.
+    @ObservationIgnored private var waitingTidy: (@MainActor (ModelContext) throws -> Bool)?
 
-    init(sync: Bool, open: @escaping @MainActor (Bool) throws -> ModelContainer) {
+    /// `opened` hears of each store as it opens, with whether it syncs, before any screen shows it.
+    init(
+        sync: Bool,
+        opened: @escaping @MainActor (Bool) -> Void = { _ in },
+        open: @escaping @MainActor (Bool) throws -> ModelContainer,
+    ) {
         self.open = open
+        self.opened = opened
         wantsSync = sync
         openStore(sync: sync)
     }
@@ -27,6 +41,9 @@ final class LiveStore {
     /// Reopens the store if whether it syncs has changed, once nothing holds it.
     func setSyncing(_ on: Bool) {
         wantsSync = on
+        if !on {
+            syncWontOpen = false
+        }
         reopenIfWanted()
     }
 
@@ -39,6 +56,27 @@ final class LiveStore {
     func release() {
         holdCount = max(0, holdCount - 1)
         reopenIfWanted()
+        if holdCount == 0, let work = waitingTidy {
+            waitingTidy = nil
+            tidy(work)
+        }
+    }
+
+    /// Changes to the store that may remove what a screen shows (de-duplicating after a merge): done only while it
+    /// syncs, once nothing holds it, and if `work` removed anything the screens restart.
+    func tidy(_ work: @escaping @MainActor (ModelContext) throws -> Bool) {
+        guard isSyncing else { return }
+        guard holdCount == 0 else {
+            waitingTidy = work
+            return
+        }
+        guard let context = container?.mainContext, (try? work(context)) == true else { return }
+        screenRestarts += 1
+    }
+
+    /// Removes what another iPhone's data duplicated (``SyncDuplicates``), the way ``tidy(_:)`` does.
+    func removeSyncDuplicates() {
+        tidy { try SyncDuplicates.remove(in: $0) }
     }
 
     private func reopenIfWanted() {
@@ -57,7 +95,10 @@ final class LiveStore {
             container = try open(sync)
             isSyncing = sync
             failure = nil
+            syncWontOpen = wantsSync && !sync
+            opened(sync)
         } catch {
+            syncWontOpen = sync
             guard container == nil else { return }
             guard sync else {
                 failure = String(describing: error)

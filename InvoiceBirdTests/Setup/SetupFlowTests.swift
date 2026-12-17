@@ -4,21 +4,6 @@ import Testing
 
 @MainActor
 struct SetupFlowTests {
-    @Test func `before Welcome the restore check is asked, and until phase 12 it shows setup`() async throws {
-        let store = try emptyStore()
-        let flow = SetupFlow(context: store.mainContext)
-        await flow.start()
-        #expect(flow.step == .welcome)
-        #expect(flow.isRestoring == false)
-    }
-
-    @Test func `a Premium user with iCloud data sees Restoring instead of setup`() async throws {
-        let store = try emptyStore()
-        let flow = SetupFlow(context: store.mainContext) { .restoreFromICloud }
-        await flow.start()
-        #expect(flow.isRestoring)
-    }
-
     @Test func `the steps run Welcome, Your business, Tax, You're all set`() async throws {
         let store = try emptyStore()
         let flow = SetupFlow(context: store.mainContext)

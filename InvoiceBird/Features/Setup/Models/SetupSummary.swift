@@ -22,7 +22,8 @@ struct SetupSummary {
             tax = CountryTax(countryCode: profile.countryCode).notRegisteredSummary
         } else {
             let rates = try context.fetch(FetchDescriptor<TaxRate>(sortBy: [SortDescriptor(\.createdAt)]))
-            tax = rates.filter { !$0.isArchived }.map(\.parts.summary).joined(separator: ", ")
+            // Only setup's own: older rates came from iCloud with another iPhone's business.
+            tax = rates.filter { $0.isFromSetup(of: profile) }.map(\.parts.summary).joined(separator: ", ")
         }
     }
 }

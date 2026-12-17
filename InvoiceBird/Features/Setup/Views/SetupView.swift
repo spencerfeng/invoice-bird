@@ -28,31 +28,27 @@ struct SetupView: View {
 
     var body: some View {
         Group {
-            if flow.isRestoring {
-                ProgressView("Restoring from iCloud…")
-            } else {
-                switch flow.step {
-                case .welcome:
-                    WelcomeView { flow.getStarted() }
-                case .business:
-                    if let business {
-                        BusinessStepView(model: business, onBack: { flow.back() }, onSaved: { flow.businessSaved() })
-                    }
-                case .tax:
-                    if let tax {
-                        TaxStepView(model: tax, onBack: { flow.back() }, onFinished: { flow.taxFinished() })
-                    }
-                case .done:
-                    if let summary {
-                        SetupDoneView(
-                            summary: summary,
-                            onGoToInvoices: onGoToInvoices,
-                            onCreateFirstInvoice: onCreateFirstInvoice,
-                        )
-                    }
-                case nil:
-                    ProgressView()
+            switch flow.step {
+            case .welcome:
+                WelcomeView { flow.getStarted() }
+            case .business:
+                if let business {
+                    BusinessStepView(model: business, onBack: { flow.back() }, onSaved: { flow.businessSaved() })
                 }
+            case .tax:
+                if let tax {
+                    TaxStepView(model: tax, onBack: { flow.back() }, onFinished: { flow.taxFinished() })
+                }
+            case .done:
+                if let summary {
+                    SetupDoneView(
+                        summary: summary,
+                        onGoToInvoices: onGoToInvoices,
+                        onCreateFirstInvoice: onCreateFirstInvoice,
+                    )
+                }
+            case nil:
+                ProgressView()
             }
         }
         .task { await flow.start() }

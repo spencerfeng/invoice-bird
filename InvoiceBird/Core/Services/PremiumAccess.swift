@@ -15,6 +15,8 @@ final class PremiumAccess {
 
     private(set) var isPremium: Bool
     private(set) var welcome: Welcome?
+    /// The App Store has answered at least once since launch.
+    private(set) var hasAsked = false
 
     private let store: any PremiumStore
     private let defaults: UserDefaults
@@ -38,6 +40,13 @@ final class PremiumAccess {
     /// Asks the App Store whether Premium is owned, and remembers the answer for the next launch.
     func refresh() async {
         await record(premium: store.isEntitled())
+        hasAsked = true
+    }
+
+    /// Whether Premium is known for sure: the cached flag says Premium, or the App Store has answered. On a new
+    /// iPhone the cache says free, which may be wrong, so setup waits for this.
+    var isKnown: Bool {
+        isPremium || hasAsked
     }
 
     /// Buys Premium. Throws only when the App Store fails; cancelling isn't an error, and Ask to Buy (pending)

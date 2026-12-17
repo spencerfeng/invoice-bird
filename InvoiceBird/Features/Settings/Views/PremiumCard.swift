@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Settings' Premium card. Free (board Settings): Get Premium and this month's free invoices with a bar; the
-/// whole card opens Premium. Premium (board SettingsPremium): Active, and the iCloud sync switch and status.
+/// Settings' Premium card. Free (board Settings): Get Premium, this month's free invoices with a bar, and Saved on
+/// this iPhone; the whole card opens Premium. Premium (board SettingsPremium): Active, and the iCloud sync switch and
+/// status.
 struct PremiumCard: View {
     let isPremium: Bool
     let used: String
@@ -102,6 +103,10 @@ struct PremiumCard: View {
                             .tint(Theme.accent)
                             .accessibilityHidden(true)
                     }
+                    // DESIGN.md, iCloud sync: on the free plan, data only comes back from an iPhone backup.
+                    Label("Saved on this iPhone", systemImage: "iphone")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(Theme.rowPadding)
             }
