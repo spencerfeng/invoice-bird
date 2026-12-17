@@ -6,16 +6,17 @@ import SwiftUI
 /// to unarchive; tap one for their screen.
 struct ArchivedClientsView: View {
     let yourCurrency: Currency?
+    /// Pushes the client's screen on the Clients tab's path.
+    let open: (Client) -> Void
 
     @Query(Client.archived) private var archived: [Client]
     @Environment(\.modelContext) private var context
-    @State private var opened: Client?
 
     var body: some View {
         List {
             ForEach(ClientList(clients: archived, today: .now, calendar: .current, search: "").rows) { row in
                 ClientListRow(row: row, yourCurrency: yourCurrency) {
-                    opened = row.client
+                    open(row.client)
                 } perform: { action in
                     try row.client.perform(action, in: context)
                 }
@@ -33,9 +34,6 @@ struct ArchivedClientsView: View {
                 ContentUnavailableView("No archived clients", systemImage: "archivebox")
             }
         }
-        .navigationDestination(item: $opened) { client in
-            ClientDetailView(client: client, settings: try? BusinessProfile.current(in: context))
-        }
     }
 }
 
@@ -46,7 +44,7 @@ struct ArchivedClientsView: View {
             okafor.isArchived = true
         }
         return NavigationStack {
-            ArchivedClientsView(yourCurrency: Currency(code: "AUD"))
+            ArchivedClientsView(yourCurrency: Currency(code: "AUD")) { _ in }
         }
         .modelContainer(container)
     }

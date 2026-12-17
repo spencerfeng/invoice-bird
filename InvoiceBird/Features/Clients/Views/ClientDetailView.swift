@@ -3,13 +3,18 @@ import SwiftData
 import SwiftUI
 
 /// A client's screen (DESIGN.md, Clients): who they are, what they owe, New invoice for this client, and their
-/// invoices, newest first. Edit opens the client sheet.
+/// invoices, newest first. Edit opens the client sheet. Whoever pushes it declares the `Invoice` destination its
+/// invoice rows link to, on the same navigation stack.
 struct ClientDetailView: View {
     let client: Client
     let settings: BusinessProfile?
+    /// Deleting the client, asked for in Edit: called once the sheet has closed, so whoever pushed this screen can
+    /// close it before the client goes.
+    var onDelete: (Client) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
     @State private var editingClient = false
+    @State private var deleteRequested = false
     @State private var editingInvoice: InvoiceEditorTarget?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
@@ -65,13 +70,14 @@ struct ClientDetailView: View {
                 Button("Edit") { editingClient = true }
             }
         }
-        .navigationDestination(for: Invoice.self) { invoice in
-            if let settings {
-                InvoiceDetailView(invoice: invoice, settings: settings, context: context)
-            }
-        }
-        .sheet(isPresented: $editingClient) {
-            ClientEditView(target: .edit(client), context: context, businessCountry: settings?.countryCode ?? "")
+        .sheet(isPresented: $editingClient, onDismiss: deleteIfRequested) {
+            ClientEditView(
+                target: .edit(client),
+                context: context,
+                businessCountry: settings?.countryCode ?? "",
+                onSaved: { _ in },
+                onDelete: { deleteRequested = true },
+            )
         }
         .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editingInvoice) { target in
@@ -80,14 +86,26 @@ struct ClientDetailView: View {
             }
         }
     }
+
+    private func deleteIfRequested() {
+        guard deleteRequested else { return }
+        deleteRequested = false
+        onDelete(client)
+    }
 }
 
 #if DEBUG
     @MainActor private func previewClient() -> some View {
         let context = AppModelContainer.preview.mainContext
         let client = (try? context.fetch(Client.active).first { $0.name == "Harbor & Pine" }) ?? Client(name: "Preview")
+        let settings = try? BusinessProfile.current(in: context)
         return NavigationStack {
-            ClientDetailView(client: client, settings: try? BusinessProfile.current(in: context))
+            ClientDetailView(client: client, settings: settings)
+                .navigationDestination(for: Invoice.self) { invoice in
+                    if let settings {
+                        InvoiceDetailView(invoice: invoice, settings: settings, context: context)
+                    }
+                }
         }
         .modelContainer(AppModelContainer.preview)
     }
