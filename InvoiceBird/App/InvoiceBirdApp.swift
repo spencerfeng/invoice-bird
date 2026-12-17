@@ -12,7 +12,14 @@ struct InvoiceBirdApp: App {
         #if DEBUG
             SyncEventLog.start()
         #endif
-        let store = LiveStore(sync: ICloudSync.shared.shouldSync) { try AppModelContainer.makeContainer(sync: $0) }
+        let sync = ICloudSync.shared
+        let store = LiveStore(
+            sync: sync.shouldSync,
+            opened: { sync.storeReopened(syncing: $0) },
+            open: { try AppModelContainer.makeContainer(sync: $0) },
+        )
+        // Duplicates another iPhone's data brought last time: removed before any screen shows them.
+        store.removeSyncDuplicates()
         _store = State(initialValue: store)
         _navigation = State(initialValue: store.container.map {
             AppNavigation(context: $0.mainContext, alwaysShowSetup: Self.alwaysShowSetup(in: .standard))
@@ -34,13 +41,12 @@ struct InvoiceBirdApp: App {
         WindowGroup {
             Group {
                 if let container = store.container, let navigation {
-                    // Reopening the store (sync turned on or off) starts the screens afresh on the new one,
-                    // on the same tab.
+                    // Reopening the store (sync turned on or off), or tidying away what they may show, starts the
+                    // screens afresh, on the same tab.
                     AppRootView(container: container, navigation: navigation)
-                        .id(ObjectIdentifier(container))
+                        .id([ObjectIdentifier(container).hashValue, store.screenRestarts])
                         .modelContainer(container)
                         .task(id: ObjectIdentifier(container)) {
-                            sync.storeReopened(syncing: store.isSyncing)
                             FreeInvoiceCounter.shared.recordInvoicesMadeThisMonth(
                                 in: container.mainContext,
                                 today: .now,
@@ -53,6 +59,9 @@ struct InvoiceBirdApp: App {
                 }
             }
             .environment(store)
+            // At the top: inside the screens' container, their restart (tidying away the replaced business)
+            // closed it at once.
+            .businessArrivedAlert(navigation)
             .tint(Theme.accent)
             .task { await PremiumAccess.shared.start() }
             .task { await FreeInvoiceCounter.shared.followICloud() }

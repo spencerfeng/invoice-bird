@@ -726,10 +726,16 @@
     "It leaves the rate menus. Invoices that use it stay as they are, and you can restore it under Archived." : {
 
     },
+    "It replaces anything you set up while waiting. Invoices and clients from both are kept; check the numbers of invoices made while waiting." : {
+
+    },
     "It will still count as 1 of your %lld free invoices this month." : {
 
     },
     "Items" : {
+
+    },
+    "Keep Waiting" : {
 
     },
     "Leading zeros are kept. Each new invoice takes the next number." : {
@@ -1117,6 +1123,9 @@
     "Save" : {
 
     },
+    "Saved on this iPhone" : {
+
+    },
     "Search" : {
 
     },
@@ -1166,6 +1175,15 @@
 
     },
     "Sent · due %@" : {
+
+    },
+    "Set Up" : {
+
+    },
+    "Set up while waiting" : {
+
+    },
+    "Set up while waiting?" : {
 
     },
     "Settings" : {
@@ -1321,6 +1339,9 @@
     "This Apple Account hasn't bought Premium, so there's nothing to restore." : {
 
     },
+    "This can take a while on a slow connection." : {
+
+    },
     "This doesn't look like an email address." : {
 
     },
@@ -1442,6 +1463,9 @@
     "Yes, mark as sent" : {
 
     },
+    "You can send invoices while you wait. When your business arrives from iCloud, it replaces the one you set up here. Invoices and clients from both are kept.\n\nTo avoid repeating a number, start from the number after your last invoice." : {
+
+    },
     "You can still change these on any invoice or item." : {
 
     },
@@ -1468,6 +1492,12 @@
 
     },
     "Your Business" : {
+
+    },
+    "Your business arrived from iCloud" : {
+
+    },
+    "Your business, invoices and clients are on their way from iCloud." : {
 
     },
     "Your changes to these details won't be saved." : {

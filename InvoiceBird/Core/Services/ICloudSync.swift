@@ -29,6 +29,14 @@ final class ICloudSync {
     private var lastProblem: SyncStatus?
     /// Whether the open store syncs: not while You're Premium holds it, or if it wouldn't open with sync.
     private var storeSyncs = true
+    /// The open store has brought down what's in iCloud: a download finished. A new phone restoring from iCloud
+    /// waits for this.
+    private(set) var hasCaughtUp = false
+    /// Setting up or downloading failed and nothing has come down yet. Sync retries by itself; meanwhile a new
+    /// phone restoring from iCloud offers to set up while waiting.
+    private(set) var hasSyncTrouble = false
+    /// Downloads finished while the app runs: each may bring another iPhone's duplicates to tidy.
+    private(set) var downloads = 0
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let account: any ICloudAccount
@@ -65,6 +73,8 @@ final class ICloudSync {
     func storeReopened(syncing: Bool) {
         storeSyncs = syncing
         running = []
+        hasCaughtUp = false
+        hasSyncTrouble = false
     }
 
     /// One of sync's own events, as it starts or ends.
@@ -74,6 +84,15 @@ final class ICloudSync {
             return
         }
         running.remove(event.id)
+        if event.kind == .import, event.succeeded {
+            hasCaughtUp = true
+            hasSyncTrouble = false
+        } else if event.kind != .export, !event.succeeded, !hasCaughtUp {
+            hasSyncTrouble = true
+        }
+        if event.kind == .import, event.succeeded {
+            downloads += 1
+        }
         guard event.kind != .setup else {
             lastProblem = event.succeeded ? nil : .failed
             return

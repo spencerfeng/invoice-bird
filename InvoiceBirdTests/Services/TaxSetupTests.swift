@@ -94,4 +94,19 @@ struct TaxSetupTests {
         #expect(profile.defaultTaxRate == nil)
         #expect(profile.notRegistered)
     }
+
+    @Test func `rates already here from iCloud, older than this business, are left alone`() throws {
+        let store = try emptyStore()
+        let fromICloud = TaxRate(name: "GST", percent: 10)
+        fromICloud.createdAt = day(2026, 12, 1)
+        store.mainContext.insert(fromICloud)
+        let profile = BusinessProfile(name: "Set up while waiting")
+        profile.createdAt = day(2026, 12, 17)
+        store.mainContext.insert(profile)
+
+        try TaxSetup.apply(.notRegistered, to: profile, in: store.mainContext)
+
+        #expect(try store.mainContext.fetch(FetchDescriptor<TaxRate>()).map(\.name) == ["GST"])
+        #expect(fromICloud.isArchived == false, "the other iPhone's business still uses it")
+    }
 }

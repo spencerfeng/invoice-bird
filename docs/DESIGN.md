@@ -125,10 +125,10 @@ Every property optional or defaulted, every relationship optional, no unique con
 ## iCloud sync
 
 - One `makeContainer(sync:)`: same schema and same store file, `cloudKitDatabase: .none` for free users and `.private(containerID)` for Premium. Switching never moves or loses data.
-- Premium on a new phone: check the entitlement before onboarding. If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives.
+- Premium on a new phone: check the entitlement before onboarding (a blank screen until the App Store answers). If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives, even if setup has started meanwhile. Restoring shows a cloud download icon, "Restoring from iCloud…" and "Your business, invoices and clients are on their way from iCloud." After 15 seconds, or at once if sync is in trouble (setting up or downloading failed; it retries by itself), it offers "Set up while waiting" under "This can take a while on a slow connection.". Tapping it asks first: "Set up while waiting?" "You can send invoices while you wait. When your business arrives from iCloud, it replaces the one you set up here. Invoices and clients from both are kept. To avoid repeating a number, start from the number after your last invoice." (Set Up / Keep Waiting). A restore that never finishes is never a dead end. The business from iCloud always wins (every iPhone keeps the same one), and setup never changes the rates that came with it. On the iPhone that set up while waiting, its arrival shows once: "Your business arrived from iCloud. It replaces anything you set up while waiting. Invoices and clients from both are kept; check the numbers of invoices made while waiting." (OK).
 - Free reinstall: data only comes back from an iPhone backup; Settings says "Saved on this iPhone".
 - iCloud signed out (or restricted): stay local and show the reason in Settings. iCloud full: keep syncing (it retries by itself once there's room) and show the reason. iCloud that can't be reached for a moment doesn't turn sync off.
-- Two free phones that turn on Premium: merge, then de-duplicate the business profile and identical tax rates. The duplicate-number warning flags clashing invoice numbers.
+- Two free phones that turn on Premium: merge, then de-duplicate the business profile (the one whose setup finished, then the earliest made) and identical tax rates (same name, percent and second part). The duplicate-number warning flags clashing invoice numbers.
 
 ## Screens
 
@@ -195,7 +195,7 @@ Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, it
 ### Settings [Settings, SettingsPremium]
 
 - Your business row: logo, name, "Name, address, email, tax ID", chevron.
-- Premium card. Free: whole card taps to Premium; star, "Get Premium", one line "Unlimited invoices, all templates, iCloud sync", chevron, then "Free invoices this month 1 of 2" with a progress bar. Premium: star, "Invoice Bird Premium", "Active", then an iCloud sync switch with "Synced just now" (or the reason it can't sync, or "Saved on this iPhone").
+- Premium card. Free: whole card taps to Premium; star, "Get Premium", one line "Unlimited invoices, all templates, iCloud sync", chevron, then "Free invoices this month 1 of 2" with a progress bar and "Saved on this iPhone" (with an iPhone icon) under it. Premium: star, "Invoice Bird Premium", "Active", then an iCloud sync switch with "Synced just now" (or the reason it can't sync, or "Saved on this iPhone").
 - Invoices: Number format (INV-0042), Currency, Amounts are, Tax (GST 10%, chevron to Tax), Payment terms (Net 14).
 - PDF & sending: Template (chevron to the picker), Paper size (Letter for US and Canada, A4 elsewhere by default), Send with (Apple Mail / other app).
 - Restore Purchases.

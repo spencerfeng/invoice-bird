@@ -140,4 +140,39 @@ struct ICloudSyncTests {
         await sync.checkAccount()
         #expect(sync.status == .unavailable)
     }
+
+    @Test func `the store has caught up once its first download finishes, and each download is counted`() {
+        let sync = sync()
+        sync.storeReopened(syncing: true)
+        #expect(sync.hasCaughtUp == false)
+
+        sync.record(SyncEvent(id: UUID(), kind: .setup, endDate: day(2026, 12, 17), succeeded: true))
+        sync.record(SyncEvent(id: UUID(), kind: .export, endDate: day(2026, 12, 17), succeeded: true))
+        #expect(sync.hasCaughtUp == false, "only a download brings what's in iCloud")
+
+        sync.record(SyncEvent(id: UUID(), kind: .import, endDate: day(2026, 12, 17), succeeded: true))
+        #expect(sync.hasCaughtUp)
+        #expect(sync.downloads == 1)
+
+        sync.storeReopened(syncing: true)
+        #expect(sync.hasCaughtUp == false, "a newly opened store starts again")
+    }
+
+    @Test func `a store that can't set up or download is in trouble, not caught up, until a download succeeds`() {
+        let sync = sync()
+        sync.storeReopened(syncing: true)
+        sync.record(SyncEvent(id: UUID(), kind: .setup, endDate: day(2026, 12, 17), succeeded: false))
+        #expect(sync.hasSyncTrouble, "sync retries by itself; the user may set up while waiting")
+        #expect(sync.hasCaughtUp == false)
+
+        sync.storeReopened(syncing: true)
+        #expect(sync.hasSyncTrouble == false, "a newly opened store starts again")
+        sync.record(SyncEvent(id: UUID(), kind: .import, endDate: day(2026, 12, 17), succeeded: false))
+        #expect(sync.hasSyncTrouble)
+        #expect(sync.downloads == 0)
+
+        sync.record(SyncEvent(id: UUID(), kind: .import, endDate: day(2026, 12, 18), succeeded: true))
+        #expect(sync.hasCaughtUp)
+        #expect(sync.hasSyncTrouble == false)
+    }
 }

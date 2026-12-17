@@ -30,6 +30,17 @@ final class PremiumAccessTests {
         #expect(defaults.bool(forKey: PremiumAccess.cacheKey) == false)
     }
 
+    @Test func `whether Premium is known: from the cached flag, or once the App Store has answered`() async {
+        let fresh = PremiumAccess(store: FakePremiumStore(entitled: true), defaults: freshDefaults())
+        #expect(fresh.isKnown == false, "a new install's cache says free, which may be wrong")
+        await fresh.refresh()
+        #expect(fresh.isKnown)
+
+        let cached = freshDefaults()
+        cached.set(true, forKey: PremiumAccess.cacheKey)
+        #expect(PremiumAccess(store: FakePremiumStore(entitled: true), defaults: cached).isKnown)
+    }
+
     @Test func `a refund while the app is open takes Premium away, and a purchase elsewhere brings it`() async {
         let defaults = freshDefaults()
         let store = FakePremiumStore(entitled: true)

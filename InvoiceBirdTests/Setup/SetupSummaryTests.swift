@@ -38,4 +38,21 @@ struct SetupSummaryTests {
 
         #expect(try SetupSummary(profile: profile, in: store.mainContext).tax == "Not registered for GST")
     }
+
+    @Test func `rates from iCloud for another iPhone's business aren't listed as this setup's`() throws {
+        let store = try emptyStore()
+        let fromICloud = TaxRate(name: "VAT", percent: 20)
+        fromICloud.createdAt = day(2026, 12, 1)
+        store.mainContext.insert(fromICloud)
+        let profile = BusinessProfile(name: "Feng Design")
+        profile.setCountryInSetup("AU")
+        store.mainContext.insert(profile)
+        try TaxSetup.apply(
+            .rates([TaxRateParts(name: "GST", percent: 10)], amountsAre: .exclusive),
+            to: profile,
+            in: store.mainContext,
+        )
+
+        #expect(try SetupSummary(profile: profile, in: store.mainContext).tax == "GST 10%")
+    }
 }
