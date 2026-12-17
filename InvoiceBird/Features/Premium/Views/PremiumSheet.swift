@@ -21,6 +21,8 @@ struct PremiumSheet: View {
             }
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
+        // Sync turning on with a purchase would close the sheet before You're Premium is seen.
+        .holdsStore()
         // Seen once, however the sheet closes: Done, or swiped away. Cleared only once it's gone, so the sheet
         // never shows the Premium screen again on its way down.
         .onDisappear {

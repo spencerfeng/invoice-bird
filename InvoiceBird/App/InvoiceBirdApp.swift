@@ -3,27 +3,20 @@ import SwiftUI
 
 @main
 struct InvoiceBirdApp: App {
-    let store: StoreLaunch
+    @State private var store: LiveStore
+    @State private var navigation: AppNavigation?
+    private let sync = ICloudSync.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG
-            if Self.syncEnabled {
-                SyncEventLog.start()
-            }
+            SyncEventLog.start()
         #endif
-        store = StoreLaunch { try AppModelContainer.makeContainer(sync: Self.syncEnabled) }
-    }
-
-    /// Whether the store mirrors to iCloud. Premium will decide this in phase 12. Until then a Debug-only
-    /// switch turns it on, so sync is tried on real devices throughout development:
-    /// `xcrun simctl spawn booted defaults write com.spencerfeng.invoicebird DebugSyncEnabled -bool YES`,
-    /// or the `-DebugSyncEnabled YES` launch argument.
-    private static var syncEnabled: Bool {
-        #if DEBUG
-            UserDefaults.standard.bool(forKey: "DebugSyncEnabled")
-        #else
-            false
-        #endif
+        let store = LiveStore(sync: ICloudSync.shared.shouldSync) { try AppModelContainer.makeContainer(sync: $0) }
+        _store = State(initialValue: store)
+        _navigation = State(initialValue: store.container.map {
+            AppNavigation(context: $0.mainContext, alwaysShowSetup: Self.alwaysShowSetup(in: .standard))
+        })
     }
 
     /// Debug-only switch for working on setup: every launch opens setup at Welcome, with the saved business
@@ -40,23 +33,38 @@ struct InvoiceBirdApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                switch store {
-                case let .ready(container):
-                    AppRootView(container: container, alwaysShowSetup: Self.alwaysShowSetup(in: .standard))
+                if let container = store.container, let navigation {
+                    // Reopening the store (sync turned on or off) starts the screens afresh on the new one,
+                    // on the same tab.
+                    AppRootView(container: container, navigation: navigation)
+                        .id(ObjectIdentifier(container))
                         .modelContainer(container)
-                        .task { await PremiumAccess.shared.start() }
-                        .task {
+                        .task(id: ObjectIdentifier(container)) {
+                            sync.storeReopened(syncing: store.isSyncing)
                             FreeInvoiceCounter.shared.recordInvoicesMadeThisMonth(
                                 in: container.mainContext,
                                 today: .now,
                             )
-                            await FreeInvoiceCounter.shared.followICloud()
                         }
-                case let .failed(reason):
-                    StoreErrorView(reason: reason)
+                } else if let failure = store.failure {
+                    StoreErrorView(reason: failure)
+                } else {
+                    Theme.background.ignoresSafeArea()
                 }
             }
+            .environment(store)
             .tint(Theme.accent)
+            .task { await PremiumAccess.shared.start() }
+            .task { await FreeInvoiceCounter.shared.followICloud() }
+            .task { await sync.followAccount() }
+            .task { await sync.followEvents() }
+            .onChange(of: sync.shouldSync) { _, on in store.setSyncing(on) }
+            // Back on screen: iCloud may have been signed out of, or come back, meanwhile.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    Task { await sync.checkAccount() }
+                }
+            }
         }
     }
 }

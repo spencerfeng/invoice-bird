@@ -55,6 +55,7 @@ struct ClientEditView: View {
             .navigationTitle(model.isNew ? "New Client" : "Edit Client")
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.canSave, onCancel: { dismiss() }, onConfirm: save)
+            .holdsStore()
         }
         .onChange(of: emailFocused) { wasFocused, _ in
             if wasFocused {

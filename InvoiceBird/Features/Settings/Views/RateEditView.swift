@@ -39,6 +39,7 @@ struct RateEditView: View {
             .navigationTitle(model.title)
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.canSave, onCancel: { dismiss() }, onConfirm: save)
+            .holdsStore()
         }
         .saveFailedAlert(isPresented: $saveFailed)
     }

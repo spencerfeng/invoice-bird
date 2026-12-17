@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The free plan's Premium card (board Settings): Get Premium, and this month's free invoices with a bar. The
-/// whole card opens Premium.
+/// Settings' Premium card. Free (board Settings): Get Premium and this month's free invoices with a bar; the
+/// whole card opens Premium. Premium (board SettingsPremium): Active, and the iCloud sync switch and status.
 struct PremiumCard: View {
     let isPremium: Bool
     let used: String
     let progress: Double
+    /// Premium's iCloud sync switch and status.
+    @Bindable var sync: ICloudSync
     let onTap: () -> Void
 
     var body: some View {
@@ -16,28 +18,49 @@ struct PremiumCard: View {
         }
     }
 
-    /// Board SettingsPremium: quiet, no counter and no upsell. (The iCloud sync switch comes with sync.)
+    /// Board SettingsPremium: quiet, no counter and no upsell; the iCloud sync switch and when it last synced.
     private var premium: some View {
         Card {
-            HStack(spacing: 12) {
-                star
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Invoice Bird Premium").font(.body.weight(.semibold))
-                    Text("Unlimited invoices, all templates, iCloud sync")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.secondaryText)
-                }
-                Spacer(minLength: 0)
-                Text("Active")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Theme.accent)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Theme.accent.opacity(0.12), in: .capsule)
+            VStack(spacing: 0) {
+                premiumHeader
+                CardDivider()
+                syncRow
             }
-            .padding(Theme.rowPadding)
         }
+    }
+
+    private var premiumHeader: some View {
+        HStack(spacing: 12) {
+            star
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Invoice Bird Premium").font(.body.weight(.semibold))
+                Text("Unlimited invoices, all templates, iCloud sync")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            Spacer(minLength: 0)
+            Text("Active")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Theme.accent)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Theme.accent.opacity(0.12), in: .capsule)
+        }
+        .padding(Theme.rowPadding)
         .accessibilityElement(children: .combine)
+    }
+
+    private var syncRow: some View {
+        Toggle(isOn: $sync.isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("iCloud sync")
+                SyncStatusText(sync: sync)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .tint(Theme.accent)
+        .padding(Theme.rowPadding)
     }
 
     private var star: some View {

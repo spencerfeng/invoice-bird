@@ -61,6 +61,7 @@ struct InvoiceEditorView: View {
             .navigationTitle(model.isNew ? "New Invoice" : "Edit Invoice")
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.missing == nil, onCancel: { dismiss() }, onConfirm: save)
+            .holdsStore()
         }
         .sheet(isPresented: $choosingClient) {
             InvoiceClientPicker(selection: $model.client, businessCountry: settings.countryCode)

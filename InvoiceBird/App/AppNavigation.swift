@@ -8,9 +8,11 @@ import SwiftData
 final class AppNavigation {
     var selectedTab = AppTab.invoices
     private(set) var showsSetup: Bool
+    /// The Debug-only switch for working on setup: setup opens at Welcome on every launch.
+    let alwaysShowSetup: Bool
 
-    /// `alwaysShowSetup` is the Debug-only switch for working on setup: setup opens on every launch.
     init(context: ModelContext, alwaysShowSetup: Bool = false) {
+        self.alwaysShowSetup = alwaysShowSetup
         showsSetup = alwaysShowSetup || (try? SetupProgress.resumeStep(in: context)) != nil
     }
 
