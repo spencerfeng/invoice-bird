@@ -52,6 +52,7 @@ struct NumberFormatSheet: View {
             .navigationTitle("Number format")
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.error == nil, onCancel: { dismiss() }, onConfirm: save)
+            .holdsStore()
         }
         .saveFailedAlert(isPresented: $saveFailed)
     }

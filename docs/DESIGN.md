@@ -127,7 +127,7 @@ Every property optional or defaulted, every relationship optional, no unique con
 - One `makeContainer(sync:)`: same schema and same store file, `cloudKitDatabase: .none` for free users and `.private(containerID)` for Premium. Switching never moves or loses data.
 - Premium on a new phone: check the entitlement before onboarding. If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives.
 - Free reinstall: data only comes back from an iPhone backup; Settings says "Saved on this iPhone".
-- iCloud signed out or full: stay local and show the reason in Settings.
+- iCloud signed out (or restricted): stay local and show the reason in Settings. iCloud full: keep syncing (it retries by itself once there's room) and show the reason. iCloud that can't be reached for a moment doesn't turn sync off.
 - Two free phones that turn on Premium: merge, then de-duplicate the business profile and identical tax rates. The duplicate-number warning flags clashing invoice numbers.
 
 ## Screens
@@ -234,7 +234,7 @@ Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in t
 
 - Premium: "Invoice Bird Premium", "Everything, with one purchase. No subscription." Benefits: Unlimited invoices ("Create as many as you need. Free includes 2 new invoices a month."), All 6 templates (plus accent colours on every template, Classic included), iCloud sync and backup ("Your invoices and clients on all your Apple devices, and safe if you change phones."). Main button with displayPrice (falls back to "Get Premium"). "One-time purchase. Price shown in your App Store currency." Restore Purchases.
 - PremiumLimit: the same, headed "You've used your 2 free invoices for December."
-- You're Premium: "Now unlocked" list (Unlimited invoices, All 6 templates with Choose, iCloud sync and backup with live status), Done. "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." Versions for Restore and for iCloud turned off.
+- You're Premium: "Now unlocked" list (Unlimited invoices, All 6 templates with Choose, iCloud sync and backup with live status), Done. "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." Versions for Restore and for iCloud turned off: with iCloud off, the iCloud sync row says why ("Off · Saved on this iPhone", "Not signed in to iCloud · Saved on this iPhone"); the rest of the screen stays the same.
 
 ### PDF [PDF, TemplatesLogo]
 

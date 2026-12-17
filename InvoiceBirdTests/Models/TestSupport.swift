@@ -59,3 +59,35 @@ func dec(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) -> D
     }
     return value
 }
+
+/// Waits (up to a second) for something that happens on another task.
+@MainActor
+func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async {
+    for _ in 0 ..< 100 where !condition() {
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(condition(), "timed out", sourceLocation: sourceLocation)
+}
+
+/// The iCloud account, as the test sets it.
+@MainActor
+final class FakeICloudAccount: ICloudAccount {
+    var status = ICloudAccountStatus.available
+    private var continuation: AsyncStream<Void>.Continuation?
+
+    func currentStatus() async -> ICloudAccountStatus {
+        status
+    }
+
+    func changes() -> AsyncStream<Void> {
+        let (stream, continuation) = AsyncStream<Void>.makeStream()
+        self.continuation = continuation
+        return stream
+    }
+
+    /// The person signed in or out.
+    func change(to status: ICloudAccountStatus) {
+        self.status = status
+        continuation?.yield()
+    }
+}

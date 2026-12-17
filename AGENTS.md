@@ -72,12 +72,14 @@ xcodebuild -project InvoiceBird.xcodeproj -scheme InvoiceBird -configuration Deb
   -destination 'id=<device id>' -derivedDataPath /tmp/dd-device -allowProvisioningUpdates build
 xcrun devicectl device install app --device <device id> "/tmp/dd-device/Build/Products/Debug-iphoneos/Invoice Bird.app"
 xcrun devicectl device process launch --device <device id> --console --terminate-existing \
-  com.spencerfeng.invoicebird -- -DebugSyncEnabled YES
+  com.spencerfeng.invoicebird -- -DebugPremium YES
 ```
 
 Put `--` before the app's own arguments, or `devicectl` reads them as its own and never launches the app.
-`-DebugSyncEnabled YES` turns iCloud sync on in a Debug build, and `SyncEventLog` then prints each sync event
-("iCloud sync: setup succeeded", "… export failed: …"). Command-line signing turns on iCloud for the app ID; a
+`-DebugPremium YES` makes a Debug build Premium for that launch only (opening the app from the Home
+Screen drops it), so iCloud sync is on while Settings' switch is on and the iPhone is signed in to
+iCloud. A Debug build's `SyncEventLog` prints each sync event ("iCloud sync: setup succeeded",
+"… export failed: …"). Command-line signing turns on iCloud for the app ID; a
 newly created container can answer "Bad Container" for a few minutes until Apple's servers have it.
 
 ## Project Structure

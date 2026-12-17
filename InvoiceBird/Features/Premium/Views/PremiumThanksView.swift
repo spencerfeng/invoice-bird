@@ -2,11 +2,12 @@ import SwiftData
 import SwiftUI
 
 /// You're Premium (board PremiumThanks): shown once after a purchase or a restore. What's now unlocked, Choose a
-/// template, and Done. (iCloud sync's switch and live status come with sync, in slice C.)
+/// template, iCloud sync's switch and status, and Done.
 struct PremiumThanksView: View {
     let welcome: PremiumAccess.Welcome
     /// Choose, beside All 6 templates: not when the template picker is underneath.
     var offersTemplateChoice = true
+    @Bindable var sync = ICloudSync.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var profiles: [BusinessProfile]
@@ -31,10 +32,13 @@ struct PremiumThanksView: View {
                                 }
                             }
                             CardDivider()
-                            UnlockedRow(
-                                title: "iCloud sync and backup",
-                                detail: "Your invoices and clients, on all your Apple devices.",
-                            )
+                            UnlockedRow(title: "iCloud sync and backup") {
+                                SyncStatusText(sync: sync, saysOn: true)
+                            } trailing: {
+                                Toggle("iCloud sync and backup", isOn: $sync.isOn)
+                                    .labelsHidden()
+                                    .tint(Theme.accent)
+                            }
                         }
                     }
                 }
@@ -83,19 +87,27 @@ struct PremiumThanksView: View {
 }
 
 /// A check in the accent, what's unlocked and a line about it, and an optional action on the right.
-private struct UnlockedRow<Trailing: View>: View {
+private struct UnlockedRow<Detail: View, Trailing: View>: View {
     let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    @ViewBuilder var trailing: Trailing
+    let detail: Detail
+    let trailing: Trailing
+
+    init(
+        title: LocalizedStringKey,
+        @ViewBuilder detail: () -> Detail,
+        @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+    ) {
+        self.title = title
+        self.detail = detail()
+        self.trailing = trailing()
+    }
 
     init(
         title: LocalizedStringKey,
         detail: LocalizedStringKey,
         @ViewBuilder trailing: () -> Trailing = { EmptyView() },
-    ) {
-        self.title = title
-        self.detail = detail
-        self.trailing = trailing()
+    ) where Detail == Text {
+        self.init(title: title, detail: { Text(detail) }, trailing: trailing)
     }
 
     var body: some View {
@@ -108,7 +120,7 @@ private struct UnlockedRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold))
-                Text(detail)
+                detail
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
             }
@@ -121,12 +133,12 @@ private struct UnlockedRow<Trailing: View>: View {
 
 #if DEBUG
     #Preview("You're Premium") {
-        PremiumThanksView(welcome: .purchased)
+        PremiumThanksView(welcome: .purchased, sync: .preview)
             .modelContainer(AppModelContainer.preview)
     }
 
     #Preview("Premium restored, dark") {
-        PremiumThanksView(welcome: .restored)
+        PremiumThanksView(welcome: .restored, sync: .preview)
             .modelContainer(AppModelContainer.preview)
             .preferredColorScheme(.dark)
     }

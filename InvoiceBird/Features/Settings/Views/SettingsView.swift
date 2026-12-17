@@ -50,6 +50,7 @@ private struct SettingsContent: View {
                     isPremium: model.isPremium,
                     used: model.freeInvoicesLine,
                     progress: model.freeInvoicesProgress,
+                    sync: .shared,
                 ) {
                     showingPremium = true
                 }

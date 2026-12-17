@@ -5,11 +5,11 @@ import Testing
 
 struct SyncEventLogTests {
     @Test(arguments: [
-        (SyncEventLog.Kind.setup, "iCloud sync: setup succeeded"),
+        (SyncEvent.Kind.setup, "iCloud sync: setup succeeded"),
         (.export, "iCloud sync: export succeeded"),
         (.import, "iCloud sync: import succeeded"),
     ])
-    func `a finished event says what succeeded`(kind: SyncEventLog.Kind, expected: String) {
+    func `a finished event says what succeeded`(kind: SyncEvent.Kind, expected: String) {
         #expect(SyncEventLog.message(kind: kind, finished: true, succeeded: true, error: nil) == expected)
     }
 
@@ -28,15 +28,15 @@ struct SyncEventLogTests {
     }
 
     @Test(arguments: [
-        (NSPersistentCloudKitContainer.EventType.setup, SyncEventLog.Kind.setup),
+        (NSPersistentCloudKitContainer.EventType.setup, SyncEvent.Kind.setup),
         (.export, .export),
         (.import, .import),
     ])
     func `each Core Data sync event type has a kind`(
         type: NSPersistentCloudKitContainer.EventType,
-        kind: SyncEventLog.Kind,
+        kind: SyncEvent.Kind,
     ) {
-        #expect(SyncEventLog.Kind(type) == kind)
+        #expect(SyncEvent.Kind(type) == kind)
     }
 
     @Test func `a notification without a sync event gives no line`() {

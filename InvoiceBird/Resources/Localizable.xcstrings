@@ -367,6 +367,9 @@
     "Couldn't send" : {
 
     },
+    "Couldn't sync just now · Trying again" : {
+
+    },
     "Couldn't use that image" : {
 
     },
@@ -653,6 +656,15 @@
         }
       }
     },
+    "iCloud is full · Saved on this iPhone" : {
+
+    },
+    "iCloud isn't available · Saved on this iPhone" : {
+
+    },
+    "iCloud sync" : {
+
+    },
     "iCloud sync and backup" : {
 
     },
@@ -877,6 +889,9 @@
     "Not registered" : {
 
     },
+    "Not signed in to iCloud · Saved on this iPhone" : {
+
+    },
     "Not yet" : {
 
     },
@@ -898,7 +913,13 @@
     "Number format" : {
 
     },
+    "Off · Saved on this iPhone" : {
+
+    },
     "OK" : {
+
+    },
+    "On · %@" : {
 
     },
     "On %@: %@ tax" : {
@@ -1208,6 +1229,15 @@
     "Switching from another app? Enter your next number so your numbering continues. You can edit any invoice's number later." : {
 
     },
+    "Synced %@" : {
+
+    },
+    "Synced just now" : {
+
+    },
+    "Syncing…" : {
+
+    },
     "Tap + to add your first client." : {
 
     },
@@ -1336,6 +1366,9 @@
     "Up to 3 decimal places, e.g. 8.875. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." : {
 
     },
+    "Uploading your invoices and clients…" : {
+
+    },
     "Use a single rate" : {
 
     },
@@ -1389,6 +1422,9 @@
 
     },
     "Waiting for approval. Premium unlocks as soon as it's approved." : {
+
+    },
+    "Waiting to sync" : {
 
     },
     "Website" : {
@@ -1463,9 +1499,6 @@
 
     },
     "Your invoices and clients on all your Apple devices, and safe if you change phones." : {
-
-    },
-    "Your invoices and clients, on all your Apple devices." : {
 
     },
     "Your logo" : {
