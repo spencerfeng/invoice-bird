@@ -42,7 +42,7 @@ struct BusinessProfileView: View {
             if model.hasChanges {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back", systemImage: "chevron.left") { confirmingDiscard = true }
-                        .tint(.primary)
+                        .barButtonColour()
                         .confirmationDialog(
                             "Discard changes?",
                             isPresented: $confirmingDiscard,

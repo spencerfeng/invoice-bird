@@ -12,6 +12,7 @@ struct InvoiceBirdApp: App {
         #if DEBUG
             SyncEventLog.start()
         #endif
+        NavigationBarStyle.apply()
         let sync = ICloudSync.shared
         let store = LiveStore(
             sync: sync.shouldSync,

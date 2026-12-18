@@ -6,19 +6,22 @@ struct SendInvoiceSheet: View {
     let pdfSize: Int
     let canSendMail: Bool
     let onSend: (SendMethod) -> Void
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        NavigationStack {
+            form
+                .closeButtonInBar()
+        }
+        .presentationDetents([.large])
+    }
+
+    private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text("Send \(model.invoice.number)")
-                        .font(.title2.bold())
-                        .fontDesign(.rounded)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    CircleButton(title: "Close", systemImage: "xmark") { dismiss() }
-                }
+                Text("Send \(model.invoice.number)")
+                    .font(.title2.bold())
+                    .fontDesign(.rounded)
+                    .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 8) {
                     if canSendMail {
                         option(.appleMail, "Apple Mail", "Pre-filled, PDF attached, stays in this app")
@@ -52,11 +55,10 @@ struct SendInvoiceSheet: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 18)
+            .padding(.top, 4)
             .padding(.bottom, 20)
         }
         .background(Theme.card)
-        .presentationDetents([.large])
     }
 
     private func option(

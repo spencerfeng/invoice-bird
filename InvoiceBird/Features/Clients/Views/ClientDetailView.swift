@@ -68,6 +68,7 @@ struct ClientDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") { editingClient = true }
+                    .barButtonColour()
             }
         }
         .sheet(isPresented: $editingClient, onDismiss: deleteIfRequested) {

@@ -33,10 +33,8 @@ struct InvoicesView: View {
                     list
                 }
             }
-            .screenTitle("Invoices") {
-                if profiles.current != nil {
-                    AddButton(title: "New invoice") { startNewInvoice() }
-                }
+            .screenTitle("Invoices", plusLabel: "New invoice", showsPlus: profiles.current != nil) {
+                startNewInvoice()
             }
             .navigationDestination(for: Invoice.self) { invoice in
                 if let settings = profiles.current {

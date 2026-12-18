@@ -7,7 +7,6 @@ struct PremiumView: View {
     @State private var model: PremiumScreenModel
     /// Board PremiumLimit: New invoice or Duplicate is past the free plan's cap.
     private let limitNote: PremiumLimitNote?
-    @Environment(\.dismiss) private var dismiss
 
     init(access: PremiumAccess, limitNote: PremiumLimitNote? = nil) {
         _model = State(initialValue: PremiumScreenModel(access: access))
@@ -29,11 +28,7 @@ struct PremiumView: View {
             .padding(.bottom, 20)
         }
         .background(Theme.background)
-        .overlay(alignment: .topTrailing) {
-            CircleButton(title: "Close", systemImage: "xmark") { dismiss() }
-                .padding(.trailing, 16)
-                .padding(.top, 8)
-        }
+        .closeButtonInBar()
         .safeAreaInset(edge: .bottom) { buyArea }
         .task { await model.loadPrice() }
         .alert(
@@ -199,19 +194,19 @@ private struct BenefitRow: View {
 }
 
 #Preview("Premium") {
-    PremiumView(access: .preview)
+    NavigationStack { PremiumView(access: .preview) }
 }
 
 #Preview("Premium, past the free limit") {
-    PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current))
+    NavigationStack { PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current)) }
 }
 
 #Preview("Premium, past the free limit, dark") {
-    PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current))
+    NavigationStack { PremiumView(access: .preview, limitNote: PremiumLimitNote(today: .now, calendar: .current)) }
         .preferredColorScheme(.dark)
 }
 
 #Preview("Premium, dark") {
-    PremiumView(access: .preview)
+    NavigationStack { PremiumView(access: .preview) }
         .preferredColorScheme(.dark)
 }

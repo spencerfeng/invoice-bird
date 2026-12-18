@@ -87,15 +87,11 @@ struct InvoiceDetailView: View {
         .background(Theme.background)
         .navigationTitle(model.invoice.number)
         .navigationBarTitleDisplayMode(.inline)
-        // The board's back button and Edit ⋯ capsule are drawn on the page, not in the system bar: iOS 27.3's
-        // bar stopped drawing the text of a custom item ("Edit" went blank). The navigation title stays for
-        // VoiceOver and the back menu; swiping back still works with the bar hidden.
-        .toolbarVisibility(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            topBar
-        }
-        // The ⋯ menu's items in the text colour, as on the board, not the app's teal.
-        .tint(Color.primary)
+        // The system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons (decided with Spencer,
+        // 2026-12-18). The number is already the page's first line, so the bar doesn't repeat it; the title stays
+        // for VoiceOver and the back menu.
+        .toolbar(removing: .title)
+        .toolbar { barItems }
         .premiumLimitSheet(isPresented: $showingLimit)
         .sheet(item: $editing) { target in
             InvoiceEditorView(target: target, context: context, settings: settings)
@@ -185,31 +181,36 @@ struct InvoiceDetailView: View {
         .background(HintBackground(), in: .rect(cornerRadius: 14))
     }
 
-    // MARK: Top bar
+    // MARK: Bar
 
-    private var topBar: some View {
-        HStack {
-            CircleButton(title: "Back", systemImage: "chevron.left") { dismiss() }
-            Spacer()
-            if model.canEdit || !model.menuActions.isEmpty || model.status != .void {
-                EditAndMoreCapsule(
-                    canEdit: model.canEdit,
-                    onEdit: { editing = .edit(model.invoice) },
-                    menuItems: {
-                        if model.status != .void {
-                            Button("Send another way…") { request(.sendAnotherWay) }
-                                .disabled(model.pdf == nil)
+    @ToolbarContentBuilder private var barItems: some ToolbarContent {
+        if model.canEdit {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Edit") { editing = .edit(model.invoice) }
+                    .barButtonColour()
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        if !model.menuActions.isEmpty || model.status != .void {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if model.status != .void {
+                        Button("Send another way…") { request(.sendAnotherWay) }
+                            .disabled(model.pdf == nil)
+                    }
+                    ForEach(model.menuActions, id: \.self) { action in
+                        Button(role: action.isDestructive ? .destructive : nil) {
+                            start(action)
+                        } label: {
+                            Text(action.menuTitle)
                         }
-                        ForEach(model.menuActions, id: \.self) { action in
-                            Button(role: action.isDestructive ? .destructive : nil) {
-                                start(action)
-                            } label: {
-                                Text(action.menuTitle)
-                            }
-                        }
-                    },
-                )
-                // On the capsule, so Delete and Void's confirmation opens from the ⋯ that started it.
+                    }
+                } label: {
+                    Label("More actions", systemImage: "ellipsis")
+                }
+                // Black like every bar button; its items take the text colour too, as on the board.
+                .barButtonColour()
+                // On the ⋯, so Delete and Void's confirmation opens from the button that started it.
                 .confirmationDialog(
                     Text(confirming?.menuTitle ?? ""),
                     isPresented: $showsConfirmation,
@@ -222,10 +223,6 @@ struct InvoiceDetailView: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
-        .background(Theme.background)
     }
 
     // MARK: Actions
@@ -390,42 +387,6 @@ extension InvoiceAction {
 
     var isDestructive: Bool {
         self == .delete || self == .void
-    }
-}
-
-/// The board's Edit + ⋯ capsule: a card-coloured pill with a hairline border (and a soft shadow in light mode),
-/// Edit and ⋯ in the text colour.
-private struct EditAndMoreCapsule<MenuItems: View>: View {
-    let canEdit: Bool
-    let onEdit: () -> Void
-    @ViewBuilder let menuItems: MenuItems
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        HStack(spacing: 0) {
-            if canEdit {
-                Button("Edit", action: onEdit)
-                    .font(.callout.weight(.semibold))
-                    .padding(.leading, 16)
-                    .padding(.trailing, 6)
-                    .frame(minHeight: 44)
-            }
-            Menu {
-                menuItems
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 40, height: 40)
-            }
-            .accessibilityLabel(Text("More actions"))
-            .padding(.trailing, 4)
-            .padding(.leading, canEdit ? 0 : 4)
-        }
-        .foregroundStyle(Color.primary)
-        .buttonStyle(.plain)
-        .background(Theme.card, in: .capsule)
-        .overlay { Capsule().strokeBorder(Theme.line, lineWidth: 1) }
-        .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.08), radius: 12, y: 8)
     }
 }
 

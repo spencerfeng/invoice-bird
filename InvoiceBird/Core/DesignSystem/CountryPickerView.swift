@@ -1,8 +1,9 @@
 import InvoiceKit
 import SwiftUI
 
-/// Country picker (board OnboardCountry): a close circle, a search box, the iPhone's region first, then every
-/// country, on the page background in cards. Used for the business's country in setup and for a client's.
+/// Country picker (board OnboardCountry): a system bar with Country and ✕, a search box, the iPhone's region
+/// first, then every country, on the page background in cards. Used for the business's country in setup and for a
+/// client's.
 struct CountryPickerView: View {
     let countries: CountryList
     @Binding var selection: String?
@@ -14,19 +15,16 @@ struct CountryPickerView: View {
     @State private var search = ""
 
     var body: some View {
+        NavigationStack {
+            list
+                .navigationTitle("Country")
+                .navigationBarTitleDisplayMode(.inline)
+                .closeButtonInBar()
+        }
+    }
+
+    private var list: some View {
         VStack(spacing: 0) {
-            ZStack {
-                Text("Country")
-                    .font(.callout.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                HStack {
-                    CircleButton(title: "Close", systemImage: "xmark") { dismiss() }
-                    Spacer()
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
             TextField("Search countries", text: $search, prompt: Text("Search"))
                 .font(.callout)
                 .autocorrectionDisabled()
