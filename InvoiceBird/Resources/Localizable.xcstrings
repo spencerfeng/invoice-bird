@@ -953,7 +953,7 @@
     "On your invoice" : {
 
     },
-    "One Premium upgrade unlocks every template" : {
+    "One upgrade unlocks all 6 templates and every colour." : {
 
     },
     "One-time purchase. Price shown in your App Store currency." : {
@@ -1394,6 +1394,9 @@
 
     },
     "Unlimited invoices, all templates, iCloud sync" : {
+
+    },
+    "Unlock every template" : {
 
     },
     "Unpaid" : {
