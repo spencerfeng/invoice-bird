@@ -30,6 +30,8 @@ struct CollectedCardTests {
         return invoice
     }
 
+    // The system's range format sets the dash between thin spaces (U+2009), as Calendar does.
+
     private func card(_ invoices: [Invoice], today: Date = day(2026, 12, 15)) throws -> CollectedCard {
         try #require(CollectedCard(
             invoices: invoices,
@@ -40,63 +42,108 @@ struct CollectedCardTests {
         ))
     }
 
-    @Test func `it reads like the board`() throws {
+    /// A draft: nothing paid.
+    private func unpaid(in store: ModelContainer) -> Invoice {
+        let draft = paid(500, on: day(2026, 12, 3), in: store)
+        draft.paidAt = nil
+        draft.sentAt = nil
+        return draft
+    }
+
+    @Test func `the last 12 months read like the board`() throws {
         let store = try emptyStore()
-        let invoices = [
+        let collected = try card([
             paid(40680, on: day(2026, 3, 10), in: store),
             paid(3150, on: day(2026, 12, 2), in: store),
-        ]
-        let collected = try card(invoices)
+        ])
 
-        #expect(collected.headline(endingWith: collected.lastIndex) == "$43,830")
-        #expect(collected.range(endingWith: collected.lastIndex) == "Jan 2026 – Dec 2026 (so far)")
+        #expect(collected.headline(for: .lastTwelveMonths) == "$43,830")
+        #expect(
+            collected.range(for: .lastTwelveMonths) == "Jan\u{2009}–\u{2009}Dec 2026 (so far)",
+            "one year: said once",
+        )
         #expect(collected.thisMonth == "$3,150")
+        #expect(collected.showsThisMonth(for: .lastTwelveMonths))
         #expect(collected.otherCurrenciesNote == nil)
-        #expect(collected.bars.last?.label == "Dec")
-        #expect(collected.bars.last?.isCurrent == true)
-        #expect(collected.bars.last { $0.label == "Jan" }?.year == "2026", "the year sits under each January")
-        #expect(collected.bars.first { $0.label == "Feb" }?.year == nil)
+        let bars = collected.bars(for: .lastTwelveMonths)
+        #expect(bars.count == 12)
+        #expect(bars.last?.label == "Dec")
+        #expect(bars.last?.isCurrent == true)
+        #expect(bars.first?.year == "2026", "the year sits under January")
+        #expect(bars[1].year == nil)
     }
 
-    @Test func `home's glance shows the newest 12 months and says which they are`() throws {
+    @Test func `the periods to pick are the last 12 months, then each year back to the first payment`() throws {
+        let store = try emptyStore()
+        let collected = try card([paid(100, on: day(2025, 3, 2), in: store)])
+        #expect(collected.periods == [.lastTwelveMonths, .year(2026), .year(2025)])
+        #expect(collected.periods.map(collected.name(of:)) == ["Last 12 months", "2026", "2025"])
+        #expect(try card([unpaid(in: store)]).periods == [.lastTwelveMonths, .year(2026)])
+    }
+
+    @Test func `this year so far: its months to date, the rest as slots still ahead`() throws {
+        let store = try emptyStore()
+        let march = try card(
+            [paid(4900, on: day(2027, 2, 10), in: store), paid(1750, on: day(2027, 3, 2), in: store)],
+            today: day(2027, 3, 15),
+        )
+        #expect(march.headline(for: .year(2027)) == "$6,650")
+        #expect(march.range(for: .year(2027)) == "Jan\u{2009}–\u{2009}Mar 2027 (so far)")
+        #expect(march.showsThisMonth(for: .year(2027)))
+        let bars = march.bars(for: .year(2027))
+        #expect(bars.count == 12)
+        #expect(bars.map(\.isAhead) == Array(repeating: false, count: 3) + Array(repeating: true, count: 9))
+        #expect(bars[2].isCurrent)
+        #expect(march.months(for: .year(2027)).map(\.name) == ["March 2027", "February 2027", "January 2027"])
+
+        let january = try card([paid(100, on: day(2027, 1, 2), in: store)], today: day(2027, 1, 15))
+        #expect(january.range(for: .year(2027)) == "Jan 2027 (so far)")
+    }
+
+    @Test func `a past year: all its months, without This month`() throws {
         let store = try emptyStore()
         let collected = try card([
-            paid(100, on: day(2025, 1, 5), in: store),
+            paid(2400, on: day(2025, 1, 10), in: store),
+            paid(4600, on: day(2025, 12, 10), in: store),
             paid(3150, on: day(2026, 12, 2), in: store),
         ])
-        #expect(collected.newestBars.map(\.spokenMonth).first == "January 2026")
-        #expect(collected.newestBars.map(\.spokenMonth).last == "December 2026")
-        #expect(collected.newestBars.count == 12)
-        #expect(collected.glanceCaption == "Last 12 months")
-
-        let lastYearOnly = try card([paid(100, on: day(2025, 3, 2), in: store)])
-        #expect(lastYearOnly.glanceCaption == "No payments in the last 12 months")
-        let draft = paid(500, on: day(2026, 12, 3), in: store)
-        draft.paidAt = nil
-        draft.sentAt = nil
-        #expect(try card([draft]).glanceCaption == "No payments yet")
+        #expect(collected.headline(for: .year(2025)) == "$7,000")
+        #expect(collected.range(for: .year(2025)) == "Jan\u{2009}–\u{2009}Dec 2025")
+        #expect(collected.showsThisMonth(for: .year(2025)) == false)
+        #expect(collected.bars(for: .year(2025)).contains(where: \.isAhead) == false)
+        let months = collected.months(for: .year(2025))
+        #expect(months.count == 12)
+        #expect(months.first == .init(name: "December 2025", amount: "$4,600", isCurrent: false, hasPayments: true))
+        #expect(months[1] == .init(name: "November 2025", amount: "$0", isCurrent: false, hasPayments: false))
     }
 
-    @Test func `the Collected screen lists every month, newest first, in whole money`() throws {
+    @Test func `home's glance is the last 12 months and says so`() throws {
         let store = try emptyStore()
-        let collected = try card([
-            paid(40680, on: day(2026, 3, 10), in: store),
-            paid(3150, on: day(2026, 12, 2), in: store),
-        ])
-        let months = collected.months
-        #expect(months.count == collected.bars.count)
-        #expect(months.first == .init(name: "December 2026", amount: "$3,150", isCurrent: true, hasPayments: true))
-        #expect(months[1] == .init(name: "November 2026", amount: "$0", isCurrent: false, hasPayments: false))
-        #expect(months.first { $0.name == "March 2026" }?.amount == "$40,680")
+        #expect(try card([paid(3150, on: day(2026, 12, 2), in: store)]).glanceCaption == "Last 12 months")
+        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)])
+            .glanceCaption == "No payments in the last 12 months")
+        #expect(try card([unpaid(in: store)]).glanceCaption == "No payments yet")
     }
 
-    @Test func `until anything is paid the Collected screen has no months to list`() throws {
+    @Test func `until anything is paid there are no months to list`() throws {
         let store = try emptyStore()
-        let draft = paid(500, on: day(2026, 12, 3), in: store)
-        draft.paidAt = nil
-        draft.sentAt = nil
-        #expect(try card([draft]).months.isEmpty)
-        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)]).months.count == 24, "paid long ago: listed")
+        #expect(try card([unpaid(in: store)]).months(for: .lastTwelveMonths).isEmpty)
+        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)]).months(for: .lastTwelveMonths).count == 12)
+    }
+
+    @Test func `paid only in another currency, there are no months to list either`() throws {
+        let store = try emptyStore()
+        let collected = try card([paid(900, on: day(2026, 12, 3), currency: "GBP", in: store)])
+        #expect(collected.months(for: .lastTwelveMonths).isEmpty)
+        #expect(collected.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
+    }
+
+    @Test func `a year no longer offered shows the last 12 months instead`() throws {
+        let store = try emptyStore()
+        let collected = try card([paid(100, on: day(2025, 3, 2), in: store)])
+        #expect(collected.available(.year(2025)) == .year(2025))
+        #expect(collected.available(.year(2024)) == .lastTwelveMonths, "before the first payment")
+        #expect(collected.available(.year(2027)) == .lastTwelveMonths, "not started: the clock went back")
     }
 
     @Test func `only paid invoices count: marked unpaid or void leaves the total, archived clients' still count`(
@@ -116,22 +163,19 @@ struct CollectedCardTests {
         #expect(try card([unpaid, void, archivedClient]).thisMonth == "$1,200")
     }
 
-    @Test func `once a new month starts the newest 12 months move on with it`() throws {
+    @Test func `once a new month starts the last 12 months move on with it`() throws {
         let store = try emptyStore()
-        let invoices = [paid(100, on: day(2026, 12, 2), in: store)]
-        #expect(try card(invoices).latestWindowStart == sydney.startOfDay(for: day(2026, 1, 1)))
-        let january = try card(invoices, today: day(2027, 1, 3))
-        #expect(january.latestWindowStart == sydney.startOfDay(for: day(2026, 2, 1)))
-        #expect(january.range(endingWith: january.lastIndex) == "Feb 2026 – Jan 2027 (so far)")
+        let january = try card([paid(100, on: day(2026, 12, 2), in: store)], today: day(2027, 1, 3))
+        #expect(january.range(for: .lastTwelveMonths) == "Feb 2026\u{2009}–\u{2009}Jan 2027 (so far)")
     }
 
     @Test func `each bar tells VoiceOver its month and what came in, in money`() throws {
         let store = try emptyStore()
-        let collected = try card([paid(3150, on: day(2026, 12, 2), in: store)])
-        let december = try #require(collected.bars.last)
+        let bars = try card([paid(3150, on: day(2026, 12, 2), in: store)]).bars(for: .lastTwelveMonths)
+        let december = try #require(bars.last)
         #expect(december.spokenMonth == "December 2026")
         #expect(december.spokenAmount == "$3,150")
-        #expect(collected.bars[collected.lastIndex - 1].spokenAmount == "Nothing collected")
+        #expect(bars[10].spokenAmount == "Nothing collected")
     }
 
     @Test func `invoices in another currency are left out, and the card says so`() throws {
@@ -146,48 +190,15 @@ struct CollectedCardTests {
 
     @Test func `an empty chart says whether nothing's been paid yet or just not in the months showing`() throws {
         let store = try emptyStore()
-        let draft = paid(500, on: day(2026, 12, 3), in: store)
-        draft.paidAt = nil
-        draft.sentAt = nil
-        let empty = try card([draft])
-        #expect(empty.emptyNote(endingWith: empty.lastIndex) == "No payments yet")
-        #expect(empty.headline(endingWith: empty.lastIndex) == "$0")
+        let empty = try card([unpaid(in: store)])
+        #expect(empty.emptyNote(for: .lastTwelveMonths) == "No payments yet")
+        #expect(empty.headline(for: .lastTwelveMonths) == "$0")
 
         let lastYearOnly = try card([paid(100, on: day(2025, 3, 2), in: store)])
-        #expect(lastYearOnly.emptyNote(endingWith: lastYearOnly.lastIndex) == "No payments in these months")
-        #expect(
-            lastYearOnly.emptyNote(endingWith: lastYearOnly.lastIndex - 10) == nil,
-            "Mar 2025 – Feb 2026 is showing",
-        )
+        #expect(lastYearOnly.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
+        #expect(lastYearOnly.emptyNote(for: .year(2025)) == nil)
 
         let otherCurrencyOnly = try card([paid(100, on: day(2026, 12, 2), currency: "GBP", in: store)])
-        #expect(otherCurrencyOnly.emptyNote(endingWith: otherCurrencyOnly.lastIndex) == "No payments in these months")
-    }
-
-    @Test func `the headline follows the month nearest the chart's leading edge, not the one before it`() throws {
-        let store = try emptyStore()
-        let collected = try card([paid(13.2, on: day(2026, 12, 16), in: store)])
-        // Scrolled right to the end, Swift Charts can stop a few hours short of 1 January.
-        let justBefore = try #require(sydney.date(
-            byAdding: .hour,
-            value: -6,
-            to: sydney.startOfDay(for: day(2026, 1, 1)),
-        ))
-        #expect(collected.lastShown(scrolledTo: justBefore) == collected.lastIndex)
-        #expect(collected
-            .range(endingWith: collected.lastShown(scrolledTo: justBefore)) == "Jan 2026 – Dec 2026 (so far)")
-        #expect(collected.headline(endingWith: collected.lastShown(scrolledTo: justBefore)) == "$13")
-        #expect(collected.lastShown(scrolledTo: day(2026, 1, 2)) == collected.lastIndex)
-        #expect(collected.lastShown(scrolledTo: day(2025, 12, 5)) == collected.lastIndex - 1)
-    }
-
-    @Test func `the chart's visible length fits inside every 12 months, so the newest 12 can be shown whole`() throws {
-        var start = sydney.startOfDay(for: day(2024, 1, 1))
-        for _ in 0 ..< 48 {
-            let end = try #require(sydney.date(byAdding: .month, value: 12, to: start))
-            #expect(CollectedCard.visibleLength <= end.timeIntervalSince(start), "12 months from \(start)")
-            #expect(CollectedCard.visibleLength > end.timeIntervalSince(start) - 2 * 86400, "no more than a day short")
-            start = try #require(sydney.date(byAdding: .month, value: 1, to: start))
-        }
+        #expect(otherCurrencyOnly.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
     }
 }

@@ -1045,6 +1045,9 @@
     "PDF & sending" : {
 
     },
+    "Period" : {
+
+    },
     "Phone" : {
 
     },
@@ -1235,7 +1238,7 @@
     "Shows a calendar" : {
 
     },
-    "Shows each month" : {
+    "Shows each month and year" : {
 
     },
     "so far" : {
