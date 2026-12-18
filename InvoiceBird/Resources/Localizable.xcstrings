@@ -175,6 +175,9 @@
     "Add a rate first" : {
 
     },
+    "Add address" : {
+
+    },
     "Add an item." : {
 
     },
@@ -185,6 +188,9 @@
 
     },
     "Add Item" : {
+
+    },
+    "Add your address" : {
 
     },
     "Add your clients and items" : {
@@ -727,6 +733,9 @@
 
     },
     "Issued" : {
+
+    },
+    "It isn't on your invoices yet." : {
 
     },
     "It leaves the rate menus. Invoices that use it stay as they are, and you can restore it under Archived." : {
@@ -1490,9 +1499,6 @@
           }
         }
       }
-    },
-    "Your address isn't on your invoices yet." : {
-
     },
     "Your business" : {
 

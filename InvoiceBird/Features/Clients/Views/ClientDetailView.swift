@@ -106,6 +106,7 @@ struct ClientDetailView: View {
         let settings = try? BusinessProfile.current(in: context)
         return NavigationStack {
             ClientDetailView(client: client, settings: settings)
+                .yourBusinessDestination(settings, context: context)
                 .navigationDestination(for: Invoice.self) { invoice in
                     if let settings {
                         InvoiceDetailView(invoice: invoice, settings: settings, context: context)

@@ -126,29 +126,54 @@ final class BusinessProfileModel {
 
     // MARK: Saving
 
-    /// ✓: saves every field, blanks as nothing. A new country also brings its currency.
+    /// ✓: saves what was changed on this screen, blanks as nothing; everything else stays as it is now, so a change
+    /// made meanwhile elsewhere (Add address on an invoice, or the other iPhone through iCloud) isn't put back. A new
+    /// country also brings its currency.
     func save() throws {
         guard canSave else { throw ProfileError.incomplete }
-        settings.name = name.trimmed
-        settings.email = email.trimmed.nilIfBlank
-        settings.phone = phone.trimmed.nilIfBlank
-        settings.website = website.trimmed.nilIfBlank
-        settings.taxID = taxID.trimmed.nilIfBlank
-        settings.paymentDetails = paymentDetails.trimmed
-        if countryCode != settings.countryCode {
+        let was = opened ?? fields
+        if name != was.name {
+            settings.name = name.trimmed
+        }
+        if email != was.email {
+            settings.email = email.trimmed.nilIfBlank
+        }
+        if phone != was.phone {
+            settings.phone = phone.trimmed.nilIfBlank
+        }
+        if website != was.website {
+            settings.website = website.trimmed.nilIfBlank
+        }
+        if taxID != was.taxID {
+            settings.taxID = taxID.trimmed.nilIfBlank
+        }
+        if paymentDetails != was.paymentDetails {
+            settings.paymentDetails = paymentDetails.trimmed
+        }
+        if countryCode != was.countryCode, countryCode != settings.countryCode {
             settings.setCountry(countryCode)
         }
-        let address = PostalAddress(
-            street: street.trimmed.nilIfBlank,
-            street2: street2.trimmed.nilIfBlank,
-            city: city.trimmed.nilIfBlank,
-            state: state.trimmed.nilIfBlank,
-            postcode: postcode.trimmed.nilIfBlank,
-            countryCode: countryCode.nilIfBlank,
-        )
-        // Nothing but a country is no address: the business's country is kept on its own.
-        settings.address = address == PostalAddress(countryCode: address.countryCode) ? nil : address
+        saveAddress(changedFrom: was)
         try context.saveOrRollback()
         opened = fields
+    }
+
+    /// The address as one value: what's saved now, with the parts changed here put in.
+    private func saveAddress(changedFrom was: Fields) {
+        let now = settings.address
+        func part(_ value: String, _ old: String, _ current: String?) -> String? {
+            value == old ? current : value.trimmed.nilIfBlank
+        }
+        let address = PostalAddress(
+            street: part(street, was.street, now?.street),
+            street2: part(street2, was.street2, now?.street2),
+            city: part(city, was.city, now?.city),
+            state: part(state, was.state, now?.state),
+            postcode: part(postcode, was.postcode, now?.postcode),
+            countryCode: (countryCode == was.countryCode ? now?.countryCode : nil) ?? countryCode.nilIfBlank,
+        )
+        guard address != now else { return }
+        // Nothing but a country is no address: the business's country is kept on its own.
+        settings.address = address == PostalAddress(countryCode: address.countryCode) ? nil : address
     }
 }

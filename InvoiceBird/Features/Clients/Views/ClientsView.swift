@@ -33,6 +33,7 @@ struct ClientsView: View {
             .navigationDestination(for: Client.self) { client in
                 ClientDetailView(client: client, settings: business, onDelete: delete)
             }
+            .yourBusinessDestination(business, context: context)
             .navigationDestination(for: Invoice.self) { invoice in
                 if let business {
                     InvoiceDetailView(invoice: invoice, settings: business, context: context)

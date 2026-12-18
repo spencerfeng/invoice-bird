@@ -136,6 +136,8 @@ Found on a device (2026-12-18) and fixed, then checked on the device again: on t
 
 Replaced (2026-12-18): the title and + now sit in the system bar (the large title shrinks into it as the list scrolls), not on a row in the content; see phase 4.
 
+Replaced (2026-12-18, decided with Spencer from rendered options): the address hint ("Your address isn't on your invoices yet." in a tinted strip, with no Add address link, which never arrived in phase 10) is now a card like the empty states (`EmptyStateCard` with a link and ✕): "Add your address", "It isn't on your invoices yet.", and Add address, which pushes Your business on the tab's own stack (`YourBusinessRoute`, declared on the Invoices and Clients stacks). Saving an address hides it; ✕ still hides it for good. Your business's ✓ now saves only what was changed on that screen (tested first), since it can now be open twice, and the other iPhone's changes can arrive while it's open. The InvoiceDetail board in docs/design predates this.
+
 ## Phase 9: PDF and sending (L) — ✅ built 2026-12-15, checked on a device \[PDF, TemplatePicker, SendSheet\]
 
 1. [x] `InvoicePDFView` in SwiftUI rendered with ImageRenderer into a CGContext PDF; Letter or A4 (default from region: Letter for US and Canada, A4 elsewhere; changeable in Settings); always light; multi-page when lines overflow.

@@ -119,4 +119,39 @@ struct BusinessProfileModelTests {
         try blank.save()
         #expect(noCountry.address == nil)
     }
+
+    @Test func `saving writes only what was changed here, so a change made elsewhere meanwhile is kept`() throws {
+        let store = try emptyStore()
+        let saved = profile(in: store)
+        saved.address = nil
+        let settingsScreen = BusinessProfileModel(settings: saved, context: store.mainContext)
+
+        // Meanwhile, Add address on an invoice opened Your business too, or the other iPhone synced a change.
+        let fromAnInvoice = BusinessProfileModel(settings: saved, context: store.mainContext)
+        fromAnInvoice.street = "12 King St"
+        fromAnInvoice.city = "Sydney"
+        try fromAnInvoice.save()
+        saved.paymentDetails = "PayID hello@fengdesign.com.au"
+
+        settingsScreen.phone = "0400 000 000"
+        try settingsScreen.save()
+
+        #expect(saved.phone == "0400 000 000")
+        #expect(saved.address?.city == "Sydney", "not put back to the empty address it opened with")
+        #expect(saved.paymentDetails == "PayID hello@fengdesign.com.au")
+    }
+
+    @Test func `the address is saved as one, from what's there now and what was changed here`() throws {
+        let store = try emptyStore()
+        let saved = profile(in: store)
+        let model = BusinessProfileModel(settings: saved, context: store.mainContext)
+
+        saved.address?.postcode = "2010"
+        model.street = "1 Crown St"
+        try model.save()
+
+        #expect(saved.address?.street == "1 Crown St")
+        #expect(saved.address?.postcode == "2010")
+        #expect(saved.address?.city == "Sydney")
+    }
 }

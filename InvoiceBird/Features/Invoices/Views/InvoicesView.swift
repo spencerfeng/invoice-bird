@@ -36,6 +36,7 @@ struct InvoicesView: View {
             .screenTitle("Invoices", plusLabel: "New invoice", showsPlus: profiles.current != nil) {
                 startNewInvoice()
             }
+            .yourBusinessDestination(profiles.current, context: context)
             .navigationDestination(for: Invoice.self) { invoice in
                 if let settings = profiles.current {
                     InvoiceDetailView(invoice: invoice, settings: settings, context: context)

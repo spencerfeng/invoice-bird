@@ -171,7 +171,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 - Header: the system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons, with no title (the number is the page's first line) (decided with Spencer, 2026-12-18; the board has them in one capsule). ⋯ menu: Mark as sent / Mark as not sent; Delete for drafts or Void invoice for sent and overdue invoices (both destructive and confirmed; Void's confirmation says the invoice is kept, marked void and no longer counted as owed; on the free plan both say "It will still count as 1 of your 2 free invoices this month"). Paid invoices offer neither.
 - Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
-- Address hint while the business has no address: "Your address isn't on your invoices yet." with Add address (to Your business) and ✕ to dismiss for good.
+- Address hint while the business has no address (decided with Spencer, 2026-12-18): a card like the empty states, with a building icon in a soft accent circle, "Add your address", "It isn't on your invoices yet." and a teal Add address link that pushes Your business on the same tab. ✕ dismisses it for good; saving an address hides it too.
 - PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
 - Main button Send invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
 - The third button follows the status: Mark as sent (draft), Mark paid (sent or overdue; asks for the date, never before it was sent), Mark unpaid (paid), none (void).

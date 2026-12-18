@@ -12,6 +12,7 @@ import SwiftUI
         {
             NavigationStack {
                 InvoiceDetailView(invoice: invoice, settings: settings, context: context)
+                    .yourBusinessDestination(settings, context: context)
             }
             .modelContainer(AppModelContainer.preview)
         }
@@ -71,7 +72,8 @@ struct InvoiceDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
-                if showsHint {
+                // Read live, so saving an address in Your business hides it on the way back.
+                if showsHint, hint.isShown {
                     addressHint
                 }
                 PDFThumbnailCard(firstPage: model.pdf?.firstPage, caption: model.previewCaption) {
@@ -155,30 +157,19 @@ struct InvoiceDetailView: View {
         }
     }
 
+    /// A card like the empty states (decided with Spencer, 2026-12-18): what's missing, and Add address to Your
+    /// business on this tab's stack. ✕ hides it for good; saving an address there hides it too.
     private var addressHint: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "mappin")
-                .font(.system(size: hintSize, weight: .semibold))
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            // The board's "Add address" link joins in phase 10, when Settings has Your business to go to.
-            Text("Your address isn't on your invoices yet.")
-                .font(.system(size: hintSize))
-                .lineSpacing(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Dismiss", systemImage: "xmark") {
+        EmptyStateCard(
+            systemImage: "building.2",
+            title: "Add your address",
+            message: "It isn't on your invoices yet.",
+            onDismiss: {
                 hint.dismiss()
                 withAnimation { showsHint = false }
-            }
-            .labelStyle(.iconOnly)
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Theme.secondaryText)
-            .frame(width: 44, height: 44)
-        }
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .frame(minHeight: 48)
-        .background(HintBackground(), in: .rect(cornerRadius: 14))
+            },
+            link: { NavigationLink("Add address", value: YourBusinessRoute()) },
+        )
     }
 
     // MARK: Bar
@@ -387,12 +378,5 @@ extension InvoiceAction {
 
     var isDestructive: Bool {
         self == .delete || self == .void
-    }
-}
-
-/// The address hint's tint: the accent at 10% in light mode, 14% in dark (board InvoiceDetail).
-private struct HintBackground: ShapeStyle {
-    func resolve(in environment: EnvironmentValues) -> Color.Resolved {
-        Theme.accent.opacity(environment.colorScheme == .dark ? 0.14 : 0.10).resolve(in: environment)
     }
 }
