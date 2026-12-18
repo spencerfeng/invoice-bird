@@ -22,6 +22,8 @@ A phased task list to go from the design canvas to an App Store build. Each task
 
 Done when: an empty app launches in the simulator and the tests pass locally.
 
+Changed with Spencer (2026-12-19), as in Loosening Worry: a Debug build is "Dev Invoice Bird" (`com.spencerfeng.invoicebird.dev`), so it installs beside the App Store app; Release keeps `com.spencerfeng.invoicebird`. Both share the iCloud container (Debug uses CloudKit's development environment). `aps-environment` now follows the configuration (development for Debug, production for Release); it was development for both. Tested first in `ProjectConfigurationTests`.
+
 ## Phase 1: Money and tax calculator (M) — InvoiceKit — ✅ done 2026-12-12
 
 1. [x] `Money` wrapper over `Decimal` with currency code and banker's-free rounding to the currency's minor units (2 for AUD, 0 for JPY). The code is a `Currency` type that only accepts real ISO currencies and knows their minor units (3 for BHD).

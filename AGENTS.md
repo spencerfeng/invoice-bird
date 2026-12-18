@@ -72,8 +72,13 @@ xcodebuild -project InvoiceBird.xcodeproj -scheme InvoiceBird -configuration Deb
   -destination 'id=<device id>' -derivedDataPath /tmp/dd-device -allowProvisioningUpdates build
 xcrun devicectl device install app --device <device id> "/tmp/dd-device/Build/Products/Debug-iphoneos/Invoice Bird.app"
 xcrun devicectl device process launch --device <device id> --console --terminate-existing \
-  com.spencerfeng.invoicebird -- -DebugPremium YES
+  com.spencerfeng.invoicebird.dev -- -DebugPremium YES
 ```
+
+A Debug build is **Dev Invoice Bird** (`com.spencerfeng.invoicebird.dev`), so it installs beside the App Store
+app; Release is Invoice Bird (`com.spencerfeng.invoicebird`). Both use the same iCloud container, but a Debug
+build talks to CloudKit's development environment, so their data stays apart. Buying Premium in Dev Invoice Bird
+on a device can't reach the App Store's product (it belongs to the App Store app's id); use `-DebugPremium YES`.
 
 Put `--` before the app's own arguments, or `devicectl` reads them as its own and never launches the app.
 `-DebugPremium YES` makes a Debug build Premium for that launch only (opening the app from the Home
@@ -86,8 +91,8 @@ newly created container can answer "Bad Container" for a few minutes until Apple
 
 Business logic (money, tax, status, numbering, the free limit) lives in the local `InvoiceKit` Swift package
 with no UI imports. Test it on the Mac with `cd InvoiceKit && swift test`; the `InvoiceBird` scheme's test
-action runs its tests too. The bundle ID is `com.spencerfeng.invoicebird` and the iCloud container is
-`iCloud.com.spencerfeng.invoicebird`.
+action runs its tests too. The bundle ID is `com.spencerfeng.invoicebird` (Debug builds:
+`com.spencerfeng.invoicebird.dev`) and the iCloud container is `iCloud.com.spencerfeng.invoicebird`.
 
 ```
 InvoiceKit/                 # Local Swift package: pure logic, Sources/ and Tests/
