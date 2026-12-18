@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The top of the Invoices card (decided with Spencer, 2026-12-18): "Collected ›", the newest 12 months' total and
-/// a small bar a month, this month faded. Tapping it opens the Collected screen, where the full chart scrolls back.
+/// a small bar a month, this month faded. Tapping it opens the Collected screen, which also shows each year.
 struct CollectedGlance: View {
     let card: CollectedCard
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -22,7 +22,7 @@ struct CollectedGlance: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
-                Text(verbatim: card.headline(endingWith: card.lastIndex))
+                Text(verbatim: card.headline(for: .lastTwelveMonths))
                     .font(.system(size: headlineSize, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -38,14 +38,14 @@ struct CollectedGlance: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            MiniBars(bars: Array(card.newestBars))
+            MiniBars(bars: card.bars(for: .lastTwelveMonths))
                 .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 132)
                 .frame(height: 48)
                 .accessibilityHidden(true)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("Shows each month"))
+        .accessibilityHint(Text("Shows each month and year"))
     }
 }
 
