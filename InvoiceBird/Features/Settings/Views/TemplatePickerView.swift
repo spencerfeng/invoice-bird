@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates in a row, a large preview
 /// of the one being looked at (the real first page of a sample invoice), and the accent colour. On the free
-/// plan a banner offers Premium, the other templates show ★ Premium, and colours other than Ink ask for it.
+/// plan a card offers Premium, the other templates show ★ Premium, and colours other than Ink ask for it.
 struct TemplatePickerView: View {
     @State private var model: TemplatePickerModel
     @State private var preview: UIImage?
@@ -70,51 +70,16 @@ struct TemplatePickerView: View {
 
     // MARK: Banner
 
-    /// The text gets the room it needs: See Premium beside it when that fits, else on its own line under it.
-    /// The star is centred on the text.
+    /// What Premium brings, as a card like the app's other hints (decided with Spencer, 2026-12-18). No ✕: the
+    /// free plan can't choose these templates without it.
     private var banner: some View {
-        Card {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Theme.rowSpacing) {
-                    star
-                    bannerText.fixedSize()
-                    Spacer(minLength: 8)
-                    seePremium
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: Theme.rowSpacing) {
-                        star
-                        bannerText
-                    }
-                    seePremium
-                        .padding(.leading, Self.starWidth + Theme.rowSpacing)
-                }
-            }
-            .padding(.horizontal, Theme.rowPadding)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        EmptyStateCard(
+            systemImage: "star.fill",
+            title: "Unlock every template",
+            message: "One upgrade unlocks all 6 templates and every colour.",
+        ) {
+            Button("See Premium") { showingPremium = true }
         }
-    }
-
-    private static let starWidth: CGFloat = 14
-
-    private var star: some View {
-        Image(systemName: "star.fill")
-            .font(.footnote)
-            .foregroundStyle(Theme.accent)
-            .frame(width: Self.starWidth)
-            .accessibilityHidden(true)
-    }
-
-    private var bannerText: some View {
-        Text("One Premium upgrade unlocks every template")
-            .font(.subheadline.weight(.medium))
-    }
-
-    private var seePremium: some View {
-        Button("See Premium") { showingPremium = true }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.accent)
     }
 
     // MARK: Templates
