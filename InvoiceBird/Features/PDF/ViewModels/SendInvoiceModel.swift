@@ -77,26 +77,53 @@ final class SendInvoiceModel {
         String(localized: "Invoice \(invoice.number) from \(settings.name)")
     }
 
-    /// "Hi Mia, please find invoice INV-0042 for $2,580.00 attached, due 21 Dec 2026." The contact's first name
-    /// when there is one, else the company's team.
+    /// Apple Mail's, and the copy: "Hi Mia," on its own line, then "Please find invoice INV-0042 for $2,580.00 AUD
+    /// attached, due 21 Dec 2026." The contact's first name when there is one, else the company's team. The amount
+    /// names its currency, as the PDF does.
     var body: String {
-        let total = (try? invoice.totals().total.text(locale: locale)) ?? ""
-        let due = invoice.dueDate.formatted(Date.FormatStyle(
+        let message = String(localized: "Please find invoice \(invoice.number) for \(total) attached, due \(due).")
+        return "\(greeting)\n\n\(message)"
+    }
+
+    /// Other mail apps', through the share sheet: the same on one line ("Hi Mia, please find invoice …"), as Gmail
+    /// runs shared lines together, which left "Hi Mia, Please find…" (found with Spencer, 2026-12-19).
+    var sharedBody: String {
+        let message = String(
+            localized: "please find invoice \(invoice.number) for \(total) attached, due \(due).",
+            comment: "After the greeting, on the same line.",
+        )
+        return "\(greeting) \(message)"
+    }
+
+    /// "$2,580.00 AUD".
+    private var total: String {
+        (try? invoice.totals().total).map { total in
+            String(
+                localized: "\(total.textBesideCode(locale: locale)) \(total.currency.code)",
+                comment: "An amount and its currency's code, such as $2,580.00 AUD.",
+            )
+        } ?? ""
+    }
+
+    /// "21 Dec 2026".
+    private var due: String {
+        invoice.dueDate.formatted(Date.FormatStyle(
             date: .abbreviated,
             time: .omitted,
             locale: locale,
             calendar: calendar,
         ))
-        let number = invoice.number
+    }
+
+    /// "Hi Mia,", "Hi Northwind Studio team," or "Hello,".
+    private var greeting: String {
         if let first = invoice.client?.contactName?.split(separator: " ").first.map(String.init) {
-            return String(localized: "Hi \(first), please find invoice \(number) for \(total) attached, due \(due).")
+            return String(localized: "Hi \(first),")
         }
         if let company = invoice.client?.name.nilIfBlank {
-            return String(
-                localized: "Hi \(company) team, please find invoice \(number) for \(total) attached, due \(due)."
-            )
+            return String(localized: "Hi \(company) team,")
         }
-        return String(localized: "Hello, please find invoice \(number) for \(total) attached, due \(due).")
+        return String(localized: "Hello,")
     }
 
     /// "INV-0042 Northwind Studio.pdf", with characters a file name can't hold replaced.

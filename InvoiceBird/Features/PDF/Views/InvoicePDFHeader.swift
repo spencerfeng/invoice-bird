@@ -151,8 +151,9 @@ struct InvoicePDFHeader: View {
     }
 
     /// Bold (board TemplatePicker): a full-width accent block with the logo (straight on the colour) and the name
-    /// on the left and a small title on the right, then the amount due, large, with its due date; the details
-    /// under it. The number moves to the parties block, which leaves the amount out (`PartiesBlock`).
+    /// on the left and a small title on the right, then the amount due, labelled with its currency, large, with its
+    /// due date; the details under it. The number moves to the parties block, which leaves the amount out
+    /// (`PartiesBlock`).
     private var bold: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 22) {
@@ -164,6 +165,14 @@ struct InvoicePDFHeader: View {
                         .tracking(1.5)
                 }
                 VStack(alignment: .leading, spacing: 3) {
+                    // The label the other templates give the amount due, naming the currency (DESIGN.md, PDF).
+                    Text(verbatim: String(
+                        localized: "Amount due \(document.currencyCode)",
+                        comment: "Above the amount due; %@ is the invoice's currency code, such as AUD.",
+                    ).uppercased())
+                        .font(PDFStyle.font(8, .semibold))
+                        .tracking(0.64)
+                        .opacity(0.85)
                     Text(verbatim: document.amountDue)
                         .font(PDFStyle.font(30, .heavy))
                     Text(verbatim: String(localized: "Due \(document.due)"))

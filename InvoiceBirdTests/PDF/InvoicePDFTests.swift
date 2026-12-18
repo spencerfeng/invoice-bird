@@ -36,8 +36,9 @@ struct InvoicePDFTests {
 
         let page = text(pdf)
         let inOrder = [
-            "Feng Design Studio", "TAX INVOICE", "INV-0042", "Northwind Studio", "21 Dec 2026", "$2,580.00",
-            "Brand identity design", "GST free", "GST 10% on $1,800.00", "Total", "BSB 062-000",
+            "Feng Design Studio", "TAX INVOICE", "INV-0042", "Northwind Studio", "21 Dec 2026", "AMOUNT DUE AUD",
+            "$2,580.00", "AMOUNT AUD", "Brand identity design", "GST free", "GST 10% on $1,800.00", "Total AUD",
+            "BSB 062-000",
             "Thanks for your business.",
         ]
         var cursor = page.startIndex
@@ -47,6 +48,19 @@ struct InvoicePDFTests {
             cursor = found?.upperBound ?? cursor
         }
         #expect(page.contains("Page 1") == false, "a one-page invoice has no page number")
+    }
+
+    @Test func `an invoice in another currency names it once by the amounts, never beside each one`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        invoice.currencyCode = "USD"
+        let page = try text(pdf(invoice, profile))
+
+        #expect(page.contains("AMOUNT DUE USD"))
+        #expect(page.contains("AMOUNT USD"))
+        #expect(page.contains("Total USD"))
+        #expect(page.contains("$2,580.00"))
+        #expect(page.contains("USD 2,580") == false, "the code is in the labels, not on every amount")
     }
 
     @Test func `a Canadian invoice prints GST and PST on their own rows`() throws {
@@ -72,7 +86,7 @@ struct InvoicePDFTests {
         #expect(page.contains("GST + PST"))
         #expect(page.contains("GST 5% on $1,800.00 $90.00"))
         #expect(page.contains("PST 7% on $1,800.00 $126.00"))
-        #expect(page.contains("Total $2,616.00"))
+        #expect(page.contains("Total CAD $2,616.00"))
     }
 
     @Test func `very long notes push the totals onto a page of their own instead of being cut off`() throws {
@@ -83,7 +97,7 @@ struct InvoicePDFTests {
 
         #expect(pdf.pageCount == 2)
         #expect(text(pdf, page: 0).contains("Brand identity design"))
-        #expect(text(pdf, page: 1).contains("Total $2,580.00"))
+        #expect(text(pdf, page: 1).contains("Total AUD $2,580.00"))
         #expect(text(pdf, page: 1).contains("Note line 40."))
         #expect(text(pdf, page: 1).contains("Page 2 of 2"))
     }
@@ -100,7 +114,7 @@ struct InvoicePDFTests {
         #expect(text(pdf, page: 0).contains("Page 1 of 2"))
         #expect(text(pdf, page: 0).contains("Total") == false)
         #expect(text(pdf, page: 1).contains("Extra line 20"))
-        #expect(text(pdf, page: 1).contains("Total $2,780.00"))
+        #expect(text(pdf, page: 1).contains("Total AUD $2,780.00"))
         #expect(text(pdf, page: 1).contains("Page 2 of 2"))
     }
 
@@ -134,11 +148,14 @@ struct InvoicePDFTests {
         let inOrder = [
             "Feng Design Studio",
             "TAX INVOICE",
+            "AMOUNT DUE AUD",
             "$2,580.00",
             "Due 21 Dec 2026",
             "BILL TO",
             "Northwind Studio",
             "INV-0042",
+            "AMOUNT AUD",
+            "Total AUD",
         ]
         var cursor = page.startIndex
         for words in inOrder {

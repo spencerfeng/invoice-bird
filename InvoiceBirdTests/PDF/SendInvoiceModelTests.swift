@@ -32,17 +32,37 @@ struct SendInvoiceModelTests {
 
         #expect(send.recipients == ["billing@northwind.example"])
         #expect(send.subject == "Invoice INV-0042 from Feng Design Studio")
-        #expect(send
-            .body == "Hi Northwind Studio team, please find invoice INV-0042 for $2,580.00 attached, due 21 Dec 2026.")
+        #expect(send.body == """
+        Hi Northwind Studio team,
+
+        Please find invoice INV-0042 for $2,580.00 AUD attached, due 21 Dec 2026.
+        """, "the greeting on a line of its own")
         #expect(send.fileName == "INV-0042 Northwind Studio.pdf")
 
         invoice.client?.contactName = "Mia Chen"
-        #expect(send.body.hasPrefix("Hi Mia, please find invoice INV-0042"))
+        #expect(send.body.hasPrefix("Hi Mia,\n\nPlease find invoice INV-0042"))
 
         invoice.client = nil
-        #expect(send.body.hasPrefix("Hello, please find invoice INV-0042"))
+        #expect(send.body.hasPrefix("Hello,\n\nPlease find invoice INV-0042"))
         #expect(send.recipients.isEmpty)
         #expect(send.fileName == "INV-0042.pdf")
+
+        invoice.currencyCode = "USD"
+        #expect(send.body.contains("for $2,580.00 USD attached"), "named as on the PDF, not USD 2,580.00")
+    }
+
+    @Test func `other mail apps get the message on one line, as Gmail runs lines together`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        let send = model(invoice, profile, in: store)
+
+        #expect(send.sharedBody == """
+        Hi Northwind Studio team, please find invoice INV-0042 for $2,580.00 AUD attached, due 21 Dec 2026.
+        """)
+        invoice.client?.contactName = "Mia Chen"
+        #expect(send.sharedBody.hasPrefix("Hi Mia, please find invoice INV-0042"))
+        invoice.client = nil
+        #expect(send.sharedBody.hasPrefix("Hello, please find invoice INV-0042"))
     }
 
     @Test func `sending goes straight to the remembered way, and Send another way always asks`() throws {

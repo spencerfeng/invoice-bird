@@ -94,7 +94,10 @@ struct PartiesBlock: View {
                     PDFLabel(text: String(localized: "Invoice no."))
                     Text(verbatim: document.number).padding(.top, 3)
                 } else {
-                    PDFLabel(text: String(localized: "Amount due"))
+                    PDFLabel(text: String(
+                        localized: "Amount due \(document.currencyCode)",
+                        comment: "Above the amount due; %@ is the invoice's currency code, such as AUD.",
+                    ))
                     Text(verbatim: document.amountDue)
                         .font(PDFStyle.font(20, .bold))
                         .foregroundStyle(document.template.amountColor(document.accent))
@@ -106,7 +109,7 @@ struct PartiesBlock: View {
     }
 }
 
-/// Description, Qty, Rate, the tax column (headed with the country's tax word) and Amount.
+/// Description, Qty, Rate, the tax column (headed with the country's tax word) and Amount with the currency's code.
 struct LinesTable: View {
     let document: InvoiceDocument
     let lines: [InvoiceDocument.Line]
@@ -118,7 +121,10 @@ struct LinesTable: View {
                 String(localized: "Qty"),
                 String(localized: "Rate"),
                 document.taxColumn ?? "",
-                String(localized: "Amount"),
+                String(
+                    localized: "Amount \(document.currencyCode)",
+                    comment: "The lines' amount column; %@ is the invoice's currency code, such as AUD.",
+                ),
             ].map { $0.uppercased() })
                 .font(PDFStyle.font(8, .semibold))
                 .tracking(0.64)
@@ -172,7 +178,8 @@ struct LineColumns: View {
     }
 }
 
-/// Subtotal, the tax lines ("GST 10% on $1,800.00") and Total, with the "Amounts are…" note on the left.
+/// Subtotal, the tax lines ("GST 10% on $1,800.00") and the total with its currency ("Total AUD"), with the
+/// "Amounts are…" note on the left.
 struct TotalsBlock: View {
     let document: InvoiceDocument
 
@@ -188,7 +195,7 @@ struct TotalsBlock: View {
                     amountRow(row.label, row.amount)
                 }
                 HStack {
-                    Text("Total")
+                    Text("Total \(document.currencyCode)", comment: "%@ is the invoice's currency code, such as AUD.")
                     Spacer()
                     Text(verbatim: document.total)
                 }

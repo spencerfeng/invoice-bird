@@ -41,7 +41,7 @@ struct InvoiceSendFlow: ViewModifier {
                 switch sheet {
                 case .choose: chooseSheet
                 case .mail: mailSheet
-                case let .share(file): ShareSheet(file: file.url) { completed in
+                case let .share(file): ShareSheet(file: file.url, email: file.isSending ? email : nil) { completed in
                         asksOnClose = file.isSending && completed
                         presented = nil
                     }
@@ -54,7 +54,7 @@ struct InvoiceSendFlow: ViewModifier {
             } message: {
                 Text("""
                 The other app doesn't tell us whether the email went out. \
-                The subject and message were copied, ready to paste.
+                The subject and message were also copied, in case the app didn't add them.
                 """)
             }
             .alert("Couldn't send", isPresented: $mailFailed) {
@@ -130,7 +130,8 @@ struct InvoiceSendFlow: ViewModifier {
         case .choose: .choose
         case .mail: .mail
         case .share:
-            // Other apps can't be pre-filled, so the subject and message are copied, ready to paste.
+            // The message goes with the PDF, which mail apps like Gmail put in the email; it's also copied, for
+            // apps that don't.
             copyMessage()
         }
     }
@@ -139,6 +140,12 @@ struct InvoiceSendFlow: ViewModifier {
         let model = sendModel()
         UIPasteboard.general.string = "\(model.subject)\n\n\(model.body)"
         return shareFile(asSending: true)
+    }
+
+    /// The email's subject and its one-line message, for the share sheet when sending. Read from the model the send
+    /// already made (copying the message made it), so drawing the sheet never makes one.
+    private var email: (subject: String, body: String)? {
+        send.map { ($0.subject, $0.sharedBody) }
     }
 
     private func shareFile(asSending: Bool) -> Presented? {

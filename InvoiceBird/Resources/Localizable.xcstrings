@@ -21,6 +21,17 @@
     "%@ (so far)" : {
 
     },
+    "%@ %@" : {
+      "comment" : "An amount and its currency's code, such as $2,580.00 AUD.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ is a Premium template." : {
 
     },
@@ -229,8 +240,11 @@
     "Amount (excl. tax)" : {
 
     },
-    "Amount due" : {
-
+    "Amount %@" : {
+      "comment" : "The lines' amount column; %@ is the invoice's currency code, such as AUD."
+    },
+    "Amount due %@" : {
+      "comment" : "Above the amount due; %@ is the invoice's currency code, such as AUD."
     },
     "Amounts are" : {
 
@@ -620,35 +634,14 @@
     "Go to Invoices" : {
 
     },
-    "Hello, please find invoice %@ for %@ attached, due %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hello, please find invoice %1$@ for %2$@ attached, due %3$@."
-          }
-        }
-      }
+    "Hello," : {
+
     },
-    "Hi %@ team, please find invoice %@ for %@ attached, due %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hi %1$@ team, please find invoice %2$@ for %3$@ attached, due %4$@."
-          }
-        }
-      }
+    "Hi %@ team," : {
+
     },
-    "Hi %@, please find invoice %@ for %@ attached, due %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hi %1$@, please find invoice %2$@ for %3$@ attached, due %4$@."
-          }
-        }
-      }
+    "Hi %@," : {
+
     },
     "iCloud is full · Saved on this iPhone" : {
 
@@ -965,7 +958,7 @@
     "Open the full PDF" : {
 
     },
-    "Opens the share sheet with the PDF. The subject and message are copied, ready to paste." : {
+    "Opens the share sheet with the PDF and the message. The subject and message are also copied." : {
 
     },
     "Optional" : {
@@ -1041,6 +1034,27 @@
     },
     "Pick one in Settings › Template." : {
 
+    },
+    "please find invoice %@ for %@ attached, due %@." : {
+      "comment" : "After the greeting, on the same line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "please find invoice %1$@ for %2$@ attached, due %3$@."
+          }
+        }
+      }
+    },
+    "Please find invoice %@ for %@ attached, due %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Please find invoice %1$@ for %2$@ attached, due %3$@."
+          }
+        }
+      }
     },
     "Postcode" : {
 
@@ -1323,7 +1337,7 @@
     "The label follows your region: ABN, VAT number, GST number, EIN." : {
 
     },
-    "The other app doesn't tell us whether the email went out. The subject and message were copied, ready to paste." : {
+    "The other app doesn't tell us whether the email went out. The subject and message were also copied, in case the app didn't add them." : {
 
     },
     "The PDF couldn't be made. Check the invoice's lines." : {
@@ -1372,8 +1386,8 @@
     "Today, %@" : {
 
     },
-    "Total" : {
-
+    "Total %@" : {
+      "comment" : "%@ is the invoice's currency code, such as AUD."
     },
     "Total due" : {
 
