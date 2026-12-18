@@ -5,13 +5,12 @@ import SwiftUI
 
 /// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates in a row, a large preview
 /// of the one being looked at (the real first page of a sample invoice), and the accent colour. On the free
-/// plan a card offers Premium, the other templates show ★ Premium, and colours other than Ink ask for it.
+/// plan a card offers Premium and the other templates show ★ Premium; any colour can be chosen on either plan.
 struct TemplatePickerView: View {
     @State private var model: TemplatePickerModel
     @State private var preview: UIImage?
     /// The colour picker's colour: starts on the saved colour, so the picker opens where it was left.
     @State private var custom: Color
-    @State private var askingPremium: String?
     @State private var showingPremium = false
     @State private var saveFailed = false
 
@@ -38,22 +37,6 @@ struct TemplatePickerView: View {
         .navigationTitle("Invoice Template")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: previewKey) { drawPreview() }
-        .alert(
-            Text(verbatim: askingPremium ?? ""),
-            isPresented: Binding { askingPremium != nil } set: {
-                if !$0 {
-                    askingPremium = nil
-                }
-            },
-        ) {
-            Button("See Premium") { showingPremium = true }
-            Button("Not now", role: .cancel) {}
-        } message: {
-            Text("""
-            Classic is black on the free plan. Premium adds accent colours for every template, \
-            plus the 5 other templates, unlimited invoices and iCloud sync.
-            """)
-        }
         .sheet(isPresented: $showingPremium) {
             PremiumSheet(offersTemplateChoice: false)
         }
@@ -76,7 +59,7 @@ struct TemplatePickerView: View {
         EmptyStateCard(
             systemImage: "star.fill",
             title: "Unlock every template",
-            message: "One upgrade unlocks all 6 templates and every colour.",
+            message: "One upgrade unlocks all 6 templates.",
         ) {
             Button("See Premium") { showingPremium = true }
         }
@@ -200,55 +183,37 @@ struct TemplatePickerView: View {
             }
             if model.showsPremiumBanner {
                 Footnote(text: String(
-                    localized: "Classic is free. Premium adds the other 5 templates and accent colours for all 6, Classic included. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." // swiftlint:disable:this line_length
+                    localized: "Classic is free, in any colour. Premium adds the other 5 templates. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." // swiftlint:disable:this line_length
                 ))
                 .padding(.horizontal, -4)
             }
         }
     }
 
-    /// The rainbow circle: the system colour picker (no opacity) on Premium; on the free plan it asks first.
-    @ViewBuilder private var customSwatch: some View {
-        if model.isPremium {
-            ColorPicker(selection: $custom, supportsOpacity: false) {
-                Text("Custom colour")
+    /// The rainbow circle: the system colour picker (no opacity), on either plan.
+    private var customSwatch: some View {
+        ColorPicker(selection: $custom, supportsOpacity: false) {
+            Text("Custom colour")
+        }
+        .labelsHidden()
+        .frame(width: 44, height: 44)
+        .overlay {
+            // A saved custom colour is selected: the ring the presets get.
+            if model.selectsCustom {
+                Circle().strokeBorder(Color.primary, lineWidth: 2).padding(-2)
             }
-            .labelsHidden()
-            .frame(width: 44, height: 44)
-            .overlay {
-                // A saved custom colour is selected: the ring the presets get.
-                if model.selectsCustom {
-                    Circle().strokeBorder(Color.primary, lineWidth: 2).padding(-2)
-                }
-            }
-            // Saved once the picker settles, not on every step of a drag, which also redrew the whole PDF.
-            .task(id: custom.hex) {
-                guard custom.hex != model.selectedAccent.hex else { return }
-                try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled else { return }
-                attempt { try model.chooseCustom(hex: custom.hex) }
-            }
-        } else {
-            Button { askingPremium = String(localized: "Custom colours are Premium") } label: {
-                Circle()
-                    .fill(AngularGradient(
-                        colors: [.red, .yellow, .green, .cyan, .blue, .purple, .red],
-                        center: .center,
-                    ))
-                    .overlay { Circle().fill(.white).padding(11) }
-                    .frame(width: 40, height: 40)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Custom colour"))
+        }
+        // Saved once the picker settles, not on every step of a drag, which also redrew the whole PDF.
+        .task(id: custom.hex) {
+            guard custom.hex != model.selectedAccent.hex else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            attempt { try model.chooseCustom(hex: custom.hex) }
         }
     }
 
     private func tap(_ accent: AccentColor) {
-        attempt {
-            if case let .needsPremium(title) = try model.tap(accent) {
-                askingPremium = title
-            }
-        }
+        attempt { try model.tap(accent) }
     }
 
     private func attempt(_ change: () throws -> Void) {

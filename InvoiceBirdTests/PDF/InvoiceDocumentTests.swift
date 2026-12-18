@@ -125,7 +125,7 @@ struct InvoiceDocumentTests {
         #expect(document.notes == nil)
     }
 
-    @Test func `a sent invoice prints what was frozen, and the free plan freezes Classic in Ink`() throws {
+    @Test func `a sent invoice prints what was frozen, and the free plan freezes Classic in the chosen colour`() throws {
         let store = try emptyStore()
         let (invoice, profile) = boardInvoice(in: store)
         invoice.templateID = "modern"
@@ -137,9 +137,9 @@ struct InvoiceDocumentTests {
         let document = try document(invoice, profile)
 
         #expect(invoice.sentWith?.templateID == "classic")
-        #expect(invoice.sentWith?.accentColor == nil)
+        #expect(invoice.sentWith?.accentColor == "#2457D6")
         #expect(document.template == .classic)
-        #expect(document.accent == .ink)
+        #expect(document.accent == AccentColor.stored("#2457D6"))
         #expect(document.billTo.name == "Northwind Studio")
         #expect(document.billTo.lines.first == "billing@northwind.example")
     }
@@ -162,9 +162,18 @@ struct InvoiceDocumentTests {
         #expect(premium.template == .modern)
         #expect(premium.accent.contrastOnWhite >= 3)
         #expect(premium.accent != .ink)
+    }
 
-        let free = try InvoiceDocument(invoice: invoice, settings: profile, isPremium: false)
-        #expect(free.template == .classic)
-        #expect(free.accent == .ink)
+    @Test func `after a refund a draft prints Classic in its colour, darkened the same`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = boardInvoice(in: store)
+        invoice.templateID = "modern"
+        profile.accentColor = "#FFE066"
+
+        let premium = try InvoiceDocument(invoice: invoice, settings: profile, isPremium: true)
+        let refunded = try InvoiceDocument(invoice: invoice, settings: profile, isPremium: false)
+        #expect(refunded.template == .classic, "the template was Premium's")
+        #expect(refunded.accent == premium.accent, "the colour is free, so it stays")
+        #expect(profile.accentColor == "#FFE066", "nothing chosen is lost")
     }
 }
