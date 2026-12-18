@@ -44,7 +44,9 @@ targets:
     entitlements:
       path: InvoiceBird/InvoiceBird.entitlements
       properties:
-        aps-environment: development
+        aps-environment: $(APS_ENVIRONMENT)
+        # Must match AppModelContainer.cloudKitContainerID. Debug and Release share it (a Debug build uses
+        # CloudKit's development environment, so the data stays apart).
         com.apple.developer.icloud-container-identifiers:
           - iCloud.com.spencerfeng.invoicebird
         com.apple.developer.icloud-services:
@@ -53,7 +55,6 @@ targets:
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.spencerfeng.invoicebird
         PRODUCT_NAME: Invoice Bird
         GENERATE_INFOPLIST_FILE: YES
         # Required: without it the compiler emits no .stringsdata and the string catalog goes stale.
@@ -61,11 +62,21 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        INFOPLIST_KEY_CFBundleDisplayName: Invoice Bird
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+      # A local (Debug) build installs beside the App Store one under its own id, as Loosening Worry does. Its name
+      # starts with Dev, so the Home Screen shows which is which when it cuts the name short.
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.spencerfeng.invoicebird.dev
+          INFOPLIST_KEY_CFBundleDisplayName: Dev Invoice Bird
+          APS_ENVIRONMENT: development
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.spencerfeng.invoicebird
+          INFOPLIST_KEY_CFBundleDisplayName: Invoice Bird
+          APS_ENVIRONMENT: production
 
   InvoiceBirdTests:
     type: bundle.unit-test

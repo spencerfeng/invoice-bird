@@ -8,15 +8,19 @@ struct ProjectConfigurationTests {
         #expect(lines.contains("SWIFT_EMIT_LOC_STRINGS: YES"))
     }
 
-    @Test func `iCloud container is named after the bundle id`() throws {
-        let bundleID = try #require(Bundle.main.bundleIdentifier)
+    @Test func `a Debug build installs beside the App Store one, as Dev Invoice Bird`() {
+        #expect(Bundle.main.bundleIdentifier == "com.spencerfeng.invoicebird.dev")
+        #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String == "Dev Invoice Bird")
+    }
+
+    @Test func `iCloud container is named after the App Store bundle id, for Debug builds too`() throws {
         let entitlementsURL = RepoFile.root.appending(path: "InvoiceBird/InvoiceBird.entitlements")
         let entitlements = try #require(
             NSDictionary(contentsOf: entitlementsURL) as? [String: Any],
             "Run xcodegen generate to write the entitlements",
         )
         let containers = entitlements["com.apple.developer.icloud-container-identifiers"] as? [String]
-        #expect(containers == ["iCloud.\(bundleID)"])
+        #expect(containers == ["iCloud.com.spencerfeng.invoicebird"])
         #expect(entitlements["com.apple.developer.icloud-services"] as? [String] == ["CloudKit"])
         // The free plan's counter lives in iCloud's key-value store (DESIGN.md, Free and Premium).
         #expect(
