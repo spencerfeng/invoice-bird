@@ -21,9 +21,6 @@
     "%@ (so far)" : {
 
     },
-    "%@ is a Premium colour" : {
-
-    },
     "%@ is a Premium template." : {
 
     },
@@ -334,10 +331,7 @@
     "City" : {
 
     },
-    "Classic is black on the free plan. Premium adds accent colours for every template, plus the 5 other templates, unlimited invoices and iCloud sync." : {
-
-    },
-    "Classic is free. Premium adds the other 5 templates and accent colours for all 6, Classic included. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." : {
+    "Classic is free, in any colour. Premium adds the other 5 templates. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." : {
 
     },
     "Client" : {
@@ -413,9 +407,6 @@
 
     },
     "Custom colour" : {
-
-    },
-    "Custom colours are Premium" : {
 
     },
     "Date paid" : {
@@ -792,7 +783,7 @@
     "Marked as Sent automatically when Mail reports it was sent." : {
 
     },
-    "Modern, Minimal, Bold, Elegant and Compact, plus accent colours on every template, Classic included." : {
+    "Modern, Minimal, Bold, Elegant and Compact, alongside Classic." : {
 
     },
     "Month" : {
@@ -910,9 +901,6 @@
     "Northwind Studio" : {
 
     },
-    "Not now" : {
-
-    },
     "Not registered" : {
 
     },
@@ -962,7 +950,7 @@
     "On your invoice" : {
 
     },
-    "One upgrade unlocks all 6 templates and every colour." : {
+    "One upgrade unlocks all 6 templates." : {
 
     },
     "One-time purchase. Price shown in your App Store currency." : {

@@ -1,16 +1,17 @@
 import InvoiceKit
 
-/// Free or Premium (DESIGN.md, Free and Premium): the free plan prints Classic in Ink. This is the one place that
-/// rule lives.
+/// Free or Premium (DESIGN.md, Free and Premium): the free plan prints Classic, in any colour (colours free for
+/// everyone, decided with Spencer, 2026-12-19). This is the one place that rule lives.
 enum Plan {
     /// Live: follows purchases, restores and refunds (``PremiumAccess``).
     @MainActor static var isPremium: Bool {
         PremiumAccess.shared.isPremium
     }
 
-    /// What prints for a chosen template and colour: the choice on Premium, Classic in Ink on the free plan.
+    /// What prints for a chosen template and colour: the choice on Premium; on the free plan Classic, in the chosen
+    /// colour.
     static func printed(_ chosen: InvoiceLook, isPremium: Bool) -> InvoiceLook {
-        isPremium ? chosen : .classicInInk
+        isPremium ? chosen : InvoiceLook(template: .classic, accentColor: chosen.accentColor)
     }
 }
 
@@ -18,8 +19,6 @@ enum Plan {
 struct InvoiceLook: Equatable {
     var template: InvoiceTemplate
     var accentColor: String?
-
-    static let classicInInk = InvoiceLook(template: .classic, accentColor: nil)
 
     var accent: AccentColor {
         AccentColor.stored(accentColor)

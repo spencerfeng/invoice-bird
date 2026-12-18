@@ -71,7 +71,8 @@ struct InvoiceDocument {
         let date = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
         let hasTax = invoice.amountsAre != .noTax
 
-        // A draft prints its choice on Premium and Classic in Ink on the free plan; a sent one prints what froze.
+        // A draft prints its choice on Premium and Classic in its colour on the free plan; a sent one prints what
+        // froze.
         // `override` is the Invoice Template screen's preview of a template and colour not yet chosen.
         let look = override
             ?? sent.map { InvoiceLook(template: InvoiceTemplate(id: $0.templateID), accentColor: $0.accentColor) }

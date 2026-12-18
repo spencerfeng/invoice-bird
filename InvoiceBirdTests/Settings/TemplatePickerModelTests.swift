@@ -17,7 +17,8 @@ struct TemplatePickerModelTests {
         return profile
     }
 
-    @Test func `on the free plan Classic in Ink is chosen, and the other five are marked Premium`() throws {
+    @Test func `on the free plan Classic is chosen, in Ink until a colour is picked, the other five marked Premium`(
+    ) throws {
         let store = try emptyStore()
         let model = TemplatePickerModel(
             settings: profile(in: store),
@@ -56,7 +57,7 @@ struct TemplatePickerModelTests {
         #expect(model.previewNote == nil)
     }
 
-    @Test func `on the free plan a colour other than Ink asks for Premium, and nothing changes`() throws {
+    @Test func `on the free plan any colour can be chosen, custom too, saved at once for Classic`() throws {
         let store = try emptyStore()
         let settings = profile(in: store)
         let model = TemplatePickerModel(
@@ -68,11 +69,15 @@ struct TemplatePickerModelTests {
         )
         let blue = try #require(AccentColor.presets.first { $0.name == "Blue" })
 
-        #expect(try model.tap(blue) == .needsPremium(title: "Blue is a Premium colour"))
-        #expect(try model.tap(.ink) == nil)
-        #expect(try model.chooseCustom(hex: "#FF6600") == .needsPremium(title: "Custom colours are Premium"))
-        #expect(settings.accentColor == nil)
-        #expect(model.selectedAccent == .ink)
+        try model.tap(blue)
+        #expect(settings.accentColor == blue.hex)
+        #expect(model.selectedAccent == blue)
+        try model.chooseCustom(hex: "#FF6600")
+        #expect(settings.accentColor == "#FF6600")
+        #expect(model.selectsCustom)
+        try model.tap(.ink)
+        #expect(settings.accentColor == nil, "Ink is stored as none")
+        #expect(model.chosen == .classic, "the templates are still Premium")
     }
 
     @Test func `on Premium every template and colour can be chosen, saved at once for new invoices`() throws {
@@ -94,7 +99,7 @@ struct TemplatePickerModelTests {
         #expect(model.previewNote == nil)
 
         let plum = try #require(AccentColor.presets.first { $0.name == "Plum" })
-        #expect(try model.tap(plum) == nil)
+        try model.tap(plum)
         #expect(settings.accentColor == plum.hex)
         #expect(model.selectedAccent == plum)
 
@@ -147,7 +152,7 @@ struct TemplatePickerModelTests {
 
         let document = try #require(free.previewDocument)
         #expect(document.template == .modern)
-        #expect(document.accent == .ink, "colours are Premium, so the free preview stays in Ink")
+        #expect(document.accent == AccentColor.stored("#2457D6"), "colours are free, so the preview is in yours")
         #expect(document.business.name == "Feng Design Studio")
         #expect(document.title == "TAX INVOICE")
         #expect(document.billTo.name == "Northwind Studio")

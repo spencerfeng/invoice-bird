@@ -4,8 +4,8 @@ import Observation
 import SwiftData
 
 /// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates, a large preview and the
-/// accent colour. On the free plan Classic in Ink is what prints: the other templates can be previewed but not
-/// chosen, and any other colour asks for Premium. On Premium every choice is saved at once, for new invoices.
+/// accent colour. On the free plan Classic is what prints: the other templates can be previewed but not chosen.
+/// Any colour can be chosen on either plan (decided with Spencer, 2026-12-19), saved at once for new invoices.
 @Observable
 @MainActor
 final class TemplatePickerModel {
@@ -20,12 +20,6 @@ final class TemplatePickerModel {
         var id: InvoiceTemplate {
             template
         }
-    }
-
-    /// What a colour tap leads to when it can't be used.
-    enum Outcome: Equatable {
-        /// "Blue is a Premium colour", with See Premium / Not now.
-        case needsPremium(title: String)
     }
 
     /// The template the large preview shows: the chosen one, or a Premium one being looked at.
@@ -71,7 +65,7 @@ final class TemplatePickerModel {
         settings.printedLook(isPremium: isPremium).template
     }
 
-    /// Ink on the free plan; the saved colour on Premium.
+    /// The saved colour, on either plan.
     var selectedAccent: AccentColor {
         settings.printedLook(isPremium: isPremium).accent
     }
@@ -90,7 +84,7 @@ final class TemplatePickerModel {
     // MARK: Preview
 
     /// The large preview: a sample invoice from the business to Northwind Studio, in the template being looked
-    /// at and the colour that would print with it (Ink on the free plan). Nil if it can't be made.
+    /// at and the saved colour. Nil if it can't be made.
     var previewDocument: InvoiceDocument? {
         let look = InvoiceLook(
             template: previewing,
@@ -149,28 +143,17 @@ final class TemplatePickerModel {
         try tap(previewing)
     }
 
-    /// A preset swatch: chosen on Premium (Ink stored as none); on the free plan only Ink, the rest ask.
-    @discardableResult
-    func tap(_ accent: AccentColor) throws -> Outcome? {
-        guard isPremium else {
-            guard accent == .ink else {
-                return .needsPremium(title: String(localized: "\(accent.name ?? "") is a Premium colour"))
-            }
-            return nil
-        }
+    /// A preset swatch, on either plan (Ink stored as none).
+    func tap(_ accent: AccentColor) throws {
         settings.accentColor = accent == .ink ? nil : accent.hex
         try context.saveOrRollback()
-        return nil
     }
 
-    /// The rainbow circle's colour picker.
-    @discardableResult
-    func chooseCustom(hex: String) throws -> Outcome? {
-        guard isPremium else { return .needsPremium(title: String(localized: "Custom colours are Premium")) }
+    /// The rainbow circle's colour picker, on either plan.
+    func chooseCustom(hex: String) throws {
         // An unreadable colour changes nothing, rather than falling back to Ink.
-        guard let colour = AccentColor(hex: hex) else { return nil }
+        guard let colour = AccentColor(hex: hex) else { return }
         settings.accentColor = colour.hex
         try context.saveOrRollback()
-        return nil
     }
 }

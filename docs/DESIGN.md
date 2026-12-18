@@ -35,7 +35,7 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 | TaxSettings | Settings > Tax |
 | RateEdit, RateEditDark | Edit tax rate |
 | RateEditCA | New rate with two parts |
-| TemplatePicker, TemplatePickerDark | Template and accent colour, free user |
+| TemplatePicker, TemplatePickerDark | Template and accent colour, free user (its Ink-only colour row predates colours being free, 2026-12-19) |
 | TemplatePickerPremium | Template and accent colour, Premium user |
 | Premium, PremiumDark | Premium screen |
 | PremiumLimit | Premium screen after the free monthly limit |
@@ -118,8 +118,8 @@ Every property optional or defaulted, every relationship optional, no unique con
 ## Free and Premium
 
 - **Premium:** one non-consumable purchase, StoreKit 2 directly (no RevenueCat), US$19.99 (A$29.99), no subscription, no Family Sharing. Restore Purchases in Settings and on the Premium screen. Always show StoreKit's `displayPrice`.
-- Premium unlocks unlimited invoices, the 5 extra templates, accent colours on every template (Classic included), and iCloud sync and backup. Templates are never sold one by one. UI says "Premium", never "Paid".
-- **Free:** Classic template in black, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting or voiding never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
+- Premium unlocks unlimited invoices, the 5 extra templates, and iCloud sync and backup. Accent colours, custom ones included, are free on both plans (decided with Spencer, 2026-12-19; they were Premium). Templates are never sold one by one. UI says "Premium", never "Paid".
+- **Free:** Classic template in any colour, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting or voiding never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
 - The Premium screen opens from Settings, the template picker, and New invoice past the limit (limit version with "You've used your 2 free invoices for December."). It is never shown during setup.
 - Premium state: `Transaction.currentEntitlements` at launch (with a cached flag for a fast start) plus `Transaction.updates`. It follows the user to a new iPhone and goes away on refund (switch to local-only and keep all data).
 - After purchase or restore: a one-time You're Premium screen. Afterwards Premium is quiet: no counter, no Premium badges, no upsells, no badge anywhere else.
@@ -228,15 +228,15 @@ Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in t
 ### Template and colour [TemplatePicker, TemplatePickerPremium]
 
 - Templates: Classic (free), Modern, Minimal, Bold, Elegant, Compact (★ Premium). Large preview of the selected template.
-- Free users: a card like the app's other hints (decided with Spencer, 2026-12-18), with a star in a soft accent circle, "Unlock every template", "One upgrade unlocks all 6 templates and every colour." and a See Premium link; no ✕. Premium templates can be previewed but not chosen.
+- Free users: a card like the app's other hints (decided with Spencer, 2026-12-18), with a star in a soft accent circle, "Unlock every template", "One upgrade unlocks all 6 templates." and a See Premium link; no ✕. Premium templates can be previewed but not chosen.
 - Accent colour: 5 preset swatches plus a rainbow custom circle that opens SwiftUI `ColorPicker` (no opacity). No box around the swatches.
-- Free users on Classic see the swatches with Ink selected; tapping another colour shows the alert "<Colour> is a Premium colour" with See Premium / Not now.
+- Any colour can be chosen on either plan (decided with Spencer, 2026-12-19), saved at once; on the free plan it prints on Classic. The footnote: "Classic is free, in any colour. Premium adds the other 5 templates. …"
 - Colours with contrast under 3:1 on white are darkened on the PDF for text and rules.
 - The template and colour are frozen on sent invoices.
 
 ### Premium [Premium, PremiumLimit, PremiumThanks]
 
-- Premium: "Invoice Bird Premium", "Everything, with one purchase. No subscription." Benefits: Unlimited invoices ("Create as many as you need. Free includes 2 new invoices a month."), All 6 templates (plus accent colours on every template, Classic included), iCloud sync and backup ("Your invoices and clients on all your Apple devices, and safe if you change phones."). Main button with displayPrice (falls back to "Get Premium"). "One-time purchase. Price shown in your App Store currency." Restore Purchases.
+- Premium: "Invoice Bird Premium", "Everything, with one purchase. No subscription." Benefits: Unlimited invoices ("Create as many as you need. Free includes 2 new invoices a month."), All 6 templates ("Modern, Minimal, Bold, Elegant and Compact, alongside Classic."), iCloud sync and backup ("Your invoices and clients on all your Apple devices, and safe if you change phones."). Main button with displayPrice (falls back to "Get Premium"). "One-time purchase. Price shown in your App Store currency." Restore Purchases.
 - PremiumLimit: the same, headed "You've used your 2 free invoices for December."
 - You're Premium: "Now unlocked" list (Unlimited invoices, All 6 templates with Choose, iCloud sync and backup with live status), Done. "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." Versions for Restore and for iCloud turned off: with iCloud off, the iCloud sync row says why ("Off · Saved on this iPhone", "Not signed in to iCloud · Saved on this iPhone"); the rest of the screen stays the same.
 

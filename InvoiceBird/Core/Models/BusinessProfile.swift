@@ -53,7 +53,7 @@ extension SchemaV1 {
 
         /// The PDF template for new invoices: "classic", "modern", "minimal", "bold", "elegant" or "compact".
         var templateID: String = "classic"
-        /// Hex colour for the PDF accent, e.g. "#0F766E". Nil is Ink, the free plan's black.
+        /// Hex colour for the PDF accent, e.g. "#0F766E". Nil is Ink (black).
         var accentColor: String?
         /// Remembered choice from the Send sheet. Nil asks each time.
         var sendMethod: SendMethod?
