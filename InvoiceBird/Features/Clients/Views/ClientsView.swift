@@ -29,9 +29,7 @@ struct ClientsView: View {
                     list
                 }
             }
-            .screenTitle("Clients") {
-                AddButton(title: "New client") { editing = .new }
-            }
+            .screenTitle("Clients", plusLabel: "New client") { editing = .new }
             .navigationDestination(for: Client.self) { client in
                 ClientDetailView(client: client, settings: business, onDelete: delete)
             }

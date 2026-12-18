@@ -5,7 +5,6 @@ import SwiftUI
 struct PDFViewerSheet: View {
     let pdf: RenderedPDF
     let title: String
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -14,14 +13,12 @@ struct PDFViewerSheet: View {
                 .background(Theme.field)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
+                .closeButtonInBar()
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark", role: .cancel) { dismiss() }
-                            .tint(.primary)
-                    }
                     if let file = pdf.file {
                         ToolbarItem(placement: .primaryAction) {
                             ShareLink(item: file)
+                                .barButtonColour()
                         }
                     }
                 }

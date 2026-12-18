@@ -31,10 +31,20 @@
                     }
                 }
                 .navigationTitle("Controls")
-                .editAndMore(onEdit: {}, more: {
-                    Button("Mark as sent") {}
-                    Button("Void invoice", role: .destructive) { confirmingVoid = true }
-                })
+                // Bar buttons are the system's: separate glass for Edit and ⋯, as on an invoice.
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Edit") {}.barButtonColour() }
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button("Mark as sent") {}
+                            Button("Void invoice", role: .destructive) { confirmingVoid = true }
+                        } label: {
+                            Label("More actions", systemImage: "ellipsis")
+                        }
+                        .barButtonColour()
+                    }
+                }
                 .confirmDestructive(
                     "Void invoice",
                     isPresented: $confirmingVoid,

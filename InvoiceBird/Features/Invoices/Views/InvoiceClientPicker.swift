@@ -70,12 +70,7 @@ struct InvoiceClientPicker: View {
             )
             .navigationTitle("Bill to")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark", role: .cancel) { dismiss() }
-                        .tint(.primary)
-                }
-            }
+            .closeButtonInBar()
         }
         .sheet(isPresented: $addingClient) {
             ClientEditView(target: .new, context: context, businessCountry: businessCountry) { client in

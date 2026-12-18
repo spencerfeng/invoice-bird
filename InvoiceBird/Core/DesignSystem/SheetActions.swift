@@ -12,22 +12,12 @@ extension View {
         toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", systemImage: "xmark", role: .cancel, action: onCancel)
-                    .tint(.primary)
+                    .barButtonColour()
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(confirmTitle, systemImage: "checkmark", role: .confirm, action: onConfirm)
                     .buttonStyle(.glassProminent)
                     .disabled(!canConfirm)
-            }
-        }
-    }
-
-    /// Edit and ⋯ sharing one glass capsule in the bar, as on the invoice detail screen.
-    func editAndMore(onEdit: @escaping () -> Void, @ViewBuilder more: @escaping () -> some View) -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Edit", action: onEdit)
-                Menu("More", systemImage: "ellipsis", content: more)
             }
         }
     }

@@ -14,12 +14,13 @@ struct PremiumSheet: View {
         NavigationStack {
             Group {
                 if let welcome = access.welcome {
+                    // Done at the bottom closes it; no ✕.
                     PremiumThanksView(welcome: welcome, offersTemplateChoice: offersTemplateChoice)
+                        .toolbarVisibility(.hidden, for: .navigationBar)
                 } else {
                     PremiumView(access: access, limitNote: limitNote)
                 }
             }
-            .toolbarVisibility(.hidden, for: .navigationBar)
         }
         // Sync turning on with a purchase would close the sheet before You're Premium is seen.
         .holdsStore()
