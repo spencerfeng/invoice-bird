@@ -58,6 +58,47 @@ struct CollectedCardTests {
         #expect(collected.bars.first { $0.label == "Feb" }?.year == nil)
     }
 
+    @Test func `home's glance shows the newest 12 months and says which they are`() throws {
+        let store = try emptyStore()
+        let collected = try card([
+            paid(100, on: day(2025, 1, 5), in: store),
+            paid(3150, on: day(2026, 12, 2), in: store),
+        ])
+        #expect(collected.newestBars.map(\.spokenMonth).first == "January 2026")
+        #expect(collected.newestBars.map(\.spokenMonth).last == "December 2026")
+        #expect(collected.newestBars.count == 12)
+        #expect(collected.glanceCaption == "Last 12 months")
+
+        let lastYearOnly = try card([paid(100, on: day(2025, 3, 2), in: store)])
+        #expect(lastYearOnly.glanceCaption == "No payments in the last 12 months")
+        let draft = paid(500, on: day(2026, 12, 3), in: store)
+        draft.paidAt = nil
+        draft.sentAt = nil
+        #expect(try card([draft]).glanceCaption == "No payments yet")
+    }
+
+    @Test func `the Collected screen lists every month, newest first, in whole money`() throws {
+        let store = try emptyStore()
+        let collected = try card([
+            paid(40680, on: day(2026, 3, 10), in: store),
+            paid(3150, on: day(2026, 12, 2), in: store),
+        ])
+        let months = collected.months
+        #expect(months.count == collected.bars.count)
+        #expect(months.first == .init(name: "December 2026", amount: "$3,150", isCurrent: true, hasPayments: true))
+        #expect(months[1] == .init(name: "November 2026", amount: "$0", isCurrent: false, hasPayments: false))
+        #expect(months.first { $0.name == "March 2026" }?.amount == "$40,680")
+    }
+
+    @Test func `until anything is paid the Collected screen has no months to list`() throws {
+        let store = try emptyStore()
+        let draft = paid(500, on: day(2026, 12, 3), in: store)
+        draft.paidAt = nil
+        draft.sentAt = nil
+        #expect(try card([draft]).months.isEmpty)
+        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)]).months.count == 24, "paid long ago: listed")
+    }
+
     @Test func `only paid invoices count: marked unpaid or void leaves the total, archived clients' still count`(
     ) throws {
         let store = try emptyStore()

@@ -2,8 +2,9 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Home (board Invoices): + for a new invoice, the summary card (Collected with its chart, then Outstanding,
-/// Overdue and Drafts), the status chips, search, and the invoices, newest first. Tap one for its screen.
+/// Home (board Invoices): + for a new invoice, search in the bar (pulled down from under the title, as in Mail), the
+/// summary card (Collected's glance, then Outstanding, Overdue and Drafts), the status chips and the invoices, newest
+/// first. Tap one for its screen, or Collected for the full chart.
 struct InvoicesView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
@@ -42,6 +43,11 @@ struct InvoicesView: View {
                     InvoiceDetailView(invoice: invoice, settings: settings, context: context)
                 }
             }
+            .navigationDestination(for: CollectedRoute.self) { _ in
+                if let collected {
+                    CollectedView(card: collected)
+                }
+            }
         }
         .task {
             if navigation?.takeNewInvoiceRequest() == true, profiles.current != nil {
@@ -75,25 +81,23 @@ struct InvoicesView: View {
         }
     }
 
+    /// What came in each month, in the business's currency: home's glance and the Collected screen.
+    private var collected: CollectedCard? {
+        profiles.current.flatMap { profile in
+            CollectedCard(invoices: invoices, currencyCode: profile.currencyCode, today: today, calendar: .current)
+        }
+    }
+
     private var list: some View {
         let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: today, calendar: .current)
         return List {
             TilesCard(
                 tiles: list.tiles(yourCurrency: profiles.current.flatMap { Currency(code: $0.currencyCode) }),
-                collected: profiles.current.flatMap { profile in
-                    CollectedCard(
-                        invoices: invoices,
-                        currencyCode: profile.currencyCode,
-                        today: today,
-                        calendar: .current,
-                    )
-                },
+                collected: collected,
             )
-            .cardListRow(top: 4, bottom: 8)
+            .cardListRow(top: 4, bottom: 6)
             FilterChips(selection: $filter)
-                .cardListRow(top: 8, bottom: 2)
-            SearchField(text: $search, label: "Search invoices", prompt: "Search client or number")
-                .cardListRow(top: 6, bottom: 6)
+                .cardListRow(top: 6, bottom: 4)
             if list.rows.isEmpty {
                 Group {
                     if search.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -115,20 +119,28 @@ struct InvoicesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Search client or number")
+        // Names and invoice numbers: nothing to correct or capitalise.
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
     }
 }
 
-/// The summary card (board Invoices): Collected with its chart, then Outstanding, Overdue (in the Overdue colour) and
-/// Drafts.
+/// The summary card (board Invoices): Collected's glance, which opens the Collected screen, then Outstanding, Overdue
+/// (in the Overdue colour) and Drafts.
 private struct TilesCard: View {
     let tiles: InvoiceList.Tiles
     let collected: CollectedCard?
 
     var body: some View {
         Card(cornerRadius: 22) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 if let collected {
-                    CollectedChart(card: collected)
+                    NavigationLink(value: CollectedRoute()) {
+                        CollectedGlance(card: collected)
+                    }
+                    .buttonStyle(.plain)
+                    .navigationLinkIndicatorVisibility(.hidden)
                 }
                 HStack(alignment: .top, spacing: 8) {
                     tile("Outstanding", tiles.outstanding, color: .primary)
@@ -140,7 +152,7 @@ private struct TilesCard: View {
                     tile("Drafts", tiles.drafts, color: .primary)
                 }
             }
-            .padding(Theme.rowPadding + 4)
+            .padding(Theme.rowPadding)
         }
     }
 

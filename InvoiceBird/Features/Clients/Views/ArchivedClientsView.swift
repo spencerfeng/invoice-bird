@@ -21,8 +21,11 @@ struct ArchivedClientsView: View {
                     try row.client.perform(action, in: context)
                 }
             }
-            Footnote(text: String(localized: "Swipe left to unarchive. Their invoices are kept either way."))
-                .cardListRow(top: 8, bottom: 24)
+            // Only with clients to swipe: once the last is unarchived the screen shows its empty view alone.
+            if !archived.isEmpty {
+                Footnote(text: String(localized: "Swipe left to unarchive. Their invoices are kept either way."))
+                    .cardListRow(top: 8, bottom: 24)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

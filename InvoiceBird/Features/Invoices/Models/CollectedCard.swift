@@ -23,6 +23,18 @@ struct CollectedCard {
         }
     }
 
+    /// A month on the Collected screen: "December 2026", "$3,150" ("$0" for a month with nothing in).
+    struct MonthRow: Identifiable, Equatable {
+        let name: String
+        let amount: String
+        let isCurrent: Bool
+        let hasPayments: Bool
+
+        var id: String {
+            name
+        }
+    }
+
     let bars: [Bar]
     private let income: CollectedIncome
     private let currency: Currency
@@ -108,9 +120,43 @@ struct CollectedCard {
     /// Over the chart when the 12 months ending with bar `index` have nothing in: "No payments yet" until anything
     /// is paid in this currency, then "No payments in these months".
     func emptyNote(endingWith index: Int) -> String? {
-        guard income.window(endingWith: index).months.allSatisfy({ $0.total.amount == 0 }) else { return nil }
-        let everPaid = income.months.contains { $0.total.amount != 0 } || income.leavesOutOtherCurrencies
+        guard hasNoPayments(endingWith: index) else { return nil }
         return everPaid ? String(localized: "No payments in these months") : String(localized: "No payments yet")
+    }
+
+    /// Home's glance: the newest 12 bars, this month last.
+    var newestBars: ArraySlice<Bar> {
+        bars.suffix(CollectedIncome.visibleMonths)
+    }
+
+    /// Under the glance's headline: "Last 12 months", or why its bars are flat.
+    var glanceCaption: String {
+        guard hasNoPayments(endingWith: lastIndex) else { return String(localized: "Last 12 months") }
+        return everPaid ? String(localized: "No payments in the last 12 months") : String(localized: "No payments yet")
+    }
+
+    /// The Collected screen's list: every month the chart has, newest first; none until anything is paid, as
+    /// the chart already says "No payments yet".
+    var months: [MonthRow] {
+        guard everPaid else { return [] }
+        let name = Date.FormatStyle(locale: locale, calendar: calendar).month(.wide).year(.defaultDigits)
+        return income.months.reversed().map { month in
+            MonthRow(
+                name: month.start.formatted(name),
+                amount: Self.whole(month.total, locale: locale),
+                isCurrent: month.isCurrent,
+                hasPayments: month.total.amount != 0,
+            )
+        }
+    }
+
+    private func hasNoPayments(endingWith index: Int) -> Bool {
+        income.window(endingWith: index).months.allSatisfy { $0.total.amount == 0 }
+    }
+
+    /// Anything ever paid in this currency, or in another one the totals leave out.
+    private var everPaid: Bool {
+        income.months.contains { $0.total.amount != 0 } || income.leavesOutOtherCurrencies
     }
 
     /// Said under the chart when invoices in other currencies aren't in it.
