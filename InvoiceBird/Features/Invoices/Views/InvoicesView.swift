@@ -98,7 +98,7 @@ struct InvoicesView: View {
             if list.rows.isEmpty {
                 Group {
                     if search.trimmingCharacters(in: .whitespaces).isEmpty {
-                        ContentUnavailableView(filter.emptyTitle, systemImage: "doc.text")
+                        EmptyStateCard(title: filter.emptyTitle, message: filter.emptyMessage)
                     } else {
                         ContentUnavailableView.search(text: search)
                     }
@@ -189,13 +189,23 @@ private struct FilterChips: View {
 }
 
 extension InvoiceFilter {
-    /// What an empty chip says when nothing is being searched.
+    /// What an empty filter says when nothing is being searched, under the tiles and chips (``EmptyStateCard``).
     var emptyTitle: LocalizedStringKey {
         switch self {
         case .all: "No invoices yet"
         case .draft: "No drafts"
         case .unpaid: "Nothing unpaid"
         case .paid: "No paid invoices yet"
+        }
+    }
+
+    /// The line under it: what the filter would show.
+    var emptyMessage: LocalizedStringKey {
+        switch self {
+        case .all: "Tap + to make your first invoice."
+        case .draft: "Invoices you haven't sent yet show here."
+        case .unpaid: "Sent invoices waiting to be paid show here."
+        case .paid: "Invoices you mark paid show here."
         }
     }
 
