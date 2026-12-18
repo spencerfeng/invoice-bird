@@ -53,8 +53,7 @@ struct InvoiceSendFlow: ViewModifier {
                 Button("Not yet", role: .cancel) {}
             } message: {
                 Text("""
-                The other app doesn't tell us whether the email went out. \
-                The subject and message were also copied, in case the app didn't add them.
+                The other app doesn't tell us whether the email went out.
                 """)
             }
             .alert("Couldn't send", isPresented: $mailFailed) {
@@ -130,15 +129,14 @@ struct InvoiceSendFlow: ViewModifier {
         case .choose: .choose
         case .mail: .mail
         case .share:
-            // The message goes with the PDF, which mail apps like Gmail put in the email; it's also copied, for
-            // apps that don't.
-            copyMessage()
+            // The PDF and message go to the app; the client's address is copied, for its To field.
+            copyForOtherApp()
         }
     }
 
-    private func copyMessage() -> Presented? {
+    private func copyForOtherApp() -> Presented? {
         let model = sendModel()
-        UIPasteboard.general.string = "\(model.subject)\n\n\(model.body)"
+        UIPasteboard.general.string = model.copiedText
         return shareFile(asSending: true)
     }
 
