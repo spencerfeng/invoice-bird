@@ -38,15 +38,13 @@ struct InvoiceEditorView: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         SectionCaption(text: String(localized: "Amounts are"))
-                        SegmentedChoice(
-                            title: String(localized: "Amounts are"),
-                            selection: $model.amountsAre,
-                            options: [
-                                (.exclusive, String(localized: "Exclusive")),
-                                (.inclusive, String(localized: "Inclusive")),
-                                (.noTax, String(localized: "No tax")),
-                            ],
-                        )
+                        // The system's segmented control (decided with Spencer, 2026-12-19).
+                        Picker("Amounts are", selection: $model.amountsAre) {
+                            Text("Exclusive").tag(AmountsAre.exclusive)
+                            Text("Inclusive").tag(AmountsAre.inclusive)
+                            Text("No tax").tag(AmountsAre.noTax)
+                        }
+                        .pickerStyle(.segmented)
                     }
                     items
                     totals

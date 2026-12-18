@@ -37,14 +37,12 @@ struct TaxStepView: View {
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         SectionCaption(text: String(localized: "Your prices are usually"))
-                        SegmentedChoice(
-                            title: String(localized: "Your prices are usually"),
-                            selection: $model.amountsAre,
-                            options: [
-                                (AmountsAre.exclusive, model.tax.pricesPlusLabel),
-                                (AmountsAre.inclusive, model.tax.pricesIncludingLabel),
-                            ],
-                        )
+                        // The system's segmented control (decided with Spencer, 2026-12-19).
+                        Picker("Your prices are usually", selection: $model.amountsAre) {
+                            Text(verbatim: model.tax.pricesPlusLabel).tag(AmountsAre.exclusive)
+                            Text(verbatim: model.tax.pricesIncludingLabel).tag(AmountsAre.inclusive)
+                        }
+                        .pickerStyle(.segmented)
                     }
                     rates
                 }

@@ -87,6 +87,8 @@ Look (2026-12-13, after Spencer compared the build with the boards): the setup s
 
 Replaced (2026-12-18): setup's back circle and page dots moved into a system bar (Back and `SetupPageDots`); the done screen has no bar. See phase 4.
 
+Changed 2026-12-19: "Your prices are usually" uses the system's segmented control (see phase 7).
+
 ## Phase 6: Clients (S) — ✅ built 2026-12-13, checked on a device \[Clients, ClientEdit\]
 
 0. [x] Turn the Debug `DebugAlwaysShowSetup` switch's default off (InvoiceBirdApp), so the app opens to the tabs with its data.
@@ -116,6 +118,8 @@ Notes: tested first: InvoiceKit `InvoiceTemplate`, `PaymentTerms` (due date, "Ne
 Decided (Spencer, 2026-12-14): QuickBooks' wording on lines. "Unit price" is called Rate, and the item sheet's tax section is headed with the country's tax word (GST, VAT, Sales tax, Tax) instead of "Tax rate", as QuickBooks Australia heads its tax column "GST". The Unit field is gone, from the sheet and from the data model: `LineItem.unit` was removed from `SchemaV1` in place. Until the first App Store release, `SchemaV1` may change in place like this (dev installs must then be deleted, since their stores no longer match); from the release on, every change adds a new schema version and a migration stage. The iCloud development environment was reset after this change, so its schema has no `unit` field.
 
 Decided after review (Spencer, 2026-12-14): "You're all set" now has Create my first invoice (main button, opens the editor on Invoices) and Go to Invoices, as on the board. A business that isn't registered can still switch Amounts are; new invoices just start on No tax. A client added from the Bill to picker is kept even if the invoice is then closed with ✕: the client is real. The Rate field shows the currency symbol in front of a plain number; numbers come back for editing without thousands separators, and typed numbers may use Indian grouping ("1,50,000"). A line whose tax rate was archived keeps it, listed as "(archived)". Recent items skip void invoices. On No-tax invoices the item sheet's amount row says "Amount". The Premium note just says "Modern is a Premium template." (Settings › Template comes in phase 10).
+
+Changed with Spencer (2026-12-19), after seeing both rendered: Amounts are here and "Your prices are usually" in setup's Tax step (phase 5) use the system's segmented control instead of `SegmentedChoice`, drawn to match the boards, which is gone: its look follows iOS, it slides and drags, and VoiceOver reads the position. Like the system's own, it keeps its size at large text sizes (checked up to the largest), and holding a segment shows its label enlarged.
 
 ## Phase 8: Invoice list and detail (M) — ✅ built 2026-12-14, checked on a device 2026-12-18 \[Invoices, InvoiceDetail\]
 

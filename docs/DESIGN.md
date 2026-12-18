@@ -69,6 +69,7 @@ Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this 
 - **Main action:** one per screen, a full-width 54 pt accent capsule with a bold label in the on-accent colour (as on the boards: a flat fill, not glass). Disabled, it turns flat line-grey with a grey label.
 - **Second action:** the same capsule as a card (white, 1 pt line-colour border) with the regular label colour, as on the OnboardDone board. A destructive one has a red label and always asks for confirmation (action sheet, destructive option first).
 - **In list rows:** actions have no background, just an accent label (red if destructive). Rows that push a screen show a chevron. Rows with a pull-down menu show ↕ (SwiftUI `Picker` with `.menu`).
+- **Choosing one of two or three options in place** (Amounts are, Your prices are usually): the system's segmented control, `Picker` with `.segmented` (decided with Spencer, 2026-12-19, replacing one drawn to match the boards). Its look follows iOS; like the system's own it keeps its size at large text sizes, and holding a segment shows its label enlarged.
 - Never: a white destructive button, a placeholder that looks like a number (no "–%"), copy that says something the app doesn't do.
 
 ## Saving and validation
@@ -139,7 +140,7 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 
 1. **Welcome** [Onboarding]: "Invoices done in a minute." Three perks: "Add your clients and items", "Make a PDF invoice on your iPhone", "Email it, then mark it paid when the money arrives". Main button Get started.
 2. **Your business** [OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError]: "This appears at the top of every invoice. You can change it later in Settings." Logo (optional, Add opens the Adjust logo sheet), Name (required), Email (optional), Country (from the iPhone region, tap to change [OnboardCountry]: "From your iPhone's region" first, then All countries with search), Currency (from the country). Invoice numbers: Prefix (default "INV-", can be blank) and Next number (default 0001, digits only, leading zeros kept) with a live preview, so people switching from another app can continue their sequence. No address in setup. Main button Continue saves.
-3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax segmented control. Your rates: Name (pre-filled tax word) and Rate % (empty), "Add another rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish setup saves.
+3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax in the system's segmented control (the board's drawn one replaced, see Buttons and controls). Your rates: Name (pre-filled tax word) and Rate % (empty), "Add another rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish setup saves.
 4. **You're all set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Currency, First invoice, Tax). Main button Create my first invoice; second button Go to Invoices.
 
 ### Invoices (home) [Invoices]
@@ -158,7 +159,7 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 - Bill to: client row (initials, name, email, chevron) opening the client picker (archived clients hidden; New client inline).
 - Number (editable, duplicate warning), Issue date, Due ("Net 14 · 21 Dec 2026", from Payment terms, editable).
 - Template ↕: "Default (Classic)" or any template for this invoice only. Free users can pick Classic only; Premium templates show ★ and a See Premium note.
-- Amounts are: Exclusive / Inclusive / No tax segmented control.
+- Amounts are: Exclusive / Inclusive / No tax, in the system's segmented control (see Buttons and controls).
 - Items: rows with description, "1 × $1,800.00 · GST 10%" (or "GST free"), amount; reorder and delete; "+ Add item".
 - Totals: Subtotal, one row per rate ("GST 10%" $180.00, "GST free 0%" $0.00; inclusive invoices say "Includes GST 10%"), Total due. The sample invoice is Australian: one line at GST 10%, one GST free.
 - Notes (default text e.g. "Thanks for your business. Payment by bank transfer.").
