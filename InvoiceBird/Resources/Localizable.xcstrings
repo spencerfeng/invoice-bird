@@ -717,6 +717,15 @@
     "Invoices done in a minute." : {
 
     },
+    "Invoices for %@ will show here." : {
+
+    },
+    "Invoices you haven't sent yet show here." : {
+
+    },
+    "Invoices you mark paid show here." : {
+
+    },
     "Issue date" : {
 
     },
@@ -860,9 +869,6 @@
 
     },
     "No invoices" : {
-
-    },
-    "No invoices for this client yet." : {
 
     },
     "No invoices yet" : {
@@ -1175,6 +1181,9 @@
 
     },
     "Sent · due %@" : {
+
+    },
+    "Sent invoices waiting to be paid show here." : {
 
     },
     "Set Up" : {

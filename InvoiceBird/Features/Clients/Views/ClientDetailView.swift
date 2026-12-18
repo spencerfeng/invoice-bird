@@ -52,7 +52,7 @@ struct ClientDetailView: View {
                     .cardListRow()
                 }
                 if invoices.rows.isEmpty {
-                    Footnote(text: String(localized: "No invoices for this client yet."))
+                    EmptyStateCard(title: "No invoices yet", message: "Invoices for \(client.name) will show here.")
                         .cardListRow()
                 }
             } header: {
@@ -95,9 +95,13 @@ struct ClientDetailView: View {
 }
 
 #if DEBUG
-    @MainActor private func previewClient() -> some View {
+    @MainActor private func previewClient(named name: String = "Harbor & Pine") -> some View {
         let context = AppModelContainer.preview.mainContext
-        let client = (try? context.fetch(Client.active).first { $0.name == "Harbor & Pine" }) ?? Client(name: "Preview")
+        let client = (try? context.fetch(Client.active).first { $0.name == name }) ?? {
+            let new = Client(name: name)
+            context.insert(new)
+            return new
+        }()
         let settings = try? BusinessProfile.current(in: context)
         return NavigationStack {
             ClientDetailView(client: client, settings: settings)
@@ -116,6 +120,15 @@ struct ClientDetailView: View {
 
     #Preview("Client, dark") {
         previewClient()
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Client, no invoices") {
+        previewClient(named: "Fernleaf Studio")
+    }
+
+    #Preview("Client, no invoices, dark") {
+        previewClient(named: "Fernleaf Studio")
             .preferredColorScheme(.dark)
     }
 #endif
