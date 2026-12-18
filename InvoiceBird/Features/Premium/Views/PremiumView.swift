@@ -68,7 +68,7 @@ struct PremiumView: View {
 
     /// "You've used your 2 free invoices for December." in bold, then when they come back, on a soft accent card.
     private func limitCard(_ note: PremiumLimitNote) -> some View {
-        (Text(verbatim: note.title).bold() + Text(verbatim: " ") + Text(verbatim: note.detail))
+        Text("\(Text(verbatim: note.title).bold()) \(Text(verbatim: note.detail))")
             .font(.subheadline)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)

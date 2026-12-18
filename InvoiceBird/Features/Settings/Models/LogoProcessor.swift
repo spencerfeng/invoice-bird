@@ -76,7 +76,7 @@ enum LogoProcessor {
     }
 
     /// Made once: a Core Image context is costly to create.
-    private nonisolated(unsafe) static let ciContext = CIContext()
+    private static let ciContext = CIContext()
 
     /// The photo's subject on transparency (Vision's foreground mask), or nil if Vision finds none.
     static func liftSubject(_ image: Pixels) -> Pixels? {
