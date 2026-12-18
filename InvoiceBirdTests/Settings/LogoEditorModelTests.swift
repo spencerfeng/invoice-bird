@@ -4,7 +4,8 @@ import SwiftData
 import Testing
 import UIKit
 
-/// The Adjust logo sheet (board LogoCrop) and the Logo row: add, adjust again, remove.
+/// The Adjust logo sheet (board LogoCrop) and the Logo row: add, adjust again, remove. Remove background is
+/// Premium; the tests that don't say otherwise are on Premium.
 @MainActor
 struct LogoEditorModelTests {
     /// A white 400 × 200 image with a red block: a logo on a plain background.
@@ -46,7 +47,12 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = try await LogoEditorModel.importing(original, settings: profile, context: store.mainContext)
+        let editor = try await LogoEditorModel.importing(
+            original,
+            settings: profile,
+            context: store.mainContext,
+            isPremium: true,
+        )
         await editor.settled()
 
         #expect(editor.edit == .initial)
@@ -75,7 +81,7 @@ struct LogoEditorModelTests {
         profile.logoCrop = LogoCrop(x: 0.25, y: 0, width: 0.5, height: 1)
         profile.logoAutoTrims = false
 
-        let editor = try #require(LogoEditorModel.adjusting(profile, context: store.mainContext))
+        let editor = try #require(LogoEditorModel.adjusting(profile, context: store.mainContext, isPremium: true))
         #expect(editor.edit.crop == LogoCrop(x: 0.25, y: 0, width: 0.5, height: 1))
         #expect(editor.edit.autoTrims == false)
         #expect(editor.edit.removesBackground)
@@ -90,7 +96,7 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext)
+        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext, isPremium: true)
         try await editor.save()
         #expect(profile.hasLogo)
 
@@ -106,7 +112,7 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext)
+        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext, isPremium: true)
         await editor.settled()
 
         let removed = try #require(editor.canvasImage?.cgImage)
@@ -128,7 +134,7 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext)
+        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext, isPremium: true)
         editor.edit.autoTrims = false
         editor.edit.removesBackground = false
         editor.edit.crop = LogoCrop(x: 0, y: 0, width: 0.5, height: 0.5)
@@ -140,7 +146,7 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext)
+        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext, isPremium: true)
         editor.edit.crop = LogoCrop(x: 0.1, y: 0.1, width: 0.8, height: 0.8)
         await editor.settled()
         #expect(try cornerAlpha(editor.canvasImage) == 0)
@@ -151,7 +157,7 @@ struct LogoEditorModelTests {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         store.mainContext.insert(profile)
-        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext)
+        let editor = LogoEditorModel(image: original, settings: profile, context: store.mainContext, isPremium: true)
         await editor.settled()
 
         editor.edit.autoTrims = false // a redraw is now running
@@ -166,5 +172,97 @@ struct LogoEditorModelTests {
 
         #expect(profile.logoCrop == LogoCrop(x: 0, y: 0, width: 0.5, height: 1))
         #expect(try size(profile.logoProcessedData) == CGSize(width: 200, height: 200), "drawn for the saved crop")
+    }
+
+    // MARK: Remove background is Premium
+
+    private func business(in store: ModelContainer) -> BusinessProfile {
+        let profile = BusinessProfile(name: "Feng Design")
+        store.mainContext.insert(profile)
+        return profile
+    }
+
+    @Test func `on the free plan a new logo starts with Remove background off, and turning it on asks for Premium`(
+    ) async throws {
+        let store = try emptyStore()
+        let editor = try await LogoEditorModel.importing(
+            original,
+            settings: business(in: store),
+            context: store.mainContext,
+            isPremium: false,
+        )
+
+        #expect(editor.edit.removesBackground == false)
+        #expect(editor.edit.autoTrims, "Auto trim stays free")
+        #expect(editor.removingBackgroundNeedsPremium)
+        #expect(editor.canReset == false, "this is where the free plan starts")
+        #expect(editor.setRemovesBackground(true) == false, "asks for Premium")
+        #expect(editor.edit.removesBackground == false)
+    }
+
+    @Test func `on the free plan a logo saved with its background removed keeps it, Reset included`() throws {
+        let store = try emptyStore()
+        let profile = business(in: store)
+        profile.logoOriginalData = original
+        profile.logoRemovesBackground = true
+        profile.logoAutoTrims = true
+        let editor = try #require(LogoEditorModel.adjusting(profile, context: store.mainContext, isPremium: false))
+
+        #expect(editor.edit.removesBackground, "what was made on Premium is kept")
+        #expect(editor.canReset == false, "nothing has changed")
+        #expect(editor.setRemovesBackground(false))
+        #expect(editor.edit.removesBackground == false)
+        #expect(editor.setRemovesBackground(true) == false, "turning it back on needs Premium")
+        #expect(editor.edit.removesBackground == false)
+
+        editor.edit.crop = LogoCrop(x: 0.25, y: 0, width: 0.5, height: 1)
+        editor.reset()
+        #expect(editor.edit.crop == LogoEdit.initial.crop)
+        #expect(editor.edit.removesBackground, "Reset brings back what was saved, never losing it")
+        #expect(editor.canReset == false)
+    }
+
+    @Test func `on Premium Remove background turns on and off freely`() throws {
+        let store = try emptyStore()
+        let editor = LogoEditorModel(
+            image: original,
+            settings: business(in: store),
+            context: store.mainContext,
+            isPremium: true,
+        )
+        #expect(editor.removingBackgroundNeedsPremium == false)
+        #expect(editor.setRemovesBackground(false))
+        #expect(editor.edit.removesBackground == false)
+        #expect(editor.setRemovesBackground(true))
+        #expect(editor.edit.removesBackground)
+    }
+
+    @Test func `asking for Remove background opens Premium; bought there it turns on, closed without buying it doesn't`(
+    ) throws {
+        let store = try emptyStore()
+        let bought = LogoEditorModel(
+            image: original,
+            settings: business(in: store),
+            context: store.mainContext,
+            isPremium: false,
+        )
+        bought.setRemovesBackground(true)
+        #expect(bought.asksForPremium)
+        bought.premiumOverride = true
+        bought.premiumArrived()
+        #expect(bought.edit.removesBackground)
+
+        let closed = LogoEditorModel(
+            image: original,
+            settings: business(in: store),
+            context: store.mainContext,
+            isPremium: false,
+        )
+        closed.setRemovesBackground(true)
+        closed.asksForPremium = false
+        closed.premiumScreenClosed()
+        closed.premiumOverride = true
+        closed.premiumArrived()
+        #expect(closed.edit.removesBackground == false, "Premium arriving later, say a restore, asks again")
     }
 }

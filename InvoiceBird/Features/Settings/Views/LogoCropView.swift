@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Adjust logo (board LogoCrop): Reset above the image once something has changed and a crop frame drawn as in
 /// the Photos crop screen, the image on a checkerboard, the logo "On your invoice", and the
-/// Remove background and Auto trim switches. ✕ / ✓; follows light and dark.
+/// Remove background and Auto trim switches. Remove background is Premium: on the free plan it shows ★ Premium and
+/// turning it on opens the Premium screen. ✕ / ✓; follows light and dark.
 struct LogoCropView: View {
     @Bindable var model: LogoEditorModel
     let settings: BusinessProfile
@@ -30,6 +31,10 @@ struct LogoCropView: View {
             .sheetActions(canConfirm: model.preview != nil && !saving, onCancel: { dismiss() }, onConfirm: save)
         }
         .saveFailedAlert(isPresented: $saveFailed)
+        .sheet(isPresented: $model.asksForPremium, onDismiss: model.premiumScreenClosed) {
+            PremiumSheet(offersTemplateChoice: false)
+        }
+        .onChange(of: model.isPremium) { model.premiumArrived() }
     }
 
     /// Reset, as in the Photos crop screen: a capsule centred above the image, there only once something has
@@ -89,7 +94,14 @@ struct LogoCropView: View {
     private var controls: some View {
         Card {
             CardRow(minHeight: 50) {
-                Toggle("Remove background", isOn: $model.edit.removesBackground)
+                Toggle(isOn: removesBackground) {
+                    HStack(spacing: 8) {
+                        Text("Remove background")
+                        if model.removingBackgroundNeedsPremium {
+                            PremiumTag()
+                        }
+                    }
+                }
             }
             CardDivider()
             CardRow(minHeight: 50) {
@@ -100,6 +112,15 @@ struct LogoCropView: View {
         .tint(Theme.accent)
         .padding(.top, 10)
         .padding(.bottom, 18)
+    }
+
+    /// The switch, through the model: on the free plan turning it on opens the Premium screen instead.
+    private var removesBackground: Binding<Bool> {
+        Binding {
+            model.edit.removesBackground
+        } set: { on in
+            model.setRemovesBackground(on)
+        }
     }
 
     private func save() {
@@ -353,7 +374,7 @@ private struct Checkerboard: View {
 }
 
 #if DEBUG
-    @MainActor private func previewLogoCrop() -> some View {
+    @MainActor private func previewLogoCrop(isPremium: Bool? = nil) -> some View {
         let context = AppModelContainer.preview.mainContext
         let profile = (try? BusinessProfile.current(in: context)) ?? BusinessProfile(name: "Preview")
         let format = UIGraphicsImageRendererFormat()
@@ -364,7 +385,7 @@ private struct Checkerboard: View {
             UIColor(Theme.accent).setFill()
             image.fill(CGRect(x: 120, y: 100, width: 100, height: 100))
         }
-        let model = LogoEditorModel(image: logo, settings: profile, context: context)
+        let model = LogoEditorModel(image: logo, settings: profile, context: context, isPremium: isPremium)
         return LogoCropView(model: model, settings: profile, nextNumber: "INV-0042")
     }
 
@@ -374,6 +395,15 @@ private struct Checkerboard: View {
 
     #Preview("Adjust logo, dark") {
         previewLogoCrop()
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Adjust logo, free plan") {
+        previewLogoCrop(isPremium: false)
+    }
+
+    #Preview("Adjust logo, free plan, dark") {
+        previewLogoCrop(isPremium: false)
             .preferredColorScheme(.dark)
     }
 #endif

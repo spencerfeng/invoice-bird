@@ -17,6 +17,13 @@ struct LogoEdit: Equatable {
         removesBackground: true,
         autoTrims: true,
     )
+
+    /// Where a new logo, and Reset, start: both switches on with Premium; on the free plan Remove background off.
+    static func starting(isPremium: Bool) -> LogoEdit {
+        var edit = LogoEdit.initial
+        edit.removesBackground = isPremium
+        return edit
+    }
 }
 
 /// Makes the logo the PDF prints from the original: crop, then Remove background (a plain background keyed

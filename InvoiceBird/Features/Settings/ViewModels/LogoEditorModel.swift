@@ -5,7 +5,9 @@ import UIKit
 
 /// Adjust logo (board LogoCrop): the crop and the two switches over the original image, with the logo as it
 /// will print. The work runs off the main thread and only the latest change is shown. ✓ keeps the original
-/// (already at most 2400 pixels) and the crop, so it can be adjusted again, and the processed logo.
+/// (already at most 2400 pixels) and the crop, so it can be adjusted again, and the processed logo. Remove
+/// background is Premium (decided with Spencer, 2026-12-19): the free plan starts with it off and can't turn it on,
+/// but a logo saved with it on keeps it.
 @Observable
 @MainActor
 final class LogoEditorModel: Identifiable {
@@ -30,15 +32,38 @@ final class LogoEditorModel: Identifiable {
     /// A crop-area redraw still owed: a newer change cancels the redraw in flight, so this carries it over.
     private var canvasOwed = false
 
+    /// Live: a purchase made while the sheet is open allows Remove background at once. Tests fix it.
+    var isPremium: Bool {
+        premiumOverride ?? Plan.isPremium
+    }
+
+    /// Fixed by tests; nil follows ``Plan/isPremium``.
+    @ObservationIgnored var premiumOverride: Bool?
+    /// The Premium screen is showing: Remove background was turned on on the free plan.
+    var asksForPremium = false
+    /// Remove background was asked for: it turns on if Premium arrives while the screen that asked is open.
+    private var wantsBackgroundRemoved = false
+    /// Whether Remove background was on when the sheet opened: on the free plan Reset keeps a saved one.
+    private let openedRemovingBackground: Bool
     private let original: Data
     private let settings: BusinessProfile
     private let context: ModelContext
     private var redrawing: Task<Void, Never>?
 
-    /// `image` is already imported (`LogoProcessor.importImage`); `edit` is where it starts.
-    init(image: Data, edit: LogoEdit = .initial, settings: BusinessProfile, context: ModelContext) {
+    /// `image` is already imported (`LogoProcessor.importImage`); `edit` is where it starts, by default the plan's
+    /// start.
+    init(
+        image: Data,
+        edit: LogoEdit? = nil,
+        settings: BusinessProfile,
+        context: ModelContext,
+        isPremium: Bool? = nil,
+    ) {
         original = image
-        self.edit = edit
+        premiumOverride = isPremium
+        let opening = edit ?? .starting(isPremium: isPremium ?? Plan.isPremium)
+        self.edit = opening
+        openedRemovingBackground = opening.removesBackground
         self.settings = settings
         self.context = context
         canvasImage = UIImage(data: image)
@@ -50,31 +75,76 @@ final class LogoEditorModel: Identifiable {
         _ data: Data,
         settings: BusinessProfile,
         context: ModelContext,
+        isPremium: Bool? = nil,
     ) async throws -> LogoEditorModel {
         let imported = try await Task.detached(priority: .userInitiated) {
             try LogoProcessor.importImage(data)
         }.value
-        return LogoEditorModel(image: imported, settings: settings, context: context)
+        return LogoEditorModel(image: imported, settings: settings, context: context, isPremium: isPremium)
     }
 
     /// Adjust: the saved logo with its crop and switches; nil when there's no original to adjust.
-    static func adjusting(_ settings: BusinessProfile, context: ModelContext) -> LogoEditorModel? {
+    static func adjusting(
+        _ settings: BusinessProfile,
+        context: ModelContext,
+        isPremium: Bool? = nil,
+    ) -> LogoEditorModel? {
         guard let original = settings.logoOriginalData, UIImage(data: original) != nil else { return nil }
         let edit = LogoEdit(
             crop: settings.logoCrop ?? LogoEdit.initial.crop,
             removesBackground: settings.logoRemovesBackground,
             autoTrims: settings.logoAutoTrims,
         )
-        return LogoEditorModel(image: original, edit: edit, settings: settings, context: context)
+        return LogoEditorModel(image: original, edit: edit, settings: settings, context: context, isPremium: isPremium)
     }
 
-    /// Reset is on only when there's something to reset: a crop, or a switch turned off.
+    /// Reset is on only when there's something to reset: a crop, or a switch moved from where Reset goes.
     var canReset: Bool {
-        edit != .initial
+        edit != resetPoint
     }
 
     func reset() {
-        edit = .initial
+        edit = resetPoint
+    }
+
+    /// The plan's start; on the free plan a background removal saved on Premium is kept, never lost to Reset.
+    private var resetPoint: LogoEdit {
+        var start = LogoEdit.starting(isPremium: isPremium)
+        start.removesBackground = start.removesBackground || openedRemovingBackground
+        return start
+    }
+
+    /// The free plan: the switch shows ★ Premium, and turning it on opens the Premium screen.
+    var removingBackgroundNeedsPremium: Bool {
+        !isPremium
+    }
+
+    /// The switch. Turning it on on the free plan changes nothing and opens the Premium screen (returning false);
+    /// turning it off is always allowed.
+    @discardableResult
+    func setRemovesBackground(_ on: Bool) -> Bool {
+        guard !on || isPremium else {
+            wantsBackgroundRemoved = true
+            asksForPremium = true
+            return false
+        }
+        edit.removesBackground = on
+        return true
+    }
+
+    /// Premium has arrived: if it was bought to remove the background, it's turned on.
+    func premiumArrived() {
+        guard isPremium, wantsBackgroundRemoved else { return }
+        wantsBackgroundRemoved = false
+        edit.removesBackground = true
+    }
+
+    /// The Premium screen has closed: without a purchase, the request is forgotten, so a later restore doesn't
+    /// turn the switch on by itself.
+    func premiumScreenClosed() {
+        if !isPremium {
+            wantsBackgroundRemoved = false
+        }
     }
 
     /// Waits for the latest redraw (for tests, and for ✓).

@@ -84,16 +84,7 @@ struct TemplatePickerView: View {
                             Text(verbatim: option.name)
                                 .font(.subheadline.weight(.semibold))
                             if option.showsPremiumBadge {
-                                // The board's "★ Premium": a small star close to the word, not a full-size icon.
-                                HStack(spacing: 2) {
-                                    Image(systemName: "star.fill")
-                                        .font(.system(size: 9, weight: .semibold))
-                                        .imageScale(.small)
-                                        .accessibilityHidden(true)
-                                    Text("Premium")
-                                }
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
+                                PremiumTag()
                             }
                         }
                         .contentShape(.rect)

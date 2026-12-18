@@ -88,7 +88,7 @@ struct PremiumView: View {
                 BenefitRow(
                     systemImage: "square.on.square",
                     title: "All 6 templates",
-                    detail: "Modern, Minimal, Bold, Elegant and Compact, alongside Classic.",
+                    detail: "Modern, Minimal, Bold, Elegant and Compact, plus Remove background for your logo.",
                 )
                 CardDivider()
                 BenefitRow(
