@@ -268,9 +268,6 @@
     "Archived" : {
 
     },
-    "Archived (%lld)" : {
-
-    },
     "Ask each time" : {
 
     },
@@ -293,6 +290,9 @@
 
     },
     "Business" : {
+
+    },
+    "By month" : {
 
     },
     "Can't open your invoices" : {
@@ -753,6 +753,9 @@
     "Keep Waiting" : {
 
     },
+    "Last 12 months" : {
+
+    },
     "Leading zeros are kept. Each new invoice takes the next number." : {
 
     },
@@ -868,6 +871,9 @@
     "No client chosen" : {
 
     },
+    "No clients" : {
+
+    },
     "No clients yet" : {
 
     },
@@ -884,6 +890,9 @@
 
     },
     "No paid invoices yet" : {
+
+    },
+    "No payments in the last 12 months" : {
 
     },
     "No payments in these months" : {
@@ -1144,16 +1153,10 @@
     "Search client or number" : {
 
     },
-    "Search clients" : {
-
-    },
     "Search countries" : {
 
     },
     "Search currencies" : {
-
-    },
-    "Search invoices" : {
 
     },
     "Search name or email" : {
@@ -1232,6 +1235,12 @@
     "Shows a calendar" : {
 
     },
+    "Shows each month" : {
+
+    },
+    "so far" : {
+
+    },
     "State" : {
 
     },
@@ -1269,6 +1278,9 @@
 
     },
     "Syncing…" : {
+
+    },
+    "Tap + to add one. Archived clients are below." : {
 
     },
     "Tap + to add your first client." : {

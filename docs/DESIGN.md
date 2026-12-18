@@ -144,10 +144,11 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 
 ### Invoices (home) [Invoices]
 
-- Large title Invoices with a + button (New invoice).
-- Income card: "Collected", the headline total for the visible window (e.g. "$43,830", "Jan 2026 – Dec 2026 (so far)"), "This month $3,150" in the corner. Monthly bar chart (Swift Charts): 24+ months of data, 12 visible, scrolls horizontally and snaps to whole months (`chartScrollTargetBehavior` `.valueAligned` on day 1); the current month's bar is faded and labelled. No +% comparison. Totals by paidAt.
-- Under the chart: Outstanding, Overdue (red), Drafts. Void invoices count in none of them.
-- Filter chips: All, Draft, Unpaid, Paid. Search. Void invoices appear under All only.
+- Large title Invoices with a + button (New invoice). Search is the system's, in the bar: hidden under the title until pulled down, as in Mail (decided with Spencer, 2026-12-18, so the list gets the room).
+- Income card (decided with Spencer, 2026-12-18, replacing the full chart on home, which left room for about three invoices): "Collected ›", the newest 12 months' total ("$43,830") and "Last 12 months" (or "No payments yet" / "No payments in the last 12 months"), with twelve small bars on the right, this month faded. Tapping it opens Collected. No +% comparison. Totals by paidAt.
+- Collected screen: the full chart: "Collected", the headline total for the visible window (e.g. "$43,830", "Jan 2026 – Dec 2026 (so far)"), "This month $3,150" in the corner. Monthly bar chart (Swift Charts): 24+ months of data, 12 visible, scrolls horizontally and snaps to whole months (`chartScrollTargetBehavior` `.valueAligned` on day 1); the current month's bar is faded and labelled. Under it, By month: every month newest first with its total ("December 2026 so far  $3,150"; a month with nothing in shows $0 in grey).
+- Under Collected on home: Outstanding, Overdue (red), Drafts. Void invoices count in none of them.
+- Filter chips: All, Draft, Unpaid, Paid. Void invoices appear under All only.
 - Rows: status colour bar, client name, "INV-0042 · Sent · due 21 Dec" (overdue in red: "Overdue 9 days"; draft: "edited today"; paid: "Paid 28 Nov"), amount on the right.
 - Tab bar: Invoices, Clients, Settings.
 
@@ -187,9 +188,9 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Clients [Clients, ClientEdit]
 
-- List with search and +. Tapping a client opens their screen: who they are, what they owe, New invoice for this client (not for archived clients) and their invoices; Edit in the bar opens the client sheet. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". 
+- List with + and search in the bar, as on Invoices (decided with Spencer, 2026-12-18). Tapping a client opens their screen: who they are, what they owe, New invoice for this client (not for archived clients) and their invoices; Edit in the bar opens the client sheet. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". 
 - New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
-- Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived link at the bottom of Clients, and can be unarchived. Their invoices stay in the list and the chart.
+- Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived row at the bottom of Clients (a card row with the count in grey and a chevron, decided with Spencer, 2026-12-18), and can be unarchived. Their invoices stay in the list and the chart.
 - Swipe left on a row: Delete (no invoices) or Archive, each confirmed. Edit client has the same red button at the bottom; for an archived client it is a plain (not red, not confirmed) Unarchive client button. The Archived list: swipe to Unarchive. (The archive confirmation and Archived list aren't drawn yet; they follow the button rules.)
 
 Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, its confirmation, the VOID stamp on the PDF) aren't drawn yet either; follow the rules under Invoice status and the button rules.

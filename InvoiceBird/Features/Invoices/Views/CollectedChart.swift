@@ -1,13 +1,16 @@
 import Charts
 import SwiftUI
 
-/// The top of the Invoices card (board Invoices): "Collected", the headline for the 12 months showing and their
-/// range, "This month" in the corner, and a bar a month. The chart scrolls back over 24+ months and snaps to
-/// whole months; the headline follows what's showing. This month's bar is faded and labelled in bold.
+/// The top of the Collected screen (board Invoices' chart, moved there with Spencer, 2026-12-18): "Collected", the
+/// headline for the 12 months showing and their range, "This month" in the corner, and a bar a month. The chart
+/// scrolls back over 24+ months and snaps to whole months; the headline follows what's showing. This month's bar is
+/// faded and labelled in bold.
 struct CollectedChart: View {
     let card: CollectedCard
     /// The first month showing (the chart's leading edge).
     @State private var scrollStart: Date
+    /// Set once the chart has been moved to the newest months on first showing.
+    @State private var hasPositioned = false
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 34
 
     init(card: CollectedCard) {
@@ -56,6 +59,16 @@ struct CollectedChart: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: lastShown)
+        // Pushed with the navigation's animation, the chart ignores its starting position and opens on the
+        // oldest months while the headline names the newest. Setting it again once on screen moves it there; a
+        // second later than the 1st, as the same date wouldn't count as a change (the nearest month is the same).
+        // Only the first time: coming back to the screen keeps where the user had scrolled.
+        .task {
+            guard !hasPositioned else { return }
+            hasPositioned = true
+            await Task.yield()
+            scrollStart = card.latestWindowStart.addingTimeInterval(1)
+        }
         // A new month has started: move on with it, unless the user had scrolled back.
         .onChange(of: card.latestWindowStart) { previous, latest in
             // Within a day of the old start counts as there: the chart may stop a little either side of the 1st.

@@ -2,9 +2,9 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// The client list (board Clients): search, a card per client, swipe left to delete or archive, and the
-/// archived clients behind a link at the bottom. + adds a client; tapping one opens its screen, and from there its
-/// invoices.
+/// The client list (board Clients): search in the bar (pulled down from under the title, as on Invoices), a card per
+/// client, swipe left to delete or archive, and the archived clients behind a link at the bottom. + adds a client;
+/// tapping one opens its screen, and from there its invoices.
 struct ClientsView: View {
     @Query(Client.active) private var clients: [Client]
     @Query(Client.archived) private var archived: [Client]
@@ -51,9 +51,15 @@ struct ClientsView: View {
     private var list: some View {
         let rows = ClientList(clients: clients, today: .now, calendar: .current, search: search).rows
         return List {
-            SearchField(text: $search, label: "Search clients", prompt: "Search name or email")
-                .cardListRow(top: 6, bottom: 10)
-            if rows.isEmpty, !clients.isEmpty {
+            if clients.isEmpty {
+                // Every client is archived: they're behind the link below.
+                EmptyStateCard(
+                    systemImage: "person",
+                    title: "No clients",
+                    message: "Tap + to add one. Archived clients are below.",
+                )
+                .cardListRow()
+            } else if rows.isEmpty {
                 ContentUnavailableView.search(text: search)
                     .cardListRow()
             }
@@ -64,24 +70,34 @@ struct ClientsView: View {
                     try row.client.perform(action, in: context)
                 }
             }
-            Footnote(
-                text: String(
-                    localized: "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." // swiftlint:disable:this line_length
+            // Only with clients to tap and swipe.
+            if !clients.isEmpty {
+                Footnote(
+                    text: String(
+                        localized: "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." // swiftlint:disable:this line_length
+                    )
                 )
-            )
-            .cardListRow(top: 8, bottom: 8)
+                .cardListRow(top: 8, bottom: 8)
+            }
             if !archived.isEmpty {
+                // A card row like Settings' (decided with Spencer, 2026-12-18): its words line up with the cards'.
                 NavigationLink(value: ArchivedClientsRoute()) {
-                    Text("Archived (\(archived.count))")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.accent)
+                    Card {
+                        SettingsRow(title: "Archived", value: archived.count.formatted(), showsChevron: true)
+                    }
                 }
+                .buttonStyle(.plain)
+                .navigationLinkIndicatorVisibility(.hidden)
                 .cardListRow(top: 4, bottom: 24)
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Search name or email")
+        // Names and emails: nothing to correct or capitalise.
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
     }
 
     /// Deleting a client from its own screen: that screen closes first, without animation so nothing still shows
