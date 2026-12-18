@@ -153,7 +153,9 @@ struct InvoiceDetailView: View {
                 .foregroundStyle(StatusStyle.color(for: model.status))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                .overlay { Capsule().strokeBorder(StatusStyle.color(for: model.status), lineWidth: 1.5) }
+                // A soft fill in the status colour, no outline (decided with Spencer, 2026-12-18): the 1.5 pt
+                // outline fell between pixels and looked jagged.
+                .background(StatusStyle.color(for: model.status).opacity(0.14), in: .capsule)
         }
     }
 

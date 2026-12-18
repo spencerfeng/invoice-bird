@@ -170,6 +170,7 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 ### Invoice detail [InvoiceDetail]
 
 - Header: the system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons, with no title (the number is the page's first line) (decided with Spencer, 2026-12-18; the board has them in one capsule). ⋯ menu: Mark as sent / Mark as not sent; Delete for drafts or Void invoice for sent and overdue invoices (both destructive and confirmed; Void's confirmation says the invoice is kept, marked void and no longer counted as owed; on the free plan both say "It will still count as 1 of your 2 free invoices this month"). Paid invoices offer neither.
+- Status beside the amount: a chip with the status word in its colour on a soft fill of the same colour, no outline (decided with Spencer, 2026-12-18; an outline of 1.5 pt fell between pixels and looked jagged).
 - Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
 - Address hint while the business has no address (decided with Spencer, 2026-12-18): a card like the empty states, with a building icon in a soft accent circle, "Add your address", "It isn't on your invoices yet." and a teal Add address link that pushes Your business on the same tab. ✕ dismisses it for good; saving an address hides it too.
 - PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
