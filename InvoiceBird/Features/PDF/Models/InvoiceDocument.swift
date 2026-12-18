@@ -43,6 +43,8 @@ struct InvoiceDocument {
     let issued: String
     let due: String
     let amountDue: String
+    /// The invoice's currency, named once by the amounts ("Total AUD"), which print with its short symbol.
+    let currencyCode: String
     /// The tax column's heading, the country's tax word; nil (no column) on an invoice with no tax.
     let taxColumn: String?
     let lines: [Line]
@@ -90,16 +92,17 @@ struct InvoiceDocument {
         billTo = Self.billTo(invoice, snapshot: sent?.client, businessCountry: settings.countryCode)
         issued = invoice.issueDate.formatted(date)
         due = invoice.dueDate.formatted(date)
-        amountDue = totals.total.text(locale: locale)
+        amountDue = totals.total.textBesideCode(locale: locale)
+        currencyCode = totals.currency.code
         taxColumn = hasTax ? country.taxWord : nil
         lines = invoice.sortedItems.map { item in
             Line(
                 description: item.itemDescription,
                 quantity: item.quantity.formatted(.number.locale(locale)),
-                rate: Money(item.unitPrice, currency: totals.currency).text(locale: locale),
+                rate: Money(item.unitPrice, currency: totals.currency).textBesideCode(locale: locale),
                 tax: hasTax ? item.taxParts?.displayName ?? "" : "",
                 amount: Money.lineAmount(quantity: item.quantity, unitPrice: item.unitPrice, currency: totals.currency)
-                    .text(locale: locale),
+                    .textBesideCode(locale: locale),
             )
         }
         amountsNote = switch invoice.amountsAre {
@@ -107,15 +110,15 @@ struct InvoiceDocument {
         case .inclusive: String(localized: "Amounts are inclusive of tax")
         case .noTax: nil
         }
-        subtotal = totals.subtotal.text(locale: locale)
+        subtotal = totals.subtotal.textBesideCode(locale: locale)
         taxRows = hasTax ? totals.taxLines.map { line in
             let rate = "\(line.name) \(TaxRateParts.percentText(line.percent))"
             return Row(
-                label: String(localized: "\(rate) on \(line.taxableAmount.text(locale: locale))"),
-                amount: line.amount.text(locale: locale),
+                label: String(localized: "\(rate) on \(line.taxableAmount.textBesideCode(locale: locale))"),
+                amount: line.amount.textBesideCode(locale: locale),
             )
         } : []
-        total = totals.total.text(locale: locale)
+        total = totals.total.textBesideCode(locale: locale)
         payment = settings.paymentDetails.nilIfBlank
         notes = invoice.notes.nilIfBlank
         isVoid = invoice.voidedAt != nil

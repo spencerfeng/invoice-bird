@@ -31,7 +31,7 @@ struct SendInvoiceSheet: View {
                 if model.method == .appleMail {
                     mailPreview
                 } else {
-                    Text("Opens the share sheet with the PDF. The subject and message are copied, ready to paste.")
+                    Text("Opens the share sheet with the PDF and the message. The subject and message are also copied.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                         .padding(Theme.rowPadding)
