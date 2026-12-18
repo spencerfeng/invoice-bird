@@ -51,6 +51,24 @@ struct SendInvoiceModelTests {
         #expect(send.body.contains("for $2,580.00 USD attached"), "named as on the PDF, not USD 2,580.00")
     }
 
+    @Test func `for another app the client's address is copied, as the share sheet can't fill in To`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        let send = model(invoice, profile, in: store)
+        #expect(send.copiedText == "billing@northwind.example")
+
+        invoice.client?.email = "   "
+        #expect(send.copiedText.hasPrefix("Invoice INV-0042"), "a blank address is no address")
+        invoice.client?.email = nil
+        #expect(send.copiedText == """
+        Invoice INV-0042 from Feng Design Studio
+
+        Hi Northwind Studio team,
+
+        Please find invoice INV-0042 for $2,580.00 AUD attached, due 21 Dec 2026.
+        """, "with no address to paste, the subject and message instead")
+    }
+
     @Test func `other mail apps get the message on one line, as Gmail runs lines together`() throws {
         let store = try emptyStore()
         let (invoice, profile) = fixtures.boardInvoice(in: store)
@@ -74,7 +92,10 @@ struct SendInvoiceModelTests {
         profile.sendMethod = .appleMail
         #expect(model(invoice, profile, in: store).firstStep(askingAgain: false) == .mail)
         #expect(model(invoice, profile, in: store).firstStep(askingAgain: true) == .choose)
-        #expect(model(invoice, profile, in: store, mail: false).firstStep(askingAgain: false) == .share)
+        #expect(
+            model(invoice, profile, in: store, mail: false).firstStep(askingAgain: false) == .choose,
+            "Mail isn't set up: ask, so the sheet says what another app needs (the address is copied)",
+        )
 
         profile.sendMethod = .otherApp
         #expect(model(invoice, profile, in: store).firstStep(askingAgain: false) == .share)

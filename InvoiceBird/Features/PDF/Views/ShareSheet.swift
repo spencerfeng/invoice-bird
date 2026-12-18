@@ -37,7 +37,7 @@ private final class EmailMessage: NSObject, UIActivityItemSource {
     }
 
     /// For apps that write messages; nil for those that would keep it as a stray file or note beside the PDF, or, for
-    /// Copy, replace the subject and message already copied.
+    /// Copy, replace what was copied for the app (the client's address, or the subject and message).
     func activityViewController(
         _: UIActivityViewController,
         itemForActivityType type: UIActivity.ActivityType?,

@@ -31,12 +31,7 @@ struct SendInvoiceSheet: View {
                 if model.method == .appleMail {
                     mailPreview
                 } else {
-                    Text("Opens the share sheet with the PDF and the message. The subject and message are also copied.")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.secondaryText)
-                        .padding(Theme.rowPadding)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1) }
+                    otherAppNote
                 }
                 Toggle(isOn: $model.remembersChoice) {
                     Text("Remember my choice (change in Settings)")
@@ -132,6 +127,25 @@ struct SendInvoiceSheet: View {
         .clipShape(.rect(cornerRadius: 14))
     }
 
+    /// Another app: who it's to, copied for the app's To field (the share sheet can't fill it in), and what goes to
+    /// the app.
+    private var otherAppNote: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !model.recipients.isEmpty {
+                previewRow("To:", model.recipients.joined(separator: ", "))
+                CardDivider()
+            }
+            Text(model.recipients.isEmpty ?
+                "Opens the share sheet with the PDF and the message. The subject and message are also copied." :
+                "Opens the share sheet with the PDF and the message. The address is copied, ready to paste in To.")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryText)
+                .padding(Theme.rowPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1) }
+    }
+
     private func previewRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(spacing: 4) {
             Text(label).foregroundStyle(Theme.secondaryText)
@@ -153,6 +167,22 @@ struct SendInvoiceSheet: View {
     #Preview("Send, dark") {
         if let model = PreviewPDF.sendModel {
             SendInvoiceSheet(model: model, pdfSize: 86000, canSendMail: true) { _ in }
+                .preferredColorScheme(.dark)
+        }
+    }
+
+    // Another email app: the To row and the note that the address is copied.
+    #Preview("Send, another app") {
+        if let model = PreviewPDF.sendModel {
+            SendInvoiceSheet(model: model, pdfSize: 86000, canSendMail: false) { _ in }
+                .onAppear { model.method = .otherApp }
+        }
+    }
+
+    #Preview("Send, another app, dark") {
+        if let model = PreviewPDF.sendModel {
+            SendInvoiceSheet(model: model, pdfSize: 86000, canSendMail: false) { _ in }
+                .onAppear { model.method = .otherApp }
                 .preferredColorScheme(.dark)
         }
     }

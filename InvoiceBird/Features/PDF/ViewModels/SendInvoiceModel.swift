@@ -56,9 +56,11 @@ final class SendInvoiceModel {
 
     // MARK: The steps
 
-    /// Send invoice goes straight to the remembered way; the first time, and Send another way…, ask.
+    /// Send invoice goes straight to the remembered way; the first time, and Send another way…, ask. A remembered
+    /// Apple Mail that isn't set up asks too, so the sheet says what another app needs (the address is copied).
     func firstStep(askingAgain: Bool) -> Step {
-        settings.sendMethod == nil || askingAgain ? .choose : step(for: method)
+        let rememberedMailMissing = settings.sendMethod == .appleMail && !canSendMail
+        return settings.sendMethod == nil || askingAgain || rememberedMailMissing ? .choose : step(for: method)
     }
 
     /// Mail when it's chosen and set up, else the share sheet.
@@ -70,6 +72,12 @@ final class SendInvoiceModel {
 
     var recipients: [String] {
         [invoice.client?.email].compactMap { $0?.nilIfBlank }
+    }
+
+    /// Copied when another app is chosen: the client's address, the one thing the share sheet can't fill in (the app
+    /// gets the PDF and the message); with no address, the subject and message (decided with Spencer, 2026-12-19).
+    var copiedText: String {
+        recipients.isEmpty ? "\(subject)\n\n\(body)" : recipients.joined(separator: ", ")
     }
 
     /// "Invoice INV-0042 from Feng Design Studio".

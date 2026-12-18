@@ -958,6 +958,9 @@
     "Open the full PDF" : {
 
     },
+    "Opens the share sheet with the PDF and the message. The address is copied, ready to paste in To." : {
+
+    },
     "Opens the share sheet with the PDF and the message. The subject and message are also copied." : {
 
     },
@@ -1337,7 +1340,7 @@
     "The label follows your region: ABN, VAT number, GST number, EIN." : {
 
     },
-    "The other app doesn't tell us whether the email went out. The subject and message were also copied, in case the app didn't add them." : {
+    "The other app doesn't tell us whether the email went out." : {
 
     },
     "The PDF couldn't be made. Check the invoice's lines." : {
