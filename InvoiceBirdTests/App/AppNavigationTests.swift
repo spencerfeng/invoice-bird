@@ -10,36 +10,50 @@ struct AppNavigationTests {
         #expect(AppNavigation(context: store.mainContext).showsSetup)
     }
 
-    @Test func `going to Invoices leaves setup for the Invoices tab`() throws {
+    @Test func `going to Home leaves setup for the Home tab`() throws {
         let store = try emptyStore()
         let navigation = AppNavigation(context: store.mainContext)
         navigation.selectedTab = .settings
 
-        navigation.leaveSetup(to: .invoices)
+        navigation.leaveSetup()
         #expect(!navigation.showsSetup)
-        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.selectedTab == .home)
     }
 
-    @Test func `creating the first invoice leaves setup for Invoices and asks once for a new invoice`() throws {
+    @Test func `creating the first invoice leaves setup for Home and asks once for a new invoice`() throws {
         let store = try emptyStore()
         let navigation = AppNavigation(context: store.mainContext)
         #expect(navigation.takeNewInvoiceRequest() == false)
 
-        navigation.leaveSetup(to: .invoices, creatingInvoice: true)
+        navigation.leaveSetup(creatingInvoice: true)
 
         #expect(!navigation.showsSetup)
-        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.selectedTab == .home)
         #expect(navigation.takeNewInvoiceRequest())
         #expect(navigation.takeNewInvoiceRequest() == false)
     }
 
-    @Test func `a finished setup opens straight to the tabs`() throws {
+    @Test func `a Home tile opens Invoices on its chip, asking once`() throws {
+        let store = try emptyStore()
+        let navigation = AppNavigation(context: store.mainContext)
+        #expect(navigation.takeInvoiceFilterRequest() == nil)
+
+        navigation.showInvoices(.overdue)
+
+        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.takeInvoiceFilterRequest() == .overdue)
+        #expect(navigation.takeInvoiceFilterRequest() == nil)
+    }
+
+    @Test func `a finished setup opens straight to Home`() throws {
         let store = try emptyStore()
         let profile = BusinessProfile(name: "Feng Design")
         profile.setupFinishedAt = day(2026, 12, 13)
         store.mainContext.insert(profile)
         try store.mainContext.save()
-        #expect(!AppNavigation(context: store.mainContext).showsSetup)
+        let navigation = AppNavigation(context: store.mainContext)
+        #expect(!navigation.showsSetup)
+        #expect(navigation.selectedTab == .home)
     }
 
     @Test func `the debug switch shows setup even when it's finished`() throws {
@@ -101,7 +115,7 @@ struct RestoreFromICloudTests {
         _ = store
     }
 
-    @Test func `the business arriving from iCloud skips setup and opens Invoices`() throws {
+    @Test func `the business arriving from iCloud skips setup and opens Home`() throws {
         let (_, navigation) = try newInstall()
         navigation.selectedTab = .settings
         navigation.update(signals())
@@ -109,7 +123,7 @@ struct RestoreFromICloudTests {
         navigation.update(signals(caughtUp: true, finishedAt: day(2026, 12, 1)))
         #expect(navigation.restore == nil)
         #expect(navigation.showsSetup == false)
-        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.selectedTab == .home)
     }
 
     @Test(arguments: [
@@ -124,7 +138,7 @@ struct RestoreFromICloudTests {
         #expect(navigation.showsSetup)
     }
 
-    @Test func `a business arriving from iCloud during setup ends it and opens Invoices`() throws {
+    @Test func `a business arriving from iCloud during setup ends it and opens Home`() throws {
         let store = try emptyStore()
         let navigation = AppNavigation(context: store.mainContext, defaults: defaults, now: day(2026, 12, 17))
         navigation.update(signals())
@@ -133,7 +147,7 @@ struct RestoreFromICloudTests {
 
         navigation.update(signals(caughtUp: true, finishedAt: day(2026, 12, 1)))
         #expect(navigation.showsSetup == false, "setup would save over the business that arrived")
-        #expect(navigation.selectedTab == .invoices)
+        #expect(navigation.selectedTab == .home)
     }
 
     @Test func `finishing setup on this iPhone stays on You're all set`() throws {
@@ -142,7 +156,7 @@ struct RestoreFromICloudTests {
         navigation.update(signals(premium: false))
 
         navigation.update(signals(premium: false, finishedAt: day(2026, 12, 17).addingTimeInterval(60)))
-        #expect(navigation.showsSetup, "its own Go to Invoices leaves")
+        #expect(navigation.showsSetup, "its own Go to Home leaves")
     }
 
     @Test func `after Set up while waiting, the business arriving from iCloud says it replaced the one set up here`(

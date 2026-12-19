@@ -631,7 +631,7 @@
     "Gmail, Outlook, Spark… via share sheet" : {
 
     },
-    "Go to Invoices" : {
+    "Go to Home" : {
 
     },
     "Hello," : {
@@ -641,6 +641,9 @@
 
     },
     "Hi %@," : {
+
+    },
+    "Home" : {
 
     },
     "iCloud is full · Saved on this iPhone" : {
@@ -708,9 +711,6 @@
 
     },
     "Invoices you haven't sent yet show here." : {
-
-    },
-    "Invoices you mark paid show here." : {
 
     },
     "Issue date" : {
@@ -873,12 +873,6 @@
     "No monthly limit any more." : {
 
     },
-    "No paid invoices yet" : {
-
-    },
-    "No payments in the last 12 months" : {
-
-    },
     "No payments in these months" : {
 
     },
@@ -897,6 +891,9 @@
     "Not registered" : {
 
     },
+    "not sent" : {
+
+    },
     "Not signed in to iCloud · Saved on this iPhone" : {
 
     },
@@ -907,6 +904,9 @@
 
     },
     "Nothing collected" : {
+
+    },
+    "Nothing overdue" : {
 
     },
     "Nothing unpaid" : {
@@ -1200,6 +1200,9 @@
     "Sent · due %@" : {
 
     },
+    "Sent invoices past their due date show here." : {
+
+    },
     "Sent invoices waiting to be paid show here." : {
 
     },
@@ -1243,7 +1246,7 @@
     "Shows a calendar" : {
 
     },
-    "Shows each month and year" : {
+    "Shows these invoices" : {
 
     },
     "so far" : {

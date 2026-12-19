@@ -96,7 +96,7 @@ public struct CollectedIncome: Hashable, Sendable {
         return Window(months: shown, total: shown.map(\.total).sum(in: currency))
     }
 
-    /// The 12 months ending with this one: home's glance, and the Collected screen's first choice.
+    /// The 12 months ending with this one: Home's Collected card's first choice.
     public var lastTwelveMonths: Window {
         window(endingWith: months.count - 1)
     }

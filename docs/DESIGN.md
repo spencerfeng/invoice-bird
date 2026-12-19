@@ -21,7 +21,7 @@ The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, a
 | OnboardTaxUnreg | Tax step, not registered |
 | OnboardTaxError | Rate over 100%, rate with no name |
 | OnboardDone | You're all set |
-| Invoices | Home: income chart and invoice list |
+| Invoices | Invoice list (its summary card and chart are Home's since 2026-12-20) |
 | InvoiceEditor | New invoice |
 | ItemEdit | Add item sheet |
 | InvoiceDetail | Invoice with PDF preview |
@@ -141,17 +141,21 @@ Three steps with a page indicator, then a summary. No Skip. Only the business na
 1. **Welcome** [Onboarding]: "Invoices done in a minute." Three perks: "Add your clients and items", "Make a PDF invoice on your iPhone", "Email it, then mark it paid when the money arrives". Main button Get started.
 2. **Your business** [OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError]: "This appears at the top of every invoice. You can change it later in Settings." Logo (optional, Add opens the Adjust logo sheet), Name (required), Email (optional), Country (from the iPhone region, tap to change [OnboardCountry]: "From your iPhone's region" first, then All countries with search), Currency (from the country). Invoice numbers: Prefix (default "INV-", can be blank) and Next number (default 0001, digits only, leading zeros kept) with a live preview, so people switching from another app can continue their sequence. No address in setup. Main button Continue saves.
 3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax in the system's segmented control (the board's drawn one replaced, see Buttons and controls). Your rates: Name (pre-filled tax word) and Rate % (empty), "Add another rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish setup saves.
-4. **You're all set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Currency, First invoice, Tax). Main button Create my first invoice; second button Go to Invoices.
+4. **You're all set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Currency, First invoice, Tax). Main button Create my first invoice (the editor, over Home); second button Go to Home.
 
-### Invoices (home) [Invoices]
+### Home (decided with Spencer, 2026-12-20; mock-up https://claude.ai/artifact/M88mpx3J3U3iTJiAe9bQu8)
 
-- Large title Invoices with a + button (New invoice). Search is the system's, in the bar: hidden under the title until pulled down, as in Mail (decided with Spencer, 2026-12-18, so the list gets the room).
-- Income card (decided with Spencer, 2026-12-18, replacing the full chart on home, which left room for about three invoices): "Collected ›", the newest 12 months' total ("$43,830") and "Last 12 months" (or "No payments yet" / "No payments in the last 12 months"), with twelve small bars on the right, this month faded. Tapping it opens Collected. No +% comparison. Totals by paidAt.
-- Collected screen (decided with Spencer, 2026-12-18, replacing a chart that scrolled back month by month): the card's label is a period picker, "Last 12 months ⇅" in the accent, offering Last 12 months and each year, newest first, back to the first payment's; it opens on Last 12 months, the glance's total. Under it the period's total ("$43,830"), its range in the system's range format ("Apr 2026 – Mar 2027 (so far)", "Jan – Mar 2027 (so far)", "Jan – Dec 2025") and "This month $3,150" in the corner while the period includes this month. Twelve bars (Swift Charts), no scrolling; the current month's bar is faded and labelled; in this year the months still to come are fainter slots. Under it, By month: the period's months to date, newest first ("March 2027 so far  $1,750"; a month with nothing in shows $0 in grey), hidden until anything is paid.
-- Under Collected on home: Outstanding, Overdue (red), Drafts. Void invoices count in none of them.
-- Filter chips: All, Draft, Unpaid, Paid. Void invoices appear under All only.
+- The first tab, where the app opens. Large title Home with a + button (New invoice).
+- Three tiles side by side (one under another at accessibility text sizes), over all time: Outstanding (sent and overdue, "$8,630" over "3 invoices"), Overdue (in the Overdue colour while anything is overdue, "$1,200" over "1 invoice"), Drafts ("1" over "not sent"). Void invoices count in none of them. Each opens Invoices on its chip: Outstanding on Unpaid, Overdue on Overdue, Drafts on Draft.
+- Collected, on Home itself (the glance and the separate Collected screen are gone): the card's label is a period picker, "Last 12 months ⇅" in the accent, offering Last 12 months and each year, newest first, back to the first payment's; it opens on Last 12 months. Under it "Collected" over the period's total ("$43,830"), its range in the system's range format ("Apr 2026 – Mar 2027 (so far)", "Jan – Mar 2027 (so far)", "Jan – Dec 2025") and "This month $3,150" in the corner while the period includes this month. Twelve bars (Swift Charts), no scrolling; the current month's bar is faded and labelled; in this year the months still to come are fainter slots. Under it, By month: the period's months to date, newest first ("March 2027 so far  $1,750"; a month with nothing in shows $0 in grey), hidden until anything is paid. No +% comparison. Totals by paidAt.
+- No invoices at all: "No invoices yet / Tap + to make your first invoice." in place of the tiles and chart. From the first invoice on (a draft included), the tiles and chart show, zeros included.
+
+### Invoices [Invoices]
+
+- Large title Invoices with a + button (New invoice). Search is the system's, in the bar: hidden under the title until pulled down, as in Mail (decided with Spencer, 2026-12-18, so the list gets the room). No summary card: that is Home.
+- Filter chips: All, Draft, Unpaid, Overdue (Paid removed 2026-12-20: paid invoices are in All, search and each client). Unpaid includes overdue invoices. Paid and void invoices appear under All only. Empty chips: "No drafts", "Nothing unpaid", "Nothing overdue / Sent invoices past their due date show here."
 - Rows: status colour bar, client name, "INV-0042 · Sent · due 21 Dec" (overdue in red: "Overdue 9 days"; draft: "edited today"; paid: "Paid 28 Nov"), amount on the right.
-- Tab bar: Invoices, Clients, Settings.
+- Tab bar: Home, Invoices, Clients, Settings.
 
 ### New invoice [InvoiceEditor]
 

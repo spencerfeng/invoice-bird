@@ -11,19 +11,19 @@ struct SetupView: View {
     @State private var tax: TaxStepModel?
     @State private var summary: SetupSummary?
     private let context: ModelContext
-    let onGoToInvoices: () -> Void
+    let onGoToHome: () -> Void
     let onCreateFirstInvoice: () -> Void
 
     init(
         context: ModelContext,
         alwaysStartAtWelcome: Bool = false,
-        onGoToInvoices: @escaping () -> Void,
+        onGoToHome: @escaping () -> Void,
         onCreateFirstInvoice: @escaping () -> Void = {},
     ) {
         self.onCreateFirstInvoice = onCreateFirstInvoice
         self.context = context
         _flow = State(initialValue: SetupFlow(context: context, alwaysStartAtWelcome: alwaysStartAtWelcome))
-        self.onGoToInvoices = onGoToInvoices
+        self.onGoToHome = onGoToHome
     }
 
     var body: some View {
@@ -43,7 +43,7 @@ struct SetupView: View {
                 if let summary {
                     SetupDoneView(
                         summary: summary,
-                        onGoToInvoices: onGoToInvoices,
+                        onGoToHome: onGoToHome,
                         onCreateFirstInvoice: onCreateFirstInvoice,
                     )
                 }

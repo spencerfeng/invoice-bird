@@ -1,13 +1,14 @@
 import Foundation
+import InvoiceKit
 import Observation
 import SwiftData
 
 /// Where the app is: first-launch setup, or the tabs and which one is selected. Owned at the root so setup can
-/// hand over to a tab ("Go to Invoices").
+/// hand over to Home ("Go to Home") and Home's tiles can open Invoices on a chip.
 @Observable
 @MainActor
 final class AppNavigation {
-    var selectedTab = AppTab.invoices
+    var selectedTab = AppTab.home
     private(set) var showsSetup: Bool
     /// The Debug-only switch for working on setup: setup opens at Welcome on every launch.
     let alwaysShowSetup: Bool
@@ -50,7 +51,7 @@ final class AppNavigation {
         guard showsSetup, !alwaysShowSetup else { return }
         if let finished = signals.businessFinishedAt, finished < openedAt {
             restore = nil
-            leaveSetup(to: .invoices)
+            leaveSetup()
         } else if restore == nil {
             return
         } else if !signals.premiumKnown {
@@ -81,12 +82,12 @@ final class AppNavigation {
         showsBusinessArrived = true
     }
 
-    /// Set by "Create my first invoice"; the Invoices tab opens a new invoice once, then clears it.
+    /// Set by "Create my first invoice"; Home opens a new invoice once, then clears it.
     private(set) var wantsNewInvoice = false
 
-    /// Ends setup's screens and opens `tab`, with a new invoice on top if `creatingInvoice`.
-    func leaveSetup(to tab: AppTab, creatingInvoice: Bool = false) {
-        selectedTab = tab
+    /// Ends setup's screens and opens Home, with a new invoice on top if `creatingInvoice`.
+    func leaveSetup(creatingInvoice: Bool = false) {
+        selectedTab = .home
         wantsNewInvoice = creatingInvoice
         showsSetup = false
     }
@@ -95,6 +96,21 @@ final class AppNavigation {
     func takeNewInvoiceRequest() -> Bool {
         defer { wantsNewInvoice = false }
         return wantsNewInvoice
+    }
+
+    /// The chip a Home tile asked Invoices to show; Invoices takes it once.
+    private(set) var requestedInvoiceFilter: InvoiceFilter?
+
+    /// A Home tile: Outstanding opens Unpaid, Overdue opens Overdue, Drafts opens Draft.
+    func showInvoices(_ filter: InvoiceFilter) {
+        requestedInvoiceFilter = filter
+        selectedTab = .invoices
+    }
+
+    /// The chip asked for, if any; given once per request.
+    func takeInvoiceFilterRequest() -> InvoiceFilter? {
+        defer { requestedInvoiceFilter = nil }
+        return requestedInvoiceFilter
     }
 }
 

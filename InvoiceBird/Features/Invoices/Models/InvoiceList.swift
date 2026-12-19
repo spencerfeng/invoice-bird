@@ -1,8 +1,8 @@
 import Foundation
 import InvoiceKit
 
-/// The Invoices list (board Invoices): the rows for the chosen chip and search, newest first, and the tiles
-/// above them. Statuses are worked out for `today` when shown, with no background job.
+/// The Invoices list (board Invoices): the rows for the chosen chip and search, newest first. Statuses are worked
+/// out for `today` when shown, with no background job.
 struct InvoiceList {
     struct Row: Identifiable {
         let invoice: Invoice
@@ -18,18 +18,7 @@ struct InvoiceList {
         }
     }
 
-    /// Outstanding, Overdue and Drafts, as text.
-    struct Tiles: Equatable {
-        let outstanding: String
-        let overdue: String
-        /// Drawn in the Overdue colour when true.
-        let hasOverdue: Bool
-        let drafts: String
-    }
-
     let rows: [Row]
-    private let summary: InvoiceSummary
-    private let locale: Locale
 
     @MainActor
     init(
@@ -40,12 +29,8 @@ struct InvoiceList {
         calendar: Calendar,
         locale: Locale = .current,
     ) {
-        self.locale = locale
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
         let dated = invoices.map { ($0, $0.status(today: today, calendar: calendar)) }
-        summary = InvoiceSummary(dated.compactMap { invoice, status in
-            (try? invoice.totals().total).map { InvoiceAmount(status: status, total: $0) }
-        })
         rows = dated
             .filter { invoice, status in
                 filter.includes(status) && (query.isEmpty || Self.matches(invoice, query))
@@ -65,25 +50,6 @@ struct InvoiceList {
                     amount: (try? invoice.totals().total.text(locale: locale)) ?? "",
                 )
             }
-    }
-
-    func tiles(yourCurrency: Currency?) -> Tiles {
-        Tiles(
-            outstanding: wholeAmounts(summary.outstanding, yourCurrency: yourCurrency),
-            overdue: wholeAmounts(summary.overdue, yourCurrency: yourCurrency),
-            hasOverdue: !summary.overdue.isEmpty,
-            drafts: summary.drafts.formatted(.number.locale(locale)),
-        )
-    }
-
-    /// "$8,450", or "$8,450 + EUR 300" for several currencies with your own first; zero in yours when there's none.
-    private func wholeAmounts(_ amounts: [Money], yourCurrency: Currency?) -> String {
-        let shown = amounts.isEmpty ?
-            [yourCurrency].compactMap { $0.map(Money.zero) } :
-            amounts.filter { $0.currency == yourCurrency } + amounts.filter { $0.currency != yourCurrency }
-        return shown
-            .map { $0.amount.formatted(.currency(code: $0.currency.code).precision(.fractionLength(0)).locale(locale)) }
-            .joined(separator: " + ")
     }
 
     @MainActor

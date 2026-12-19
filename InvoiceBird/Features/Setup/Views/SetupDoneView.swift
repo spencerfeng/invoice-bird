@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// "You're all set" (board OnboardDone): Create my first invoice, or Go to Invoices.
+/// "You're all set" (board OnboardDone): Create my first invoice, or Go to Home.
 struct SetupDoneView: View {
     let summary: SetupSummary
-    let onGoToInvoices: () -> Void
+    let onGoToHome: () -> Void
     let onCreateFirstInvoice: () -> Void
 
     var body: some View {
@@ -39,7 +39,7 @@ struct SetupDoneView: View {
         } footer: {
             VStack(spacing: 10) {
                 MainActionButton(title: "Create my first invoice", action: onCreateFirstInvoice)
-                SecondaryActionButton(title: "Go to Invoices", action: onGoToInvoices)
+                SecondaryActionButton(title: "Go to Home", action: onGoToHome)
             }
         }
     }
@@ -63,7 +63,7 @@ struct SetupDoneView: View {
             let profile = try? BusinessProfile.current(in: context),
             let summary = try? SetupSummary(profile: profile, in: context)
         {
-            SetupDoneView(summary: summary, onGoToInvoices: {}, onCreateFirstInvoice: {})
+            SetupDoneView(summary: summary, onGoToHome: {}, onCreateFirstInvoice: {})
         }
     }
 

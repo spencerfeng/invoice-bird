@@ -2,11 +2,10 @@ import Foundation
 import InvoiceKit
 
 /// What came in each month (board Invoices), from paid invoices only (an invoice marked unpaid, or void, leaves the
-/// totals; archived clients' invoices still count), in the business's currency. Home's glance shows the last 12
-/// months; the Collected screen shows the last 12 months or a calendar year, picked from ``periods`` (decided with
-/// Spencer, 2026-12-18).
+/// totals; archived clients' invoices still count), in the business's currency. Home shows the last 12 months or a
+/// calendar year, picked from ``periods`` (decided with Spencer, 2026-12-18; on Home itself since 2026-12-20).
 struct CollectedCard {
-    /// What the Collected screen shows.
+    /// What Home's Collected card shows.
     enum Period: Hashable {
         case lastTwelveMonths
         case year(Int)
@@ -32,7 +31,7 @@ struct CollectedCard {
         }
     }
 
-    /// A month on the Collected screen: "December 2026", "$3,150" ("$0" for a month with nothing in).
+    /// A month in Home's By month list: "December 2026", "$3,150" ("$0" for a month with nothing in).
     struct MonthRow: Identifiable, Equatable {
         let name: String
         let amount: String
@@ -140,12 +139,6 @@ struct CollectedCard {
     func emptyNote(for period: Period) -> String? {
         guard hasNoPayments(window(for: period)) else { return nil }
         return everPaid ? String(localized: "No payments in these months") : String(localized: "No payments yet")
-    }
-
-    /// Under the glance's headline: "Last 12 months", or why its bars are flat.
-    var glanceCaption: String {
-        guard hasNoPayments(income.lastTwelveMonths) else { return String(localized: "Last 12 months") }
-        return everPaid ? String(localized: "No payments in the last 12 months") : String(localized: "No payments yet")
     }
 
     /// By month: the period's months to date, newest first; none until anything is paid in this currency, as the

@@ -2,40 +2,34 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Home (board Invoices): + for a new invoice, search in the bar (pulled down from under the title, as in Mail), the
-/// summary card (Collected's glance, then Outstanding, Overdue and Drafts), the status chips and the invoices, newest
-/// first. Tap one for its screen, or Collected for the full chart.
+/// Invoices (board Invoices, without its summary card, which is Home since 2026-12-20): + for a new invoice, search
+/// in the bar (pulled down from under the title, as in Mail), the status chips and the invoices, newest first. Tap one
+/// for its screen. Home's tiles open it on a chip.
 struct InvoicesView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
     @Environment(\.modelContext) private var context
-    /// Nil in previews; set at the root, where setup's "Create my first invoice" asks for a new invoice.
+    /// Nil in previews; set at the root, where Home's tiles ask for a chip.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
-    @State private var editing: InvoiceEditorTarget?
-    /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
-    @State private var showingLimit = false
+    @State private var path = NavigationPath()
+    @State private var creatingInvoice = false
     @State private var filter = InvoiceFilter.all
     @State private var search = ""
-    /// Read again when the app comes back and when the day changes, so Overdue, "edited today" and the chart's
-    /// current month move on while the app stays open.
+    @State private var searching = false
+    /// Kept current, so Overdue and "edited today" move on while the app stays open.
     @State private var today = Date.now
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if invoices.isEmpty {
-                    ContentUnavailableView {
-                        Label("No invoices yet", systemImage: "doc.text")
-                    } description: {
-                        Text("Tap + to make your first invoice.")
-                    }
+                    NoInvoicesView()
                 } else {
                     list
                 }
             }
             .screenTitle("Invoices", plusLabel: "New invoice", showsPlus: profiles.current != nil) {
-                startNewInvoice()
+                creatingInvoice = true
             }
             .yourBusinessDestination(profiles.current, context: context)
             .navigationDestination(for: Invoice.self) { invoice in
@@ -43,61 +37,24 @@ struct InvoicesView: View {
                     InvoiceDetailView(invoice: invoice, settings: settings, context: context)
                 }
             }
-            .navigationDestination(for: CollectedRoute.self) { _ in
-                if let collected {
-                    CollectedView(card: collected)
-                }
-            }
         }
-        .task {
-            if navigation?.takeNewInvoiceRequest() == true, profiles.current != nil {
-                startNewInvoice()
-            }
+        // A Home tile: back to the list, on its chip, with the search closed.
+        .onChange(of: navigation?.requestedInvoiceFilter, initial: true) {
+            guard let chip = navigation?.takeInvoiceFilterRequest() else { return }
+            filter = chip
+            search = ""
+            searching = false
+            path = NavigationPath()
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                today = .now
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            today = .now
-        }
-        .premiumLimitSheet(isPresented: $showingLimit)
-        .sheet(item: $editing) { target in
-            if let settings = profiles.current {
-                InvoiceEditorView(target: target, context: context, settings: settings)
-            }
-        }
-    }
-
-    /// + and setup's "Create my first invoice": the editor, or past the free plan's cap (after a reinstall, the
-    /// Keychain or iCloud still remembers this month's) the Premium screen's limit version. Setup has finished by
-    /// then, so the Premium screen is never part of setup.
-    private func startNewInvoice() {
-        if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
-            editing = .new
-        } else {
-            showingLimit = true
-        }
-    }
-
-    /// What came in each month, in the business's currency: home's glance and the Collected screen.
-    private var collected: CollectedCard? {
-        profiles.current.flatMap { profile in
-            CollectedCard(invoices: invoices, currencyCode: profile.currencyCode, today: today, calendar: .current)
-        }
+        .keepsCurrentDay($today)
+        .newInvoiceFlow(isRequested: $creatingInvoice)
     }
 
     private var list: some View {
         let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: today, calendar: .current)
         return List {
-            TilesCard(
-                tiles: list.tiles(yourCurrency: profiles.current.flatMap { Currency(code: $0.currencyCode) }),
-                collected: collected,
-            )
-            .cardListRow(top: 4, bottom: 6)
             FilterChips(selection: $filter)
-                .cardListRow(top: 6, bottom: 4)
+                .cardListRow(top: 4, bottom: 4)
             if list.rows.isEmpty {
                 Group {
                     if search.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -120,62 +77,19 @@ struct InvoicesView: View {
         .scrollContentBackground(.hidden)
         .readableListMargins()
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Search client or number")
+        .searchable(
+            text: $search,
+            isPresented: $searching,
+            placement: .navigationBarDrawer,
+            prompt: "Search client or number",
+        )
         // Names and invoice numbers: nothing to correct or capitalise.
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }
 }
 
-/// The summary card (board Invoices): Collected's glance, which opens the Collected screen, then Outstanding, Overdue
-/// (in the Overdue colour) and Drafts.
-private struct TilesCard: View {
-    let tiles: InvoiceList.Tiles
-    let collected: CollectedCard?
-
-    var body: some View {
-        Card(cornerRadius: 22) {
-            VStack(alignment: .leading, spacing: 12) {
-                if let collected {
-                    NavigationLink(value: CollectedRoute()) {
-                        CollectedGlance(card: collected)
-                    }
-                    .buttonStyle(.plain)
-                    .navigationLinkIndicatorVisibility(.hidden)
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    tile("Outstanding", tiles.outstanding, color: .primary)
-                    tile(
-                        "Overdue",
-                        tiles.overdue,
-                        color: tiles.hasOverdue ? StatusStyle.color(for: .overdue) : .primary,
-                    )
-                    tile("Drafts", tiles.drafts, color: .primary)
-                }
-            }
-            .padding(Theme.rowPadding)
-        }
-    }
-
-    private func tile(_ label: LocalizedStringKey, _ value: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(Theme.secondaryText)
-            Text(verbatim: value)
-                .font(.body.weight(.semibold))
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .foregroundStyle(color)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// All, Draft, Unpaid, Paid: the chosen one filled in the text colour, the rest as white cards.
+/// All, Draft, Unpaid, Overdue: the chosen one filled in the text colour, the rest as white cards.
 private struct FilterChips: View {
     @Binding var selection: InvoiceFilter
 
@@ -201,13 +115,13 @@ private struct FilterChips: View {
 }
 
 extension InvoiceFilter {
-    /// What an empty filter says when nothing is being searched, under the tiles and chips (``EmptyStateCard``).
+    /// What an empty filter says when nothing is being searched, under the chips (``EmptyStateCard``).
     var emptyTitle: LocalizedStringKey {
         switch self {
         case .all: "No invoices yet"
         case .draft: "No drafts"
         case .unpaid: "Nothing unpaid"
-        case .paid: "No paid invoices yet"
+        case .overdue: "Nothing overdue"
         }
     }
 
@@ -217,7 +131,7 @@ extension InvoiceFilter {
         case .all: "Tap + to make your first invoice."
         case .draft: "Invoices you haven't sent yet show here."
         case .unpaid: "Sent invoices waiting to be paid show here."
-        case .paid: "Invoices you mark paid show here."
+        case .overdue: "Sent invoices past their due date show here."
         }
     }
 
@@ -226,7 +140,7 @@ extension InvoiceFilter {
         case .all: "All"
         case .draft: "Draft"
         case .unpaid: "Unpaid"
-        case .paid: "Paid"
+        case .overdue: "Overdue"
         }
     }
 }

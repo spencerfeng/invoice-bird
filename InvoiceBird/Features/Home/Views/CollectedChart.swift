@@ -1,10 +1,10 @@
 import Charts
 import SwiftUI
 
-/// The top of the Collected screen (decided with Spencer, 2026-12-18): the period picker ("Last 12 months ⇅", or a
-/// year) where the card's label was, its total and range, "This month" in the corner while the period includes it,
-/// and twelve bars. This month's bar is faded and labelled in bold; in this year, the months still to come are
-/// fainter slots.
+/// The top of Home's Collected card (decided with Spencer, 2026-12-18): the period picker ("Last 12 months ⇅", or a
+/// year) with "This month" in the corner while the period includes it, then "Collected" over the period's total and
+/// range (the label added 2026-12-20), and twelve bars. This month's bar is faded and labelled in bold; in this year,
+/// the months still to come are fainter slots.
 struct CollectedChart: View {
     let card: CollectedCard
     @Binding var period: CollectedCard.Period
@@ -44,15 +44,24 @@ struct CollectedChart: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            Text(verbatim: card.headline(for: shown))
-                .font(.system(size: headlineSize, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(verbatim: card.range(for: shown))
-                .font(.footnote)
-                .foregroundStyle(Theme.secondaryText)
+            // "Collected" names the total (the old Collected screen's title and glance did); VoiceOver reads the
+            // three lines as one.
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Collected")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+                Text(verbatim: card.headline(for: shown))
+                    .font(.system(size: headlineSize, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(verbatim: card.range(for: shown))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .padding(.top, 6)
+            .accessibilityElement(children: .combine)
             // Twelve month labels only fit across the card up to xLarge text, so the chart stops growing there,
             // as Apple's charts do; the headline, dates and tiles keep growing.
             MonthBars(bars: card.bars(for: shown), emptyNote: card.emptyNote(for: shown))

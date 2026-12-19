@@ -117,14 +117,6 @@ struct CollectedCardTests {
         #expect(months[1] == .init(name: "November 2025", amount: "$0", isCurrent: false, hasPayments: false))
     }
 
-    @Test func `home's glance is the last 12 months and says so`() throws {
-        let store = try emptyStore()
-        #expect(try card([paid(3150, on: day(2026, 12, 2), in: store)]).glanceCaption == "Last 12 months")
-        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)])
-            .glanceCaption == "No payments in the last 12 months")
-        #expect(try card([unpaid(in: store)]).glanceCaption == "No payments yet")
-    }
-
     @Test func `until anything is paid there are no months to list`() throws {
         let store = try emptyStore()
         #expect(try card([unpaid(in: store)]).months(for: .lastTwelveMonths).isEmpty)

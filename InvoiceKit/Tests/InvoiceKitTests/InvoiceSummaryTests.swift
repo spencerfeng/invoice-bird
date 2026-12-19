@@ -16,6 +16,20 @@ struct InvoiceSummaryTests {
         #expect(summary.drafts == 1)
     }
 
+    @Test func `outstanding and overdue count their invoices, whatever the currency`() {
+        let summary = InvoiceSummary([
+            InvoiceAmount(status: .sent, total: aud("2580")),
+            InvoiceAmount(status: .sent, total: gbp("300")),
+            InvoiceAmount(status: .overdue, total: aud("1200")),
+            InvoiceAmount(status: .draft, total: aud("680")),
+            InvoiceAmount(status: .paid, total: aud("3150")),
+            InvoiceAmount(status: .void, total: aud("999")),
+        ])
+        #expect(summary.outstandingCount == 3)
+        #expect(summary.overdueCount == 1)
+        #expect(InvoiceSummary([]).outstandingCount == 0)
+    }
+
     @Test func `each currency keeps its own figure`() {
         let summary = InvoiceSummary([
             InvoiceAmount(status: .overdue, total: gbp("300")),

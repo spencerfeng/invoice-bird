@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A second action: the main button's 54 pt capsule as a white card with a hairline border, the label in the
-/// text colour (board OnboardDone's Go to Invoices). A destructive one has a red label; confirm it first with
+/// text colour (board OnboardDone's Go to Home). A destructive one has a red label; confirm it first with
 /// ``SwiftUI/View/confirmDestructive(_:isPresented:message:action:)`` (DESIGN.md: never a white destructive button).
 struct SecondaryActionButton: View {
     private let title: Text
@@ -48,7 +48,7 @@ struct SecondaryActionButton: View {
 #if DEBUG
     #Preview("Second actions, light and dark", traits: .sizeThatFitsLayout) {
         LightAndDark {
-            SecondaryActionButton(title: "Go to Invoices") {}
+            SecondaryActionButton(title: "Go to Home") {}
             SecondaryActionButton(title: "Share PDF", systemImage: "square.and.arrow.up") {}
             SecondaryActionButton(title: "Archive client", role: .destructive) {}
         }

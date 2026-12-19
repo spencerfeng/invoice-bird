@@ -47,8 +47,8 @@ struct AppRootView: View {
             SetupView(
                 context: container.mainContext,
                 alwaysStartAtWelcome: navigation.alwaysShowSetup,
-                onGoToInvoices: { navigation.leaveSetup(to: .invoices) },
-                onCreateFirstInvoice: { navigation.leaveSetup(to: .invoices, creatingInvoice: true) },
+                onGoToHome: { navigation.leaveSetup() },
+                onCreateFirstInvoice: { navigation.leaveSetup(creatingInvoice: true) },
             )
         }
     }

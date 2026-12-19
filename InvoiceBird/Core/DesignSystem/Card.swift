@@ -3,7 +3,7 @@ import SwiftUI
 /// A grouped card (design: white, 1 pt border, 16 pt corners). Put ``CardRow``s inside, with ``CardDivider``
 /// between them.
 struct Card<Content: View>: View {
-    /// 16 pt; the Invoices summary card uses 22 pt.
+    /// 16 pt; Home's Collected card uses 22 pt.
     var cornerRadius: CGFloat = Theme.cardCornerRadius
     @ViewBuilder let content: Content
 

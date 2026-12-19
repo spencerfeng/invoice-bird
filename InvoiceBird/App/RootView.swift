@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The tab bar: Invoices, Clients, Settings.
+/// The tab bar: Home, Invoices, Clients, Settings.
 struct RootView: View {
     @Binding var selection: AppTab
 
@@ -22,6 +22,7 @@ struct RootView: View {
 
     @ViewBuilder private func screen(for tab: AppTab) -> some View {
         switch tab {
+        case .home: HomeView()
         case .invoices: InvoicesView()
         case .clients: ClientsView()
         case .settings: SettingsView()
@@ -30,10 +31,10 @@ struct RootView: View {
 }
 
 #Preview("App") {
-    RootView(selection: .constant(.invoices))
+    RootView(selection: .constant(.home))
 }
 
 #Preview("App, dark") {
-    RootView(selection: .constant(.invoices))
+    RootView(selection: .constant(.home))
         .preferredColorScheme(.dark)
 }
