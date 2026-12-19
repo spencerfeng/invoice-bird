@@ -20,3 +20,5 @@ Layers for Icon Composer, numbered back to front. Each is a 1024×1024 SVG with 
 4. Save as `AppIcon.icon` and add it to the app target in Xcode (it replaces the AppIcon asset).
 
 preview-light.png and preview-dark.png show the flat artwork with the rounded mask, for reference only.
+
+The app uses these layers in `InvoiceBird/Resources/AppIcon.icon` (copies in its `Assets` folder). Change the artwork here, then copy it there or open that document in Icon Composer.
