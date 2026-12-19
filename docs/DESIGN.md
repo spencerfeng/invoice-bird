@@ -1,45 +1,45 @@
 # Invoice Bird design
 
-The design for Invoice Bird, an iPhone app for sole traders to manage clients, make invoices, render them to PDF on the device and email them. Read this with `docs/BUILD_PLAN.md`: the plan says what to build in which order, and this file says what each screen looks like and how it behaves. Board names in the plan's brackets (for example `[InvoiceEditor]`) are the screenshots in `docs/design/`.
+The design for Invoice Bird, an iPhone app for sole traders to manage clients, make invoices, render them to PDF on the device and email them. Read this with `docs/BUILD_PLAN.md`: the plan says what to build in which order, and this file says what each screen looks like and how it behaves. Board names in the plan's brackets (for example `[InvoiceEditor]`) are the screens listed under Boards below.
 
-Design decisions here were made with Spencer between 7 and 13 Dec 2026. If this file and a screenshot disagree, this file wins.
+Design decisions here were made with Spencer between 7 and 13 Dec 2026. This file is the reference for the design.
 
-## Screenshots
+## Boards
 
-`docs/design/<Board>.png` shows the first screenful of each board at iPhone size (390 × 844 pt). `<Board>Dark.png` is the same screen in dark mode. Screens that scroll continue below the picture; this file lists everything on them. The sample business is Australian and registered for GST (AUD, A4, "Tax Invoice"). The pictures use a stand-in font: the app uses SF Pro Rounded for headings and numbers and SF Pro for text. The bar chart and some sample data are illustrative.
+The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, as some had fallen behind the app; this file describes every screen. The sample business is Australian and registered for GST (AUD, A4, "Tax Invoice"). The app uses SF Pro Rounded for headings and numbers and SF Pro for text.
 
 | Board | What it shows |
 | --- | --- |
-| Onboarding, OnboardingDark | Welcome screen (step 0) |
+| Onboarding | Welcome screen (step 0) |
 | OnboardBusiness | Your business: Continue stays off until the name is filled |
 | OnboardBusinessNumbers | Your business: invoice numbers continuing from another app |
 | OnboardBusinessError | Field error on email, shown after leaving the field |
-| OnboardCountry, OnboardCountryDark | Choose country |
-| OnboardTax, OnboardTaxDark | Tax step, empty (Australia) |
+| OnboardCountry | Choose country |
+| OnboardTax | Tax step, empty (Australia) |
 | OnboardTaxFilled | Tax step with two rates (UK) |
 | OnboardTaxCA | Tax step, Canada, GST + PST as one two-part rate |
 | OnboardTaxUnreg | Tax step, not registered |
 | OnboardTaxError | Rate over 100%, rate with no name |
 | OnboardDone | You're all set |
-| Invoices, InvoicesDark | Home: income chart and invoice list |
-| InvoiceEditor, InvoiceEditorDark | New invoice |
-| ItemEdit, ItemEditDark | Add item sheet |
-| InvoiceDetail, InvoiceDetailDark | Invoice with PDF preview |
-| SendSheet, SendSheetDark | Send: Apple Mail or another app |
-| Clients, ClientsDark | Clients list |
-| ClientEdit, ClientEditDark | New client |
-| Settings, SettingsDark | Settings, free user |
-| SettingsPremium, SettingsPremiumDark | Settings, Premium user |
-| BusinessProfile, BusinessProfileDark | Your business |
-| LogoCrop, LogoCropDark | Adjust logo |
+| Invoices | Home: income chart and invoice list |
+| InvoiceEditor | New invoice |
+| ItemEdit | Add item sheet |
+| InvoiceDetail | Invoice with PDF preview |
+| SendSheet | Send: Apple Mail or another app |
+| Clients | Clients list |
+| ClientEdit | New client |
+| Settings | Settings, free user |
+| SettingsPremium | Settings, Premium user |
+| BusinessProfile | Your business |
+| LogoCrop | Adjust logo |
 | TaxSettings | Settings > Tax |
-| RateEdit, RateEditDark | Edit tax rate |
+| RateEdit | Edit tax rate |
 | RateEditCA | New rate with two parts |
-| TemplatePicker, TemplatePickerDark | Template and accent colour, free user (its Ink-only colour row predates colours being free, 2026-12-19) |
+| TemplatePicker | Template and accent colour, free user (its Ink-only colour row predates colours being free, 2026-12-19) |
 | TemplatePickerPremium | Template and accent colour, Premium user |
-| Premium, PremiumDark | Premium screen |
+| Premium | Premium screen |
 | PremiumLimit | Premium screen after the free monthly limit |
-| PremiumThanks, PremiumThanksDark | You're Premium (after purchase or restore) |
+| PremiumThanks | You're Premium (after purchase or restore) |
 | PDF | Classic PDF, A4, Australian business registered for GST ("Tax Invoice") |
 | TemplatesLogo | All 6 PDF templates with a logo |
 
