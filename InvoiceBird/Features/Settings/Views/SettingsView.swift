@@ -61,6 +61,7 @@ private struct SettingsContent: View {
             .padding(.horizontal, 16)
             .padding(.top, 4)
             .padding(.bottom, 32)
+            .readableWidth()
         }
         .navigationDestination(for: SettingsDestination.self) { destination in
             switch destination {
@@ -217,5 +218,11 @@ private struct BusinessRow: View {
         SettingsView()
             .modelContainer(AppModelContainer.preview)
             .preferredColorScheme(.dark)
+    }
+
+    #Preview("Settings, iPhone Duo unfolded", traits: .duoUnfolded) {
+        SettingsView()
+            .modelContainer(AppModelContainer.preview)
+            .duoUnfoldedSizeClasses()
     }
 #endif

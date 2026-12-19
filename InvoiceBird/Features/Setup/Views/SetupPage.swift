@@ -3,6 +3,7 @@ import SwiftUI
 /// A setup screen's frame (boards Onboarding to OnboardDone): the page background, a system bar with Back and the
 /// page dots, scrolling content and the main button pinned at the bottom.
 struct SetupPage<Content: View, Footer: View>: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     /// The page dot in the bar; nil hides the bar (the done screen).
     var page: Int?
     var onBack: (() -> Void)?
@@ -22,26 +23,33 @@ struct SetupPage<Content: View, Footer: View>: View {
                                 .barButtonColour()
                         }
                     }
-                    if let page {
+                    if let page, sizeClass != .regular {
                         ToolbarItem(placement: .principal) {
                             SetupPageDots(page: page)
                         }
                     }
                 }
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbarVisibility(page == nil ? .hidden : .automatic, for: .navigationBar)
+                .toolbarVisibility(page == nil ? .hidden : .visible, for: .navigationBar)
         }
     }
 
-    /// The page under the system bar, which holds Back and the dots.
+    /// The page under the system bar, which holds Back and the dots. On a wide screen (the iPhone Duo unfolded) the
+    /// content and the button keep to a readable width, centred, and the dots sit above them, centred on the
+    /// content rather than on the bar, whose buttons are in the system's column at the side.
     private var pageBody: some View {
         VStack(spacing: 0) {
+            if let page, sizeClass == .regular {
+                SetupPageDots(page: page)
+                    .padding(.top, 8)
+            }
             ScrollView {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, horizontalPadding)
                     .padding(.top, topPadding)
                     .padding(.bottom, 16)
+                    .readableWidth()
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
@@ -49,6 +57,7 @@ struct SetupPage<Content: View, Footer: View>: View {
                 .padding(.horizontal, horizontalPadding)
                 .padding(.top, 8)
                 .padding(.bottom, 6)
+                .readableWidth()
         }
         .background(Theme.background)
     }

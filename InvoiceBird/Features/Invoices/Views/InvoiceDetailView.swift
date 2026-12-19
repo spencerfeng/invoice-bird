@@ -30,6 +30,11 @@ import SwiftUI
     #Preview("Draft") {
         previewDetail("INV-0043")
     }
+
+    #Preview("Sent invoice, iPhone Duo unfolded", traits: .duoUnfolded) {
+        previewDetail("INV-0042")
+            .duoUnfoldedSizeClasses()
+    }
 #endif
 
 /// Share PDF, Duplicate and the status button, and Activity. Edit and ⋯ sit in the bar. The real PDF, Send and
@@ -85,6 +90,7 @@ struct InvoiceDetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            .readableWidth()
         }
         .background(Theme.background)
         .navigationTitle(model.invoice.number)

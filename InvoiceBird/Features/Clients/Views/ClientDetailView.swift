@@ -62,6 +62,7 @@ struct ClientDetailView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .readableListMargins()
         .background(Theme.background)
         .navigationTitle(client.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -123,6 +124,11 @@ struct ClientDetailView: View {
     #Preview("Client, dark") {
         previewClient()
             .preferredColorScheme(.dark)
+    }
+
+    #Preview("Client, iPhone Duo unfolded", traits: .duoUnfolded) {
+        previewClient()
+            .duoUnfoldedSizeClasses()
     }
 
     #Preview("Client, no invoices") {

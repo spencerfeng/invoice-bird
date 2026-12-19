@@ -81,4 +81,9 @@ struct SetupView: View {
         SetupView(context: AppModelContainer.preview.mainContext, alwaysStartAtWelcome: true) {}
             .preferredColorScheme(.dark)
     }
+
+    #Preview("Setup, iPhone Duo unfolded", traits: .duoUnfolded) {
+        SetupView(context: AppModelContainer.preview.mainContext, alwaysStartAtWelcome: true) {}
+            .duoUnfoldedSizeClasses()
+    }
 #endif
