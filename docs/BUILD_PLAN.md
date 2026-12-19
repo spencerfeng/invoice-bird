@@ -229,6 +229,8 @@ Accessibility (Dynamic Type, VoiceOver labels), empty and error states, make Inv
 
 Done (2026-12-19): app icon. `InvoiceBird/Resources/AppIcon.icon` is the Icon Composer document built from the layers in `docs/design/app-icon` (page and details in the back group, the bird in the front group, teal gradient for Default and near-black for Dark, translucency off so the page stays white). It replaces the empty `AppIcon.appiconset`. Checked with `ictool` renders (Default, Dark, Clear, Tinted) and on the simulator's Home Screen. If the artwork changes, copy the SVGs into `AppIcon.icon/Assets` again or open the document in Icon Composer.
 
+Decided with Spencer (2026-12-19): the iPhone Duo. Folded it is an iPhone and keeps the phone layout; unfolded, the inner screen gets the regular width size class, so layout follows the size class, not orientation. Done (2026-12-19): readable width (`ReadableWidth`, content at most 680 pt, centred, regular width only) on the lists, invoice screen, Settings, Your business and setup, with an iPhone Duo unfolded preview for each; the Invoice Template row of thumbnails no longer scrolls under the system's side column. Planned, mocked up at https://claude.ai/artifact/6jWeeJ9PmG6XJW1D5QdxZd and waiting for Spencer's OK: Invoices and Clients side by side with their detail, a two-column invoice screen, the templates in a grid beside a large preview, and a bigger Collected chart.
+
 ## Order and rough effort
 
 | Phase | Size | Depends on |

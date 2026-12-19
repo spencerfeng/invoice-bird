@@ -32,6 +32,7 @@ struct BusinessProfileView: View {
             .padding(.horizontal, 16)
             .padding(.top, 4)
             .padding(.bottom, 32)
+            .readableWidth()
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background)
@@ -244,5 +245,10 @@ struct BusinessProfileView: View {
     #Preview("Your business, dark") {
         previewBusiness()
             .preferredColorScheme(.dark)
+    }
+
+    #Preview("Your business, iPhone Duo unfolded", traits: .duoUnfolded) {
+        previewBusiness()
+            .duoUnfoldedSizeClasses()
     }
 #endif

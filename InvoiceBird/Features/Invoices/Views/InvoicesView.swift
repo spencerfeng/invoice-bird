@@ -118,6 +118,7 @@ struct InvoicesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .readableListMargins()
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Search client or number")
         // Names and invoice numbers: nothing to correct or capitalise.
@@ -245,5 +246,11 @@ extension InvoiceFilter {
         InvoicesView()
             .modelContainer(AppModelContainer.preview)
             .preferredColorScheme(.dark)
+    }
+
+    #Preview("Invoices, iPhone Duo unfolded", traits: .duoUnfolded) {
+        InvoicesView()
+            .modelContainer(AppModelContainer.preview)
+            .duoUnfoldedSizeClasses()
     }
 #endif

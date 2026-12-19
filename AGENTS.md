@@ -8,7 +8,7 @@
 - **Minimum Deployment**: iOS 27.0
 - **Package Manager**: Swift Package Manager
 - **Data and purchases**: SwiftData (CloudKit-compatible from day one), StoreKit 2
-- **Device and language**: iPhone only, portrait only, English only
+- **Device and language**: iPhone only, portrait on iPhone, English only. The iPhone Duo's inner screen ignores the portrait lock and gets the regular width size class, so lay out by size class, not orientation
 - **Tests**: Swift Testing, test-first for every InvoiceKit task
 
 ## Build plan

@@ -93,6 +93,7 @@ struct ClientsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .readableListMargins()
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Search name or email")
         // Names and emails: nothing to correct or capitalise.
@@ -141,5 +142,11 @@ struct ArchivedClientsRoute: Hashable {}
         ClientsView()
             .modelContainer(AppModelContainer.preview)
             .preferredColorScheme(.dark)
+    }
+
+    #Preview("Clients, iPhone Duo unfolded", traits: .duoUnfolded) {
+        ClientsView()
+            .modelContainer(AppModelContainer.preview)
+            .duoUnfoldedSizeClasses()
     }
 #endif

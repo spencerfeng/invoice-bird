@@ -95,7 +95,12 @@ struct TemplatePickerView: View {
             }
             .padding(.vertical, 2)
         }
-        .scrollClipDisabled()
+        // Scrolls across the page's 16 pt margins to the safe area's edges, and no further: on the iPhone Duo the
+        // system's column of bar buttons and tabs is at the side, and the thumbnails used to pass under it. A
+        // scroll view draws into the safe area beside it, so it's clipped to its own frame.
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .padding(.horizontal, -16)
+        .clipped()
     }
 
     // MARK: Preview

@@ -48,7 +48,7 @@ The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, a
 - iPhone only, iOS 27.0 minimum, English only, App Store release.
 - Everything stays on the device. No account, no server. iCloud sync is a Premium feature.
 - In v1: clients, invoices with many line items, QuickBooks-style tax, derived status, on-device PDF with 6 templates, email with the PDF attached, income chart, one-time Premium purchase.
-- Not in v1: online payments, estimates or quotes, recurring invoices, partial payments, saved items catalog, Import from Contacts, iPad and Mac layouts, accounting exports, Family Sharing for Premium.
+- Not in v1: online payments, estimates or quotes, recurring invoices, partial payments, saved items catalog, Import from Contacts, iPad and Mac layouts (the iPhone Duo's unfolded screen is the exception: it gets a readable width now, decided 2026-12-19), accounting exports, Family Sharing for Premium.
 - The design overview once listed a discount field. No screen has one, so there is no discount in v1 unless Spencer adds it.
 
 ## Visual style
