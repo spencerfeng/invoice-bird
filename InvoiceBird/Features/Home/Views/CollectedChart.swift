@@ -8,6 +8,8 @@ import SwiftUI
 struct CollectedChart: View {
     let card: CollectedCard
     @Binding var period: CollectedCard.Period
+    /// The bars' height at the default text size (`HomeLayout.chartHeight`).
+    var chartHeight: CGFloat = HomeLayout.oneColumn.chartHeight
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 34
 
     var body: some View {
@@ -64,7 +66,7 @@ struct CollectedChart: View {
             .accessibilityElement(children: .combine)
             // Twelve month labels only fit across the card up to xLarge text, so the chart stops growing there,
             // as Apple's charts do; the headline, dates and tiles keep growing.
-            MonthBars(bars: card.bars(for: shown), emptyNote: card.emptyNote(for: shown))
+            MonthBars(bars: card.bars(for: shown), emptyNote: card.emptyNote(for: shown), height: chartHeight)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .padding(.top, 10)
             if let note = card.otherCurrenciesNote {
@@ -82,8 +84,10 @@ struct CollectedChart: View {
 private struct MonthBars: View {
     let bars: [CollectedCard.Bar]
     let emptyNote: String?
-    /// The bars and their two lines of month labels, taller with larger text.
-    @ScaledMetric(relativeTo: .caption2) private var chartHeight: CGFloat = 104
+    /// The bars and their two lines of month labels at the default text size.
+    let height: CGFloat
+    /// Makes the chart taller with larger text.
+    @ScaledMetric(relativeTo: .caption2) private var scale: CGFloat = 1
     /// Lifts the empty title above the stubs and month labels.
     @ScaledMetric(relativeTo: .caption2) private var labelsHeight: CGFloat = 44
 
@@ -135,7 +139,7 @@ private struct MonthBars: View {
                 }
             }
         }
-        .frame(height: chartHeight)
+        .frame(height: height * scale)
         .overlay {
             // A placeholder, not data: a short grey title over the flat stubs, as Health does.
             if let emptyNote {
