@@ -18,6 +18,9 @@ final class InvoiceDetailModel {
     /// The invoice's PDF as it prints now: made on opening and redrawn before it's shown, sent or shared, so a
     /// change to the client or the business is never missed. Nil if it can't be made.
     private(set) var pdf: RenderedPDF?
+    /// The screen's pixels to the point, set by the screen before it redraws, so the preview page is sharp; 2 until
+    /// then.
+    var previewScale: CGFloat = 2
 
     init(
         invoice: Invoice,
@@ -39,7 +42,16 @@ final class InvoiceDetailModel {
     }
 
     func redrawPDF() {
-        pdf = RenderedPDF(invoice: invoice, settings: settings, calendar: calendar, locale: locale)
+        // Drawn at the largest size it's shown, the page beside the summary on the iPhone Duo's inner screen; a
+        // smaller one scales it down.
+        pdf = RenderedPDF(
+            invoice: invoice,
+            settings: settings,
+            calendar: calendar,
+            locale: locale,
+            previewWidth: InvoiceDetailLayout.widePageWidth,
+            previewScale: previewScale,
+        )
     }
 
     /// "Tap to preview the full PDF · A4 · 1 page".

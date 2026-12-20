@@ -187,4 +187,18 @@ struct InvoiceDetailModelTests {
         let text = try #require(model.pdf.flatMap { PDFDocument(data: $0.data)?.string })
         #expect(text.contains("Northwind Labs"))
     }
+
+    @Test func `the preview page is drawn for the screen's scale at the largest size it's shown, so it stays sharp`(
+    ) throws {
+        let store = try emptyStore()
+        let (invoice, profile) = draft(in: store)
+        let model = detail(invoice, profile, in: store)
+
+        model.previewScale = 3
+        model.redrawPDF()
+        let page = try #require(model.pdf?.firstPage)
+        #expect(page.size.width == InvoiceDetailLayout.widePageWidth)
+        #expect(page.scale == 3)
+        #expect(page.cgImage?.width == Int(InvoiceDetailLayout.widePageWidth * 3))
+    }
 }

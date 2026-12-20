@@ -2,7 +2,6 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-// An invoice's screen (board InvoiceDetail): its summary and status, the address hint, a preview, Send invoice,
 #if DEBUG
     @MainActor @ViewBuilder private func previewDetail(_ number: String) -> some View {
         let context = AppModelContainer.preview.mainContext
@@ -35,10 +34,17 @@ import SwiftUI
         previewDetail("INV-0042")
             .duoUnfoldedSizeClasses()
     }
+
+    #Preview("Sent invoice, iPhone Duo unfolded, dark", traits: .duoUnfolded) {
+        previewDetail("INV-0042")
+            .duoUnfoldedSizeClasses()
+            .preferredColorScheme(.dark)
+    }
 #endif
 
-/// Share PDF, Duplicate and the status button, and Activity. Edit and ⋯ sit in the bar. The real PDF, Send and
-/// Share come in phase 9; until then the preview is drawn from the invoice and Send and Share are off.
+/// An invoice's screen (board InvoiceDetail): its summary and status, the address hint, a preview, Send invoice,
+/// Share PDF, Duplicate and the status button, and Activity, in one column or, on the iPhone Duo's inner screen with
+/// the list hidden, two (board InvoiceWide). Edit and ⋯ sit in the bar.
 struct InvoiceDetailView: View {
     @State private var model: InvoiceDetailModel
     @State private var hint: AddressHint
@@ -64,6 +70,11 @@ struct InvoiceDetailView: View {
     /// Closes the screen after Delete. Nil pops it off its stack; beside the list on the iPhone Duo's inner screen
     /// the invoice is the detail column's root, which a pop can't close, so the list clears its selection instead.
     private let onClose: (() -> Void)?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
+    /// The screen's width, for one column or two.
+    @State private var width: CGFloat = 0
     @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 32
     @ScaledMetric(relativeTo: .subheadline) private var hintSize: CGFloat = 14
 
@@ -82,23 +93,42 @@ struct InvoiceDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                header
-                // Read live, so saving an address in Your business hides it on the way back.
-                if showsHint, hint.isShown {
-                    addressHint
+            switch InvoiceDetailLayout(width: width, sizeClass: sizeClass, typeSize: typeSize) {
+            case .oneColumn:
+                VStack(alignment: .leading, spacing: 14) {
+                    header
+                    addressHintIfShown
+                    pdfCard(pageWidth: InvoiceDetailLayout.pageWidth)
+                    actions
+                    activity
                 }
-                PDFThumbnailCard(firstPage: model.pdf?.firstPage, caption: model.previewCaption) {
-                    model.redrawPDF()
-                    viewingPDF = model.pdf != nil
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+                .readableWidth()
+            case .twoColumns:
+                // Board InvoiceWide: the summary, buttons and Activity in a column as wide as the list's, the PDF
+                // beside them.
+                HStack(alignment: .top, spacing: InvoiceDetailLayout.gap) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        header
+                        addressHintIfShown
+                        actions
+                        activity
+                    }
+                    .frame(width: InvoiceDetailLayout.leftWidth)
+                    pdfCard(pageWidth: InvoiceDetailLayout.widePageWidth)
                 }
-                actions
-                activity
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+                .frame(maxWidth: InvoiceDetailLayout.maxWidth)
+                // No minimum width: with one, the split view gave a client's invoice (pushed beside the list) the
+                // whole screen, under the list, and it kept two columns. Without it the screen measures its column
+                // and goes back to one.
+                .frame(minWidth: 0, maxWidth: .infinity)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-            .readableWidth()
         }
+        // The scroll view's own width, which its content doesn't change.
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Theme.background)
         .navigationTitle(model.invoice.number)
         .navigationBarTitleDisplayMode(.inline)
@@ -120,7 +150,8 @@ struct InvoiceDetailView: View {
         }
         .saveFailedAlert(isPresented: $actionFailed)
         // Back from another screen or tab, the client or the business may have changed.
-        .onAppear { model.redrawPDF() }
+        .onAppear { redrawPDF() }
+        .onChange(of: displayScale) { redrawPDF() }
         .sheet(isPresented: $viewingPDF) {
             if let pdf = model.pdf {
                 PDFViewerSheet(pdf: pdf, title: model.invoice.number)
@@ -169,6 +200,20 @@ struct InvoiceDetailView: View {
                 // A soft fill in the status colour, no outline (decided with Spencer, 2026-12-18): the 1.5 pt
                 // outline fell between pixels and looked jagged.
                 .background(StatusStyle.color(for: model.status).opacity(0.14), in: .capsule)
+        }
+    }
+
+    /// Read live, so saving an address in Your business hides it on the way back.
+    @ViewBuilder private var addressHintIfShown: some View {
+        if showsHint, hint.isShown {
+            addressHint
+        }
+    }
+
+    private func pdfCard(pageWidth: CGFloat) -> some View {
+        PDFThumbnailCard(firstPage: model.pdf?.firstPage, caption: model.previewCaption, pageWidth: pageWidth) {
+            model.redrawPDF()
+            viewingPDF = model.pdf != nil
         }
     }
 
@@ -288,6 +333,12 @@ struct InvoiceDetailView: View {
     }
 
     // MARK: PDF and sending
+
+    /// Redraws the PDF, its preview page sharp for this screen.
+    private func redrawPDF() {
+        model.previewScale = displayScale
+        model.redrawPDF()
+    }
 
     /// Sends or shares the PDF as it is now.
     private func request(_ request: InvoiceSendFlow.Request) {

@@ -4,13 +4,17 @@ import SwiftUI
 struct PDFThumbnailCard: View {
     let firstPage: UIImage?
     let caption: String
+    /// The page's width: larger beside the summary on the iPhone Duo's inner screen.
+    var pageWidth: CGFloat = InvoiceDetailLayout.pageWidth
+    /// Between the page and the card's edges.
+    static let pagePadding: CGFloat = 18
     let onTap: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
             Button(action: onTap) {
-                PDFPagePreview(image: firstPage, width: 210)
-                    .padding(18)
+                PDFPagePreview(image: firstPage, width: pageWidth)
+                    .padding(Self.pagePadding)
                     .frame(maxWidth: .infinity)
                     .background(Theme.field, in: .rect(cornerRadius: 18))
             }
