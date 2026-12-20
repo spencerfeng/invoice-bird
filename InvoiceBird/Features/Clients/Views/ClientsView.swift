@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The client list (board Clients): search in the bar (pulled down from under the title, as on Invoices), a card per
 /// client, swipe left to delete or archive, and the archived clients behind a link at the bottom. + adds a client;
-/// tapping one opens its screen, and from there its invoices.
+/// tapping one opens its screen, and from there its invoices. On the iPhone Duo's inner screen (regular width) the list
+/// sits beside the selected client's screen (or Archived), with "No client selected" until one is tapped.
 struct ClientsView: View {
     @Query(Client.active) private var clients: [Client]
     @Query(Client.archived) private var archived: [Client]
@@ -15,40 +16,136 @@ struct ClientsView: View {
     /// Every push goes through this one path, with every destination declared here: mixing a pushed item with
     /// pushed values made tapping a client's invoice push the client again on top.
     @State private var path = NavigationPath()
+    /// The client beside the list on the iPhone Duo's inner screen. Kept while folded too (it follows the client
+    /// pushed on the phone's stack), so folding or unfolding keeps the same client open.
+    @State private var selection = SplitSelection<Client>()
+    /// Archived, beside the list, when no client is selected.
+    @State private var showsArchived = false
+    /// What's pushed in the detail column: a client's invoice, or a client opened from Archived.
+    @State private var detailPath = NavigationPath()
+    @State private var columns = NavigationSplitViewVisibility.all
+    /// Edit and New invoice for this client, presented here so folding or unfolding doesn't close them.
+    @State private var sheets = DetailSheets()
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        NavigationStack(path: $path) {
-            Group {
-                if clients.isEmpty, archived.isEmpty {
-                    ContentUnavailableView {
-                        Label("No clients yet", systemImage: "person")
-                    } description: {
-                        Text("Tap + to add your first client.")
-                    }
-                } else {
-                    list
+        Group {
+            if sizeClass == .regular {
+                split
+            } else {
+                stack
+            }
+        }
+        // Folding: the phone's stack opens on the client (or Archived) that was beside the list. Unfolding keeps
+        // what the stack was showing, a client before Archived; anything pushed on top of it is left behind.
+        .onChange(of: sizeClass) { _, newClass in
+            if newClass == .regular {
+                if selection.id != nil {
+                    showsArchived = false
                 }
-            }
-            .screenTitle("Clients", plusLabel: "New client") { editing = .new }
-            .navigationDestination(for: Client.self) { client in
-                ClientDetailView(client: client, settings: business, onDelete: delete)
-            }
-            .yourBusinessDestination(business, context: context)
-            .navigationDestination(for: Invoice.self) { invoice in
-                if let business {
-                    InvoiceDetailView(invoice: invoice, settings: business, context: context)
-                }
-            }
-            .navigationDestination(for: ArchivedClientsRoute.self) { _ in
-                ArchivedClientsView(yourCurrency: yourCurrency) { path.append($0) }
+                detailPath = NavigationPath()
+                // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
+                columns = .all
+            } else {
+                path = selection.stackPath(
+                    in: clients + archived,
+                    otherwise: showsArchived ? ArchivedClientsRoute() : nil,
+                )
             }
         }
         .sheet(item: $editing) { target in
             ClientEditView(target: target, context: context, businessCountry: businessCountry)
         }
+        .detailSheets(sheets, settings: business, onDeleteClient: delete)
     }
 
-    private var list: some View {
+    /// The iPhone, and the iPhone Duo folded: the list, with a client pushed on top.
+    private var stack: some View {
+        NavigationStack(path: $path) {
+            listScreen(splitting: false)
+                .navigationDestination(for: Client.self) { client in
+                    ClientDetailView(client: client, settings: business, onDelete: delete)
+                        .onAppear { selection.select(client) }
+                }
+                .detailDestinations(business, context: context)
+                .navigationDestination(for: ArchivedClientsRoute.self) { _ in
+                    ArchivedClientsView(yourCurrency: yourCurrency) { path.append($0) }
+                        .onAppear {
+                            selection.clear()
+                            showsArchived = true
+                        }
+                }
+        }
+        .onChange(of: path.isEmpty) { _, isEmpty in
+            if isEmpty {
+                selection.clear()
+                showsArchived = false
+            }
+        }
+    }
+
+    /// The iPhone Duo's inner screen: the list beside the selected client (or Archived), with the system's sidebar
+    /// button.
+    private var split: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            listScreen(splitting: true)
+                .navigationSplitViewColumnWidth(SplitColumns.listWidth)
+        } detail: {
+            NavigationStack(path: $detailPath) {
+                Group {
+                    if let client = selection.model(in: clients + archived) {
+                        ClientDetailView(client: client, settings: business, onDelete: delete)
+                    } else if showsArchived {
+                        ArchivedClientsView(yourCurrency: yourCurrency) { detailPath.append($0) }
+                    } else {
+                        NothingSelectedView(title: "No client selected", systemImage: "person")
+                    }
+                }
+                .navigationDestination(for: Client.self) { client in
+                    ClientDetailView(client: client, settings: business, onDelete: delete)
+                }
+                .detailDestinations(business, context: context)
+                // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
+                // minimized for the next selection, which then opened without them.
+                .toolbarMinimizationBehavior(.never, for: .navigationBar)
+            }
+            // A new stack for each client (and for Archived): the screen keeps its sheets in its own state, and the
+            // bar starts expanded rather than as the last client's scroll left it.
+            .id(DetailIdentity(client: selection.id, showsArchived: showsArchived))
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private func listScreen(splitting: Bool) -> some View {
+        Group {
+            if clients.isEmpty, archived.isEmpty {
+                ContentUnavailableView {
+                    Label("No clients yet", systemImage: "person")
+                } description: {
+                    Text("Tap + to add your first client.")
+                }
+            } else {
+                list(splitting: splitting)
+            }
+        }
+        .screenTitle("Clients", plusLabel: "New client", displayMode: splitting ? .inlineLarge : .large) {
+            editing = .new
+        }
+    }
+
+    private func select(_ client: Client) {
+        selection.select(client)
+        showsArchived = false
+        detailPath = NavigationPath()
+    }
+
+    private func showArchived() {
+        selection.clear()
+        showsArchived = true
+        detailPath = NavigationPath()
+    }
+
+    private func list(splitting: Bool) -> some View {
         let rows = ClientList(clients: clients, today: .now, calendar: .current, search: search).rows
         return List {
             if clients.isEmpty {
@@ -64,10 +161,22 @@ struct ClientsView: View {
                     .cardListRow()
             }
             ForEach(rows) { row in
-                ClientListRow(row: row, yourCurrency: yourCurrency) {
-                    path.append(row.client)
+                ClientListRow(
+                    row: row,
+                    yourCurrency: yourCurrency,
+                    isSelected: splitting && selection.isSelected(row.client),
+                ) {
+                    if splitting {
+                        select(row.client)
+                    } else {
+                        path.append(row.client)
+                    }
                 } perform: { action in
-                    try row.client.perform(action, in: context)
+                    if action == .delete, selection.isSelected(row.client) {
+                        deleteSelected(row.client)
+                    } else {
+                        try row.client.perform(action, in: context)
+                    }
                 }
             }
             // Only with clients to tap and swipe.
@@ -81,13 +190,15 @@ struct ClientsView: View {
             }
             if !archived.isEmpty {
                 // A card row like Settings' (decided with Spencer, 2026-12-18): its words line up with the cards'.
-                NavigationLink(value: ArchivedClientsRoute()) {
-                    Card {
-                        SettingsRow(title: "Archived", value: archived.count.formatted(), showsChevron: true)
+                Group {
+                    if splitting {
+                        Button(action: showArchived) { archivedCard(splitting: true) }
+                    } else {
+                        NavigationLink(value: ArchivedClientsRoute()) { archivedCard(splitting: false) }
+                            .navigationLinkIndicatorVisibility(.hidden)
                     }
                 }
                 .buttonStyle(.plain)
-                .navigationLinkIndicatorVisibility(.hidden)
                 .cardListRow(top: 4, bottom: 24)
             }
         }
@@ -101,13 +212,42 @@ struct ClientsView: View {
         .textInputAutocapitalization(.never)
     }
 
+    /// Selected only beside the list: on the phone nothing in the list is ever shown as selected.
+    private func archivedCard(splitting: Bool) -> some View {
+        Card {
+            SettingsRow(title: "Archived", value: archived.count.formatted(), showsChevron: true)
+        }
+        .selectedCard(splitting && showsArchived && selection.id == nil)
+    }
+
+    /// Swiping Delete on the client open beside the list: as from its own screen, the screen goes first, without
+    /// animation, and the client on the next turn.
+    private func deleteSelected(_ client: Client) {
+        var closing = Transaction()
+        closing.disablesAnimations = true
+        withTransaction(closing) {
+            selection.clear()
+            detailPath = NavigationPath()
+        }
+        Task {
+            try? client.perform(.delete, in: context)
+        }
+    }
+
     /// Deleting a client from its own screen: that screen closes first, without animation so nothing still shows
-    /// the client, and the client is deleted on the next turn.
+    /// the client, and the client is deleted on the next turn. Beside the list, a client opened from Archived is
+    /// popped; the selected client goes back to the placeholder.
     private func delete(_ client: Client) {
         var closing = Transaction()
         closing.disablesAnimations = true
         withTransaction(closing) {
-            if !path.isEmpty {
+            if sizeClass == .regular {
+                if detailPath.isEmpty {
+                    selection.clear()
+                } else {
+                    detailPath.removeLast()
+                }
+            } else if !path.isEmpty {
                 path.removeLast()
             }
         }
@@ -131,6 +271,24 @@ struct ClientsView: View {
 
 /// The Archived link's destination.
 struct ArchivedClientsRoute: Hashable {}
+
+/// What the detail column shows beside the client list, so it gets a new stack when that changes.
+private struct DetailIdentity: Hashable {
+    let client: PersistentIdentifier?
+    let showsArchived: Bool
+}
+
+private extension View {
+    /// Where a client's screen links: its invoices, and Your business from an invoice's Add address.
+    func detailDestinations(_ business: BusinessProfile?, context: ModelContext) -> some View {
+        yourBusinessDestination(business, context: context)
+            .navigationDestination(for: Invoice.self) { invoice in
+                if let business {
+                    InvoiceDetailView(invoice: invoice, settings: business, context: context)
+                }
+            }
+    }
+}
 
 #if DEBUG
     #Preview("Clients") {

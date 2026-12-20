@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Invoices (board Invoices, without its summary card, which is Home since 2026-12-20): + for a new invoice, search
 /// in the bar (pulled down from under the title, as in Mail), the status chips and the invoices, newest first. Tap one
-/// for its screen. Home's tiles open it on a chip.
+/// for its screen. Home's tiles open it on a chip. On the iPhone Duo's inner screen (regular width) the list sits
+/// beside the selected invoice's screen, with "No invoice selected" until one is tapped.
 struct InvoicesView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
@@ -12,6 +13,15 @@ struct InvoicesView: View {
     /// Nil in previews; set at the root, where Home's tiles ask for a chip.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var path = NavigationPath()
+    /// The invoice beside the list on the iPhone Duo's inner screen. Kept while folded too (it follows the invoice
+    /// pushed on the phone's stack), so folding or unfolding keeps the same invoice open.
+    @State private var selection = SplitSelection<Invoice>()
+    /// What's pushed in the detail column on top of the selected invoice, such as Your business.
+    @State private var detailPath = NavigationPath()
+    @State private var columns = NavigationSplitViewVisibility.all
+    /// Edit and Duplicate, presented here so folding or unfolding doesn't close them.
+    @State private var sheets = DetailSheets()
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var creatingInvoice = false
     @State private var filter = InvoiceFilter.all
     @State private var search = ""
@@ -20,37 +30,114 @@ struct InvoicesView: View {
     @State private var today = Date.now
 
     var body: some View {
-        NavigationStack(path: $path) {
-            Group {
-                if invoices.isEmpty {
-                    NoInvoicesView()
-                } else {
-                    list
-                }
-            }
-            .screenTitle("Invoices", plusLabel: "New invoice", showsPlus: profiles.current != nil) {
-                creatingInvoice = true
-            }
-            .yourBusinessDestination(profiles.current, context: context)
-            .navigationDestination(for: Invoice.self) { invoice in
-                if let settings = profiles.current {
-                    InvoiceDetailView(invoice: invoice, settings: settings, context: context)
-                }
+        Group {
+            if sizeClass == .regular {
+                split
+            } else {
+                stack
             }
         }
-        // A Home tile: back to the list, on its chip, with the search closed.
+        // Folding: the phone's stack opens on the invoice that was beside the list. Unfolding keeps the selection
+        // the stack was following; anything pushed on top of it is left behind.
+        .onChange(of: sizeClass) { _, newClass in
+            if newClass == .regular {
+                detailPath = NavigationPath()
+                // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
+                columns = .all
+            } else {
+                path = selection.stackPath(in: invoices)
+            }
+        }
+        // A Home tile: back to the list, on its chip, with the search closed and nothing open.
         .onChange(of: navigation?.requestedInvoiceFilter, initial: true) {
             guard let chip = navigation?.takeInvoiceFilterRequest() else { return }
             filter = chip
             search = ""
             searching = false
             path = NavigationPath()
+            selection.clear()
+            detailPath = NavigationPath()
+            columns = .all
         }
         .keepsCurrentDay($today)
         .newInvoiceFlow(isRequested: $creatingInvoice)
+        .detailSheets(sheets, settings: profiles.current)
     }
 
-    private var list: some View {
+    /// The iPhone, and the iPhone Duo folded: the list, with an invoice pushed on top.
+    private var stack: some View {
+        NavigationStack(path: $path) {
+            listScreen(splitting: false)
+                .yourBusinessDestination(profiles.current, context: context)
+                .navigationDestination(for: Invoice.self) { invoice in
+                    if let settings = profiles.current {
+                        InvoiceDetailView(invoice: invoice, settings: settings, context: context)
+                            .onAppear { selection.select(invoice) }
+                    }
+                }
+        }
+        .onChange(of: path.isEmpty) { _, isEmpty in
+            if isEmpty {
+                selection.clear()
+            }
+        }
+    }
+
+    /// The iPhone Duo's inner screen: the list beside the selected invoice, with the system's sidebar button.
+    private var split: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            listScreen(splitting: true)
+                .navigationSplitViewColumnWidth(SplitColumns.listWidth)
+        } detail: {
+            NavigationStack(path: $detailPath) {
+                Group {
+                    if let invoice = selection.model(in: invoices), let settings = profiles.current {
+                        InvoiceDetailView(invoice: invoice, settings: settings, context: context) {
+                            // Delete: the placeholder, without animation, and the invoice goes once the screen has.
+                            var closing = Transaction()
+                            closing.disablesAnimations = true
+                            withTransaction(closing) { selection.clear() }
+                        }
+                    } else {
+                        NothingSelectedView(title: "No invoice selected", systemImage: "doc.text")
+                    }
+                }
+                .yourBusinessDestination(profiles.current, context: context)
+                // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
+                // minimized for the next selection, which then opened without them.
+                .toolbarMinimizationBehavior(.never, for: .navigationBar)
+            }
+            // A new stack for each invoice: the screen keeps its invoice in its own state, and the bar starts
+            // expanded rather than as the last invoice's scroll left it.
+            .id(selection.id)
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private func listScreen(splitting: Bool) -> some View {
+        Group {
+            if invoices.isEmpty {
+                NoInvoicesView()
+            } else {
+                list(splitting: splitting)
+            }
+        }
+        .screenTitle(
+            "Invoices",
+            plusLabel: "New invoice",
+            showsPlus: profiles.current != nil,
+            displayMode: splitting ? .inlineLarge : .large,
+        ) {
+            creatingInvoice = true
+        }
+    }
+
+    private func select(_ invoice: Invoice) {
+        selection.select(invoice)
+        detailPath = NavigationPath()
+    }
+
+    private func list(splitting: Bool) -> some View {
         let list = InvoiceList(invoices: invoices, filter: filter, search: search, today: today, calendar: .current)
         return List {
             FilterChips(selection: $filter)
@@ -66,11 +153,20 @@ struct InvoicesView: View {
                 .cardListRow()
             }
             ForEach(list.rows) { row in
-                NavigationLink(value: row.invoice) {
-                    InvoiceRow(row: row)
+                if splitting {
+                    Button { select(row.invoice) } label: {
+                        InvoiceRow(row: row)
+                            .selectedCard(selection.isSelected(row.invoice))
+                    }
+                    .buttonStyle(.plain)
+                    .cardListRow()
+                } else {
+                    NavigationLink(value: row.invoice) {
+                        InvoiceRow(row: row)
+                    }
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .cardListRow()
                 }
-                .navigationLinkIndicatorVisibility(.hidden)
-                .cardListRow()
             }
         }
         .listStyle(.plain)
@@ -103,7 +199,7 @@ private struct FilterChips: View {
                         .padding(.horizontal, 14)
                         .frame(minHeight: 32)
                         .foregroundStyle(isOn ? Theme.background : Color.primary)
-                        .background(isOn ? Color.primary : Theme.card, in: .capsule)
+                        .background(isOn ? Color(uiColor: .label) : Theme.card, in: .capsule)
                         .overlay { Capsule().strokeBorder(isOn ? .clear : Theme.line, lineWidth: 1) }
                 }
                 .buttonStyle(.plain)

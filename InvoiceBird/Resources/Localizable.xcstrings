@@ -855,6 +855,9 @@
     "No client chosen" : {
 
     },
+    "No client selected" : {
+
+    },
     "No clients" : {
 
     },
@@ -862,6 +865,9 @@
 
     },
     "No drafts" : {
+
+    },
+    "No invoice selected" : {
 
     },
     "No invoices" : {

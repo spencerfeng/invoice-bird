@@ -44,6 +44,9 @@ struct InvoiceDetailView: View {
     @State private var hint: AddressHint
     @State private var showsHint: Bool
     @State private var editing: InvoiceEditorTarget?
+    /// Invoices and Clients present the editor, so folding the iPhone Duo doesn't close it; nil in previews, where
+    /// this screen presents it.
+    @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
     @State private var confirming: InvoiceAction?
@@ -58,11 +61,15 @@ struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     private let settings: BusinessProfile
+    /// Closes the screen after Delete. Nil pops it off its stack; beside the list on the iPhone Duo's inner screen
+    /// the invoice is the detail column's root, which a pop can't close, so the list clears its selection instead.
+    private let onClose: (() -> Void)?
     @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 32
     @ScaledMetric(relativeTo: .subheadline) private var hintSize: CGFloat = 14
 
-    init(invoice: Invoice, settings: BusinessProfile, context: ModelContext) {
+    init(invoice: Invoice, settings: BusinessProfile, context: ModelContext, onClose: (() -> Void)? = nil) {
         self.settings = settings
+        self.onClose = onClose
         let hint = AddressHint(settings: settings)
         _hint = State(initialValue: hint)
         _showsHint = State(initialValue: hint.isShown)
@@ -185,7 +192,7 @@ struct InvoiceDetailView: View {
     @ToolbarContentBuilder private var barItems: some ToolbarContent {
         if model.canEdit {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editing = .edit(model.invoice) }
+                Button("Edit") { openEditor(.edit(model.invoice)) }
                     .barButtonColour()
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
@@ -240,7 +247,7 @@ struct InvoiceDetailView: View {
                 }
                 ActionTile(title: "Duplicate", systemImage: "plus.square.on.square", isEnabled: true) {
                     if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
-                        editing = .duplicate(model.invoice)
+                        openEditor(.duplicate(model.invoice))
                     } else {
                         showingLimit = true
                     }
@@ -301,10 +308,22 @@ struct InvoiceDetailView: View {
         }
     }
 
+    private func openEditor(_ target: InvoiceEditorTarget) {
+        if let sheets {
+            sheets.invoiceEditor = target
+        } else {
+            editing = target
+        }
+    }
+
     private func run(_ action: InvoiceAction, at date: Date) {
         if action == .delete {
             deletesOnClose = true
-            dismiss()
+            if let onClose {
+                onClose()
+            } else {
+                dismiss()
+            }
             return
         }
         do {

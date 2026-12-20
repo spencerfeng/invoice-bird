@@ -16,6 +16,9 @@ struct ClientDetailView: View {
     @State private var editingClient = false
     @State private var deleteRequested = false
     @State private var editingInvoice: InvoiceEditorTarget?
+    /// Clients presents the editors, so folding the iPhone Duo doesn't close them; nil in previews, where this screen
+    /// presents them.
+    @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
 
@@ -36,7 +39,11 @@ struct ClientDetailView: View {
             if !client.isArchived, settings != nil {
                 MainActionButton(title: "New invoice for this client") {
                     if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
-                        editingInvoice = .newFor(client)
+                        if let sheets {
+                            sheets.invoiceEditor = .newFor(client)
+                        } else {
+                            editingInvoice = .newFor(client)
+                        }
                     } else {
                         showingLimit = true
                     }
@@ -68,8 +75,14 @@ struct ClientDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editingClient = true }
-                    .barButtonColour()
+                Button("Edit") {
+                    if let sheets {
+                        sheets.clientEditor = client
+                    } else {
+                        editingClient = true
+                    }
+                }
+                .barButtonColour()
             }
         }
         .sheet(isPresented: $editingClient, onDismiss: deleteIfRequested) {

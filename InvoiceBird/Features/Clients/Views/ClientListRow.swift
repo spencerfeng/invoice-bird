@@ -6,6 +6,8 @@ import SwiftUI
 struct ClientListRow: View {
     let row: ClientList.Row
     let yourCurrency: Currency?
+    /// Open beside the list on the iPhone Duo's inner screen.
+    var isSelected = false
     let onTap: () -> Void
     /// Does the client's action once it's confirmed (or straight away for Unarchive).
     let perform: (Client.ListAction) throws -> Void
@@ -17,6 +19,7 @@ struct ClientListRow: View {
         let action = row.client.listAction
         Button(action: onTap) {
             ClientRow(row: row, yourCurrency: yourCurrency)
+                .selectedCard(isSelected)
         }
         .buttonStyle(.plain)
         .confirmClientAction($confirming)
