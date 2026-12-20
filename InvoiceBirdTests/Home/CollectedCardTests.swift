@@ -120,7 +120,25 @@ struct CollectedCardTests {
     @Test func `until anything is paid there are no months to list`() throws {
         let store = try emptyStore()
         #expect(try card([unpaid(in: store)]).months(for: .lastTwelveMonths).isEmpty)
-        #expect(try card([paid(100, on: day(2025, 3, 2), in: store)]).months(for: .lastTwelveMonths).count == 12)
+    }
+
+    @Test func `a period with no payments lists no months, though earlier ones had some`() throws {
+        let store = try emptyStore()
+        let collected = try card([paid(100, on: day(2025, 3, 2), in: store)])
+        #expect(collected.months(for: .lastTwelveMonths).isEmpty, "Jan to Dec 2026: nothing in")
+        #expect(collected.months(for: .year(2025)).count == 12)
+    }
+
+    @Test func `a period with payments keeps its months with nothing in`() throws {
+        let store = try emptyStore()
+        let collected = try card([
+            paid(2400, on: day(2026, 2, 10), in: store),
+            paid(3150, on: day(2026, 12, 2), in: store),
+        ])
+        let months = collected.months(for: .lastTwelveMonths)
+        #expect(months.count == 12)
+        #expect(months.filter(\.hasPayments).map(\.name) == ["December 2026", "February 2026"])
+        #expect(months[1] == .init(name: "November 2026", amount: "$0", isCurrent: false, hasPayments: false))
     }
 
     @Test func `paid only in another currency, there are no months to list either`() throws {

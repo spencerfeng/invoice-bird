@@ -24,7 +24,7 @@ struct CollectedSection: View {
         }
     }
 
-    /// By month: hidden until anything is paid, as the chart already says "No payments yet".
+    /// By month: hidden when the period has no payments, as the chart already says so.
     private func list(of months: [CollectedCard.MonthRow]) -> some View {
         VStack(spacing: 0) {
             SectionCaption(text: String(localized: "By month"))

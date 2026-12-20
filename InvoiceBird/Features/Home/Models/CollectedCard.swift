@@ -141,11 +141,12 @@ struct CollectedCard {
         return everPaid ? String(localized: "No payments in these months") : String(localized: "No payments yet")
     }
 
-    /// By month: the period's months to date, newest first; none until anything is paid in this currency, as the
-    /// chart already says why it's flat.
+    /// By month: the period's months to date, newest first, its months with nothing in as "$0"; none when the period
+    /// has no payments, as the chart already says why it's flat (decided with Spencer, 2026-12-21).
     func months(for period: Period) -> [MonthRow] {
-        guard income.months.contains(where: { $0.total.amount != 0 }) else { return [] }
-        return window(for: period).months.reversed().map { month in
+        let window = window(for: period)
+        guard !hasNoPayments(window) else { return [] }
+        return window.months.reversed().map { month in
             MonthRow(
                 name: month.start.formatted(dates.month(.wide).year(.defaultDigits)),
                 amount: Self.whole(month.total, locale: locale),
