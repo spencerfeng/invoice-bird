@@ -10,7 +10,7 @@ struct HomeLayoutTests {
         #expect(HomeLayout(width: 801, sizeClass: .regular, typeSize: .large) == .twoColumns)
     }
 
-    @Test func `two columns start where two rows fit side by side: "September 2026" and its amount twice, the sides`() {
+    @Test func `two columns from 552 pt: two 260 pt columns and the side padding`() {
         // 2 × 260 + 2 × 16.
         #expect(HomeLayout(width: 551, sizeClass: .regular, typeSize: .large) == .oneColumn)
         #expect(HomeLayout(width: 552, sizeClass: .regular, typeSize: .large) == .twoColumns)

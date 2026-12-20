@@ -6,7 +6,9 @@ enum HomeLayout: Equatable {
     case oneColumn
     case twoColumns
 
-    /// The narrowest a column of By month's rows gets: "September 2026" and its amount on one line.
+    /// The narrowest a column of By month's rows gets: "September 2026" and its amount on one line at the default text
+    /// size. Larger standard sizes need more, about 320 pt at xxxLarge for "December 2026 so far" and its amount; the
+    /// Duo's inner screen gives its columns about 384 pt.
     static let monthsMinWidth: CGFloat = 260
     /// The screen's side padding, both sides.
     static let sidePadding: CGFloat = 32
