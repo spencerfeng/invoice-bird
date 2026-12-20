@@ -213,4 +213,65 @@ struct TemplatePickerModelTests {
         try model.chooseCustom(hex: "not a colour")
         #expect(settings.accentColor == "#FF6600")
     }
+
+    // MARK: The custom circle
+
+    private func premiumModel(_ settings: BusinessProfile, in store: ModelContainer) -> TemplatePickerModel {
+        TemplatePickerModel(
+            settings: settings,
+            context: store.mainContext,
+            isPremium: true,
+            locale: australia,
+            calendar: sydney,
+        )
+    }
+
+    @Test func `a colour picked in the custom circle is saved once the picker settles, not on every step`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = premiumModel(settings, in: store)
+
+        model.pickCustom(hex: "#FF6600")
+        #expect(settings.accentColor == nil, "nothing saved while the picker moves")
+        try model.customPickerSettled()
+        #expect(settings.accentColor == "#FF6600")
+        #expect(model.selectsCustom)
+    }
+
+    @Test func `a preset tapped before the custom picker settles wins`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = premiumModel(settings, in: store)
+        let blue = try #require(AccentColor.presets.first { $0.name == "Blue" })
+
+        model.pickCustom(hex: "#FF6600")
+        try model.tap(blue)
+        try model.customPickerSettled()
+        #expect(model.selectedAccent == blue)
+    }
+
+    @Test func `settling with nothing new picked saves nothing, so folding or unfolding can't undo a choice`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = premiumModel(settings, in: store)
+        let blue = try #require(AccentColor.presets.first { $0.name == "Blue" })
+
+        try model.tap(blue)
+        // The circle following the choice, and starting again when the screen is rearranged.
+        model.pickCustom(hex: blue.hex)
+        try model.customPickerSettled()
+        try model.customPickerSettled()
+        #expect(model.selectedAccent == blue)
+        #expect(model.selectsCustom == false)
+    }
+
+    @Test func `a colour synced in while the screen is open isn't overwritten by the custom circle`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let model = premiumModel(settings, in: store)
+
+        settings.accentColor = "#123456"
+        try model.customPickerSettled()
+        #expect(settings.accentColor == "#123456")
+    }
 }

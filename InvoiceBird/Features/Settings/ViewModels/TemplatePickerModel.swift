@@ -24,6 +24,9 @@ final class TemplatePickerModel {
 
     /// The template the large preview shows: the chosen one, or a Premium one being looked at.
     private(set) var previewing: InvoiceTemplate
+    /// A colour picked in the custom circle and not saved yet: the picker saves once it settles, not on every step of a
+    /// drag. Nil when nothing new is picked.
+    private(set) var pendingCustomHex: String?
 
     let settings: BusinessProfile
     /// Live: a purchase made from this screen's See Premium unlocks it at once. Tests fix it.
@@ -143,10 +146,27 @@ final class TemplatePickerModel {
         try tap(previewing)
     }
 
-    /// A preset swatch, on either plan (Ink stored as none).
+    /// A preset swatch, on either plan (Ink stored as none). It wins over a custom colour still being picked.
     func tap(_ accent: AccentColor) throws {
+        pendingCustomHex = nil
         settings.accentColor = accent == .ink ? nil : accent.hex
         try context.saveOrRollback()
+    }
+
+    /// The custom circle's picker has moved to `hex`; ``customPickerSettled()`` saves it. Its own colour, the one
+    /// it follows from the choice, is nothing new.
+    func pickCustom(hex: String) {
+        pendingCustomHex = hex == selectedAccent.hex ? nil : hex
+    }
+
+    /// The custom circle's picker has settled: saves the colour picked, if there's still a new one. Nothing picked
+    /// saves nothing, so the circle starting again (folding or unfolding the iPhone Duo rearranges the screen) never
+    /// puts back an older colour over one just chosen or synced in.
+    func customPickerSettled() throws {
+        guard let hex = pendingCustomHex else { return }
+        pendingCustomHex = nil
+        guard hex != selectedAccent.hex else { return }
+        try chooseCustom(hex: hex)
     }
 
     /// The rainbow circle's colour picker, on either plan.

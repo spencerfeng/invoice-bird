@@ -6,8 +6,8 @@ import Testing
 /// iPhone Duo's inner screen) and when it keeps the iPhone's single list.
 struct HomeLayoutTests {
     @Test func `the Duo's inner screen shows By month in two columns`() {
-        // 951 pt less the system's tab column.
-        #expect(HomeLayout(width: 801, sizeClass: .regular, typeSize: .large) == .twoColumns)
+        // 951 pt less the system's column of bar buttons and tabs, as measured on the simulator.
+        #expect(HomeLayout(width: 867, sizeClass: .regular, typeSize: .large) == .twoColumns)
     }
 
     @Test func `two columns from 552 pt: two 260 pt columns and the side padding`() {
@@ -22,8 +22,8 @@ struct HomeLayoutTests {
     }
 
     @Test func `at accessibility text sizes the rows keep the whole width, in one list`() {
-        #expect(HomeLayout(width: 801, sizeClass: .regular, typeSize: .accessibility1) == .oneColumn)
-        #expect(HomeLayout(width: 801, sizeClass: .regular, typeSize: .xxxLarge) == .twoColumns)
+        #expect(HomeLayout(width: 867, sizeClass: .regular, typeSize: .accessibility1) == .oneColumn)
+        #expect(HomeLayout(width: 867, sizeClass: .regular, typeSize: .xxxLarge) == .twoColumns)
     }
 
     @Test func `the newest months run down the left column, the older ones down the right`() {

@@ -6,6 +6,8 @@ import SwiftUI
 /// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates in a row, a large preview
 /// of the one being looked at (the real first page of a sample invoice), and the accent colour. On the free
 /// plan a card offers Premium and the other templates show ★ Premium; any colour can be chosen on either plan.
+/// On the iPhone Duo's inner screen (board Templates) the templates, three across, and the colours sit in a column
+/// beside a larger preview (`TemplatePickerLayout`).
 struct TemplatePickerView: View {
     @State private var model: TemplatePickerModel
     @State private var preview: UIImage?
@@ -13,6 +15,10 @@ struct TemplatePickerView: View {
     @State private var custom: Color
     @State private var showingPremium = false
     @State private var saveFailed = false
+    /// The screen's width, which decides whether the preview fits beside the templates.
+    @State private var width: CGFloat = 0
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(settings: BusinessProfile, context: ModelContext) {
         _model = State(initialValue: TemplatePickerModel(settings: settings, context: context))
@@ -25,20 +31,48 @@ struct TemplatePickerView: View {
                 if model.showsPremiumBanner {
                     banner
                 }
-                templates
-                previewSection
-                accentSection
+                switch layout {
+                case .stacked:
+                    templates
+                    previewSection
+                    accentSection
+                case .sideBySide:
+                    HStack(alignment: .top, spacing: TemplatePickerLayout.gap) {
+                        VStack(alignment: .leading, spacing: 18) {
+                            templateGrid
+                            accentSection
+                        }
+                        .frame(width: TemplatePickerLayout.columnWidth)
+                        previewSection
+                    }
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
             .padding(.bottom, 32)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Theme.background)
         .navigationTitle("Invoice Template")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: previewKey) { drawPreview() }
         .sheet(isPresented: $showingPremium) {
             PremiumSheet(offersTemplateChoice: false)
+        }
+        // The colour picker shows the colour chosen, however it was chosen (a preset, or synced in).
+        .onChange(of: model.selectedAccent) { _, accent in
+            custom = accent.color
+        }
+        .onChange(of: custom) { _, colour in
+            model.pickCustom(hex: colour.hex)
+        }
+        // Saved once the picker settles, not on every step of a drag, which also redrew the whole PDF. Here, not on
+        // the circle, so folding or unfolding the iPhone Duo, which rearranges the screen, doesn't start it again.
+        .task(id: model.pendingCustomHex) {
+            guard model.pendingCustomHex != nil else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            attempt { try model.customPickerSettled() }
         }
         .onChange(of: model.isPremium) { _, isPremium in
             guard isPremium else { return }
@@ -49,6 +83,15 @@ struct TemplatePickerView: View {
             }
         }
         .saveFailedAlert(isPresented: $saveFailed)
+    }
+
+    private var layout: TemplatePickerLayout {
+        TemplatePickerLayout(width: width, sizeClass: sizeClass, typeSize: typeSize)
+    }
+
+    /// The page's width in the preview.
+    private var previewWidth: CGFloat {
+        layout.previewWidth(in: width)
     }
 
     // MARK: Banner
@@ -71,26 +114,7 @@ struct TemplatePickerView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(model.options) { option in
-                    Button { attempt { try model.tap(option.template) } } label: {
-                        VStack(spacing: 6) {
-                            TemplateThumbnail(template: option.template, accent: model.selectedAccent.printable.color)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .strokeBorder(
-                                            model.previewing == option.template ? Theme.accent : Theme.line,
-                                            lineWidth: model.previewing == option.template ? 2 : 1,
-                                        )
-                                }
-                            Text(verbatim: option.name)
-                                .font(.subheadline.weight(.semibold))
-                            if option.showsPremiumBadge {
-                                PremiumTag()
-                            }
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(model.previewing == option.template ? .isSelected : [])
+                    templateButton(option)
                 }
             }
             .padding(.vertical, 2)
@@ -101,6 +125,42 @@ struct TemplatePickerView: View {
         .contentMargins(.horizontal, 16, for: .scrollContent)
         .padding(.horizontal, -16)
         .clipped()
+    }
+
+    /// Beside the preview: the same buttons, three across (board Templates).
+    private var templateGrid: some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3),
+            spacing: 14,
+        ) {
+            ForEach(model.options) { option in
+                templateButton(option)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func templateButton(_ option: TemplatePickerModel.Option) -> some View {
+        Button { attempt { try model.tap(option.template) } } label: {
+            VStack(spacing: 6) {
+                TemplateThumbnail(template: option.template, accent: model.selectedAccent.printable.color)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(
+                                model.previewing == option.template ? Theme.accent : Theme.line,
+                                lineWidth: model.previewing == option.template ? 2 : 1,
+                            )
+                    }
+                Text(verbatim: option.name)
+                    .font(.subheadline.weight(.semibold))
+                if option.showsPremiumBadge {
+                    PremiumTag()
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(model.previewing == option.template ? .isSelected : [])
     }
 
     // MARK: Preview
@@ -128,6 +188,8 @@ struct TemplatePickerView: View {
         hasher.combine(settings.numberPrefix)
         hasher.combine(settings.nextInvoiceNumber)
         hasher.combine(settings.logoProcessedData)
+        // Drawn again, sharper, when unfolding makes the page larger.
+        hasher.combine(previewWidth)
         return hasher.finalize()
     }
 
@@ -139,14 +201,15 @@ struct TemplatePickerView: View {
             preview = nil
             return
         }
-        preview = page.thumbnail(width: 480)
+        // Twice the page's width on screen: 480 on the iPhone, as before.
+        preview = page.thumbnail(width: previewWidth * 2)
     }
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: String(localized: "Preview"))
             VStack(spacing: 10) {
-                PDFPagePreview(image: preview, width: 240)
+                PDFPagePreview(image: preview, width: previewWidth)
                     .accessibilityLabel(Text("Preview of \(model.previewing.name)"))
                 if let note = model.previewNote {
                     Text(verbatim: note)
@@ -198,13 +261,6 @@ struct TemplatePickerView: View {
             if model.selectsCustom {
                 Circle().strokeBorder(Color.primary, lineWidth: 2).padding(-2)
             }
-        }
-        // Saved once the picker settles, not on every step of a drag, which also redrew the whole PDF.
-        .task(id: custom.hex) {
-            guard custom.hex != model.selectedAccent.hex else { return }
-            try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled else { return }
-            attempt { try model.chooseCustom(hex: custom.hex) }
         }
     }
 
