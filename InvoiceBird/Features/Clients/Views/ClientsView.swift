@@ -23,6 +23,8 @@ struct ClientsView: View {
     @State private var showsArchived = false
     /// What's pushed in the detail column: a client's invoice, or a client opened from Archived.
     @State private var detailPath = NavigationPath()
+    /// The selected client's invoice open on top of their screen, so folding or unfolding keeps it open too.
+    @State private var openInvoice = SplitSelection<Invoice>()
     @State private var columns = NavigationSplitViewVisibility.all
     /// Edit and New invoice for this client, presented here so folding or unfolding doesn't close them.
     @State private var sheets = DetailSheets()
@@ -36,20 +38,23 @@ struct ClientsView: View {
                 stack
             }
         }
-        // Folding: the phone's stack opens on the client (or Archived) that was beside the list. Unfolding keeps
-        // what the stack was showing, a client before Archived; anything pushed on top of it is left behind.
+        // Folding: the phone's stack opens on the client (or Archived) that was beside the list, with the client's
+        // invoice on top if one was open. Unfolding keeps what the stack was showing, a client before Archived, and
+        // the client's invoice; anything else pushed is left behind.
         .onChange(of: sizeClass) { _, newClass in
             if newClass == .regular {
                 if selection.id != nil {
                     showsArchived = false
                 }
-                detailPath = NavigationPath()
+                detailPath = selection.id == nil ? NavigationPath() : openInvoice.stackPath(in: selectedInvoices)
                 // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
                 columns = .all
             } else {
                 path = selection.stackPath(
                     in: clients + archived,
                     otherwise: showsArchived ? ArchivedClientsRoute() : nil,
+                    then: openInvoice,
+                    in: selectedInvoices,
                 )
             }
         }
@@ -65,9 +70,13 @@ struct ClientsView: View {
             listScreen(splitting: false)
                 .navigationDestination(for: Client.self) { client in
                     ClientDetailView(client: client, settings: business, onDelete: delete)
-                        .onAppear { selection.select(client) }
+                        .onAppear {
+                            selection.select(client)
+                            // Back on the client's screen: no invoice of theirs is open.
+                            openInvoice.clear()
+                        }
                 }
-                .detailDestinations(business, context: context)
+                .detailDestinations(business, context: context) { openInvoice.select($0) }
                 .navigationDestination(for: ArchivedClientsRoute.self) { _ in
                     ArchivedClientsView(yourCurrency: yourCurrency) { path.append($0) }
                         .onAppear {
@@ -80,6 +89,7 @@ struct ClientsView: View {
             if isEmpty {
                 selection.clear()
                 showsArchived = false
+                openInvoice.clear()
             }
         }
     }
@@ -104,7 +114,7 @@ struct ClientsView: View {
                 .navigationDestination(for: Client.self) { client in
                     ClientDetailView(client: client, settings: business, onDelete: delete)
                 }
-                .detailDestinations(business, context: context)
+                .detailDestinations(business, context: context) { openInvoice.select($0) }
                 // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
                 // minimized for the next selection, which then opened without them.
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
@@ -112,6 +122,12 @@ struct ClientsView: View {
             // A new stack for each client (and for Archived): the screen keeps its sheets in its own state, and the
             // bar starts expanded rather than as the last client's scroll left it.
             .id(DetailIdentity(client: selection.id, showsArchived: showsArchived))
+            // Back on the client's screen (or another client's): no invoice of theirs is open.
+            .onChange(of: detailPath.isEmpty) { _, isEmpty in
+                if isEmpty {
+                    openInvoice.clear()
+                }
+            }
         }
         .navigationSplitViewStyle(.balanced)
     }
@@ -260,6 +276,11 @@ struct ClientsView: View {
         profiles.current
     }
 
+    /// The selected client's invoices, where their open invoice is found.
+    private var selectedInvoices: [Invoice] {
+        selection.model(in: clients + archived)?.invoices ?? []
+    }
+
     private var yourCurrency: Currency? {
         business.flatMap { Currency(code: $0.currencyCode) }
     }
@@ -279,12 +300,18 @@ private struct DetailIdentity: Hashable {
 }
 
 private extension View {
-    /// Where a client's screen links: its invoices, and Your business from an invoice's Add address.
-    func detailDestinations(_ business: BusinessProfile?, context: ModelContext) -> some View {
+    /// Where a client's screen links: its invoices, and Your business from an invoice's Add address. `opened` is
+    /// told which invoice is showing.
+    func detailDestinations(
+        _ business: BusinessProfile?,
+        context: ModelContext,
+        opened: @escaping (Invoice) -> Void,
+    ) -> some View {
         yourBusinessDestination(business, context: context)
             .navigationDestination(for: Invoice.self) { invoice in
                 if let business {
                     InvoiceDetailView(invoice: invoice, settings: business, context: context)
+                        .onAppear { opened(invoice) }
                 }
             }
     }

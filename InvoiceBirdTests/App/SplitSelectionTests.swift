@@ -120,4 +120,49 @@ struct SplitSelectionTests {
         #expect(selection.model(in: [client]) === client)
         #expect(selection.stackPath(in: [client]).count == 1)
     }
+
+    @Test func `folding with a client's invoice open pushes the client, then the invoice on top`() throws {
+        let store = try emptyStore()
+        let client = Client(name: "Bondi Coffee Co")
+        store.mainContext.insert(client)
+        let invoice = sampleInvoice(in: store)
+        invoice.client = client
+        try store.mainContext.save()
+        var selection = SplitSelection<Client>()
+        selection.select(client)
+        var open = SplitSelection<Invoice>()
+        open.select(invoice)
+
+        let noRoute: ArchivedClientsRoute? = nil
+        #expect(selection.stackPath(in: [client], otherwise: noRoute, then: open, in: [invoice]).count == 2)
+    }
+
+    @Test func `a client's invoice deleted meanwhile leaves just the client on the phone's stack`() throws {
+        let store = try emptyStore()
+        let client = Client(name: "Bondi Coffee Co")
+        store.mainContext.insert(client)
+        let invoice = sampleInvoice(in: store)
+        try store.mainContext.save()
+        var selection = SplitSelection<Client>()
+        selection.select(client)
+        var open = SplitSelection<Invoice>()
+        open.select(invoice)
+
+        let noRoute: ArchivedClientsRoute? = nil
+        #expect(selection.stackPath(in: [client], otherwise: noRoute, then: open, in: []).count == 1)
+    }
+
+    @Test func `with Archived beside the list and no client selected, no invoice is pushed on it`() throws {
+        let store = try emptyStore()
+        let client = Client(name: "Bondi Coffee Co")
+        store.mainContext.insert(client)
+        let invoice = sampleInvoice(in: store)
+        try store.mainContext.save()
+        var open = SplitSelection<Invoice>()
+        open.select(invoice)
+
+        let path = SplitSelection<Client>()
+            .stackPath(in: [client], otherwise: ArchivedClientsRoute(), then: open, in: [invoice])
+        #expect(path.count == 1)
+    }
 }

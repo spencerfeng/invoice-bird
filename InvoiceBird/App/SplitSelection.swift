@@ -41,4 +41,19 @@ struct SplitSelection<Model: PersistentModel>: Equatable {
         }
         return path
     }
+
+    /// The same, with `top` (such as the client's invoice) pushed on the selected model when it's open there and
+    /// among `tops`; never on Archived.
+    func stackPath<Top: PersistentModel>(
+        in models: [Model],
+        otherwise route: some Hashable?,
+        then top: SplitSelection<Top>,
+        in tops: [Top],
+    ) -> NavigationPath {
+        var path = stackPath(in: models, otherwise: route)
+        if model(in: models) != nil, let opened = top.model(in: tops) {
+            path.append(opened)
+        }
+        return path
+    }
 }
