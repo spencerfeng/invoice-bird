@@ -3,9 +3,9 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Setup's Tax step (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError): "I'm
-/// not registered", whether prices usually include tax, and the user's own rates. The app never suggests a rate;
-/// the first row's name is pre-filled with the country's tax and its % starts empty.
+/// Setup's tax step (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError): not
+/// registered, whether prices include tax, and the user's rates. Never a suggested rate: the first row's name is the
+/// country's tax word, its % empty.
 @Observable
 @MainActor
 final class TaxStepModel {
@@ -41,7 +41,7 @@ final class TaxStepModel {
         rows = [Row(input: TaxRateInput(name: tax.suggestedRateName, percent: ""))]
     }
 
-    /// "Add Another Rate": a blank row, filled in by the user (never a preset).
+    /// A blank row for the user to fill (never a preset).
     func addRate() {
         rows.append(Row(input: TaxRateInput(name: "", percent: "")))
     }
@@ -56,8 +56,8 @@ final class TaxStepModel {
         rows.removeAll { $0.id == row.id }
     }
 
-    /// "+ Add a Second Part (e.g. PST/SGST)", only where the country offers it (Canada, India). Its name starts
-    /// as the country's usual second tax; its % starts empty.
+    /// Adds a second part where the country offers it (Canada, India), named as the country's usual second tax, its %
+    /// empty.
     func addSecondPart(to row: Row) {
         guard let name = tax.suggestedSecondPartName, let index = index(of: row) else { return }
         rows[index].input.secondPart = TaxRateInput.Part(name: name, percent: "")
@@ -68,7 +68,7 @@ final class TaxStepModel {
         rows[index].input.secondPart = nil
     }
 
-    /// The line under a complete two-part rate: "Charged together as GST + PST" and, on the right, "12%".
+    /// The line under a complete two-part rate: the combined name and total %.
     struct Combined: Equatable {
         let label: String
         let percent: String
@@ -85,8 +85,8 @@ final class TaxStepModel {
         )
     }
 
-    /// The errors to show under `row`: none while it is being typed, its problems once the user leaves it, and
-    /// cleared as soon as it is fixed (DESIGN.md, Saving and validation).
+    /// The errors under `row`: none while typing, its problems after leaving it, cleared once fixed (DESIGN.md, Saving
+    /// and validation).
     func errors(for row: Row) -> RowErrors {
         feedback[row.id]?.shown ?? RowErrors()
     }
@@ -116,8 +116,8 @@ final class TaxStepModel {
         rows.firstIndex { $0.id == row.id }
     }
 
-    /// Finish Setup: saves the tax choice and marks setup finished, so the app opens to its tabs from now on.
-    /// Does nothing while the line under the button says something is missing.
+    /// Saves the tax choice and marks setup finished, so the app opens to its tabs from now on. Does nothing while
+    /// something is missing.
     func finish(now: Date = .now) throws {
         guard let result = validation.result else { return }
         try TaxSetup.apply(result, to: profile, in: context)
@@ -130,8 +130,8 @@ final class TaxStepModel {
         CountryTax.ratesHeading(count: rows.count)
     }
 
-    /// The grey line above Finish Setup, or nil when it can be pressed. "Fix the rate above" waits until an
-    /// error is showing under a rate (after leaving it); while the rate is still being typed it says "Finish".
+    /// The grey line above the finish button, or nil when it can be pressed. It points at a rate's error only once that
+    /// shows (after leaving it).
     var missing: String? {
         guard let missing = validation.missing else { return nil }
         if missing == .fixRate, !feedback.values.contains(where: { $0.shown != nil }) {

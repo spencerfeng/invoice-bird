@@ -1,9 +1,8 @@
 import Foundation
 import Security
 
-/// The free plan's count in the Keychain: it survives deleting the app, comes back with an encrypted or iCloud
-/// backup (not "this device only"), and stands in for iCloud's copy when iCloud is off. Not synced through iCloud
-/// Keychain; iCloud's key-value store does that.
+/// The free plan's count in the Keychain: survives deleting the app, returns with a backup (not "this device only"),
+/// and stands in when iCloud is off. iCloud's key-value store does the syncing.
 @MainActor
 final class KeychainCountStore: FreeCountStore {
     static let shared = KeychainCountStore(service: "com.spencerfeng.invoicebird.free-invoices")

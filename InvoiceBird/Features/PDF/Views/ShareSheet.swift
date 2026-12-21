@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The system share sheet for a file; reports whether the user completed an action (it can't tell whether an
-/// email went out). When sending, the email's message goes with the file, so mail apps that take shared text
-/// (Gmail, Outlook) start the email with it, and its subject for the ones that ask for one.
+/// The system share sheet for a file; reports whether an action completed (not whether an email went). When sending,
+/// the message goes with the file so mail apps that take text (Gmail, Outlook) start with it, and the subject where
+/// asked.
 struct ShareSheet: UIViewControllerRepresentable {
     let file: URL
     /// The email's subject and message when sending; nil when only sharing the PDF.
@@ -36,8 +36,8 @@ private final class EmailMessage: NSObject, UIActivityItemSource {
         body
     }
 
-    /// For apps that write messages; nil for those that would keep it as a stray file or note beside the PDF, or, for
-    /// Copy, replace what was copied for the app (the client's address, or the subject and message).
+    /// For apps that write messages; nil for those that would keep it as a stray file or note, or for Copy, which would
+    /// replace what was copied.
     func activityViewController(
         _: UIActivityViewController,
         itemForActivityType type: UIActivity.ActivityType?,

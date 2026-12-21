@@ -2,8 +2,8 @@ import CloudKit
 import CoreData
 import Foundation
 
-/// One of iCloud sync's own events (setting up, uploading, downloading): posted once when it starts and again,
-/// with the same id, when it ends.
+/// One of iCloud sync's events (setup, upload, download), posted when it starts and again with the same id when it
+/// ends.
 struct SyncEvent: Equatable {
     enum Kind {
         case setup
@@ -71,8 +71,7 @@ struct SyncEvent: Equatable {
         self.error = error
     }
 
-    /// CloudKit said the iCloud storage is full: for the whole request, for any record in a batch, or under the
-    /// error Core Data wraps it in.
+    /// Whether CloudKit said iCloud is full: for the request, any record in a batch, or wrapped by Core Data.
     static func isICloudFull(_ error: any Error?) -> Bool {
         guard let error else { return false }
         let nsError = error as NSError
@@ -107,8 +106,7 @@ enum SyncStatus: Equatable {
 }
 
 extension SyncStatus {
-    /// The line under iCloud sync: "Synced just now", "iCloud is full · Saved on this iPhone". You're Premium
-    /// (`saysOn`) puts "On · " before it while sync is working.
+    /// The status line under iCloud sync. `saysOn` (the Premium thanks screen) prefixes "On · " while syncing.
     func line(now: Date, locale: Locale = .current, saysOn: Bool = false) -> String {
         let line = switch self {
         case .off: String(localized: "Off · Saved on this iPhone")

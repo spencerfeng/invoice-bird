@@ -1,7 +1,6 @@
 import Foundation
 
-/// A tax rate as the user is typing it, in setup or Settings › Tax: a name and a % as text, and for Canada
-/// and India an optional second part (GST + PST or QST, CGST + SGST) charged alongside it.
+/// A rate as typed in setup or Settings › Tax: a name and % as text, plus for Canada and India an optional second part.
 public struct TaxRateInput: Hashable, Sendable {
     /// One name and % as typed.
     public struct Part: Hashable, Sendable {
@@ -47,7 +46,7 @@ public struct TaxRateInput: Hashable, Sendable {
     public enum PercentProblem: Error, Hashable, Sendable {
         /// Not a plain number, e.g. "10abc" or "1e2".
         case notANumber
-        /// "Enter a rate from 0 to 100%."
+        /// The rate is outside 0 to 100%.
         case outOfRange
         /// More than 3 decimals, e.g. "9.9751".
         case tooManyDecimals
@@ -59,7 +58,7 @@ public struct TaxRateInput: Hashable, Sendable {
     /// The checks on one part's fields.
     public struct PartValidation: Hashable, Sendable {
         public let percentProblem: PercentProblem?
-        /// A % is typed but the name is blank: "Give this rate a name, like GST."
+        /// A % is typed but the name is blank.
         public let nameMissing: Bool
     }
 
@@ -73,8 +72,7 @@ public struct TaxRateInput: Hashable, Sendable {
         public let secondPart: PartValidation?
     }
 
-    /// Checks the input, reading the % with `locale`'s decimal separator. An empty % is incomplete rather than
-    /// wrong, so it gives no problem: an empty required field is never shown in red.
+    /// Checks the input, reading the % with `locale`. An empty % is incomplete, not wrong, so it's never shown in red.
     public func validated(locale: Locale) -> Validation {
         let first = Self.check(firstPart, locale: locale)
         guard let secondPart else {

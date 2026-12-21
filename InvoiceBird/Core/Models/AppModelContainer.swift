@@ -1,10 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Builds the app's SwiftData container.
-///
-/// Free and Premium users share one schema and one store file. Sync only changes whether that store is
-/// mirrored to the user's private iCloud database, so turning it on or off never moves or loses data.
+/// The app's SwiftData container. Free and Premium share one schema and store file; sync only mirrors it to private
+/// iCloud, so switching never moves or loses data.
 enum AppModelContainer {
     static let schema = Schema(versionedSchema: SchemaV1.self)
     static let cloudKitContainerID = "iCloud.com.spencerfeng.invoicebird"
@@ -20,8 +18,7 @@ enum AppModelContainer {
         )
     }
 
-    /// The app's store. Opening with `sync: true` needs a signed-in iCloud account, so it is checked by hand
-    /// on a device (with the debug sync switch) rather than in unit tests.
+    /// The app's store. `sync: true` needs iCloud, so it's checked on a device rather than in unit tests.
     static func makeContainer(sync: Bool) throws -> ModelContainer {
         try ModelContainer(
             for: schema,

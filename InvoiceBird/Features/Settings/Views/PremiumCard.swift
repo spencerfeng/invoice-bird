@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Settings' Premium card. Free (board Settings): Get Premium, this month's free invoices with a bar, and Saved on
-/// this iPhone; the whole card opens Premium. Premium (board SettingsPremium): Active, and the iCloud sync switch and
-/// status.
+/// Settings' Premium card. Free (board Settings): the buy button, this month's free invoices with a bar, and local-only
+/// status; the card opens Premium. Premium (board SettingsPremium): active, with the sync switch and status.
 struct PremiumCard: View {
     let isPremium: Bool
     let used: String

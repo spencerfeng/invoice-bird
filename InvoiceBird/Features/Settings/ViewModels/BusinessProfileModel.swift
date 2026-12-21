@@ -3,9 +3,9 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Your business (board BusinessProfile): name, email, phone, website, the address (labelled for its country),
-/// the tax ID (labelled ABN, VAT number, EIN…) and payment details. Edits are kept here until ✓ saves them;
-/// only Name is required. Changing the country also changes the currency, but not the rates or paper size.
+/// Your Business (board BusinessProfile): name, contact, address and tax ID (both labelled for the country), and
+/// payment details. Edits wait for ✓; only Name is required. A new country brings its currency, not new rates or paper
+/// size.
 @Observable
 @MainActor
 final class BusinessProfileModel {
@@ -91,7 +91,7 @@ final class BusinessProfileModel {
         AddressLabels(countryCode: countryCode)
     }
 
-    /// "ABN", "VAT number", "EIN", or "Tax ID".
+    /// The country's tax ID label, or a generic one.
     var taxIDLabel: String {
         CountryTax(countryCode: countryCode).taxIDLabel
     }
@@ -126,9 +126,8 @@ final class BusinessProfileModel {
 
     // MARK: Saving
 
-    /// ✓: saves what was changed on this screen, blanks as nothing; everything else stays as it is now, so a change
-    /// made meanwhile elsewhere (Add address on an invoice, or the other iPhone through iCloud) isn't put back. A new
-    /// country also brings its currency.
+    /// ✓: saves only what changed here (blanks as nothing), so changes made meanwhile elsewhere (an invoice's address
+    /// hint, or iCloud) aren't put back. A new country also brings its currency.
     func save() throws {
         guard canSave else { throw ProfileError.incomplete }
         let was = opened ?? fields

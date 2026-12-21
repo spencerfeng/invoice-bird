@@ -2,8 +2,8 @@
 import SwiftUI
 import Testing
 
-/// When the invoice's screen splits into two columns: the PDF beside the rest, on the iPhone Duo's inner screen with
-/// the list hidden (board InvoiceWide).
+/// When the invoice screen splits into two columns, the PDF beside the rest (board InvoiceWide, Duo's inner screen,
+/// list hidden).
 struct InvoiceDetailLayoutTests {
     @Test func `the Duo's inner screen with the list hidden shows the PDF beside the rest`() {
         // 951 pt less the system's tab column.

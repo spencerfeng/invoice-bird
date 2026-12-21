@@ -2,8 +2,8 @@
 import SwiftUI
 import Testing
 
-/// When Home shows By month's rows in two columns under a taller, full-width chart (board HomeRows, option A, on the
-/// iPhone Duo's inner screen) and when it keeps the iPhone's single list.
+/// When Home splits its by-month rows into two columns under a taller chart (board HomeRows, option A, Duo's inner
+/// screen).
 struct HomeLayoutTests {
     @Test func `the Duo's inner screen shows By month in two columns`() {
         // 951 pt less the system's column of bar buttons and tabs, as measured on the simulator.

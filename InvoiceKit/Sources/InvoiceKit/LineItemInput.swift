@@ -1,8 +1,8 @@
 import Foundation
 
-/// A line as typed in the Add Item sheet (board ItemEdit): description, quantity and unit price as text. Checks it
-/// the way DESIGN.md's saving rules want: empty fields are unfinished, never errors; anything typed must make
-/// sense. Problems come back as kinds, so the app writes the words.
+/// A line as typed in the item sheet (board ItemEdit), checked per DESIGN.md's saving rules: empty fields are
+/// unfinished, never errors; anything typed must make sense. Problems come back as kinds, so the app supplies the
+/// words.
 public struct LineItemInput: Hashable, Sendable {
     public var description: String
     public var quantity: String

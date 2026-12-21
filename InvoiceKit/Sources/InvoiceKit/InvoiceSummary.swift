@@ -1,5 +1,5 @@
-/// Home's tiles: Outstanding, Overdue and Drafts, over all time. Amounts are per currency, since an invoice keeps the
-/// currency it was made in; the counts take every currency. Void invoices count in none of them.
+/// Home's tiles over all time. Amounts are per currency (an invoice keeps its own); counts take every currency. Void
+/// counts in none.
 public struct InvoiceSummary: Hashable, Sendable {
     /// Sent and overdue invoices: what clients owe.
     public let outstanding: [Money]

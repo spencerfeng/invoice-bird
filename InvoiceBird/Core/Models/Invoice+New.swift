@@ -8,10 +8,9 @@ extension Invoice {
         case invalidNextNumber(String)
     }
 
-    /// Creates and inserts a new draft from Settings: its currency, Amounts are (No tax when not registered),
-    /// a due date from the payment terms, and the next number. The number is the stored next number, or one
-    /// past the highest existing number with the same prefix if that's higher; the stored number then moves
-    /// past it, so deleting or voiding an invoice never frees its number.
+    /// Inserts a new draft from Settings' currency, tax treatment (no tax when not registered), payment terms and next
+    /// number. The number is the stored one or one past the highest with the same prefix, whichever is higher, and the
+    /// stored number moves past it, so deleting or voiding never frees a number.
     static func makeNew(
         in context: ModelContext,
         settings: BusinessProfile,
@@ -39,8 +38,8 @@ extension Invoice {
         return invoice
     }
 
-    /// Changes the number by hand. If the new number is past the stored next number, the stored number moves
-    /// past it too, so the number stays used even if this invoice is later deleted.
+    /// Renumbers by hand. A number past the stored next number moves it on too, so it stays used if this invoice is
+    /// deleted.
     func renumber(to newNumber: String, settings: BusinessProfile) {
         number = newNumber
         if let numbering = InvoiceNumbering(prefix: settings.numberPrefix, nextNumber: settings.nextInvoiceNumber) {

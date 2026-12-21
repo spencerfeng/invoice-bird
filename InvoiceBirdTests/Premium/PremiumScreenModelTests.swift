@@ -3,8 +3,7 @@ import Foundation
 import StoreKit
 import Testing
 
-/// The Premium screen's buttons (board Premium): Get Premium and Restore Purchases, and what they say when they
-/// can't finish.
+/// The Premium screen's buy and restore buttons (board Premium), and what they say when they can't finish.
 @MainActor
 final class PremiumScreenModelTests {
     /// UserDefaults of each test's own, removed when the test ends.

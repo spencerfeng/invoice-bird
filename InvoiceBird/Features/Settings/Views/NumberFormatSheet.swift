@@ -1,8 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Number format (Settings › Invoices): the prefix and the next number, with the number the next invoice gets.
-/// Saves only on ✓.
+/// The number format sheet: prefix and next number, previewing the next invoice's. Saves only on ✓.
 struct NumberFormatSheet: View {
     @State private var model: NumberFormatModel
     @State private var saveFailed = false

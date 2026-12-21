@@ -3,13 +3,12 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Settings › Tax (board TaxSettings): the country (changed in Your business), Not registered, the defaults for
-/// new invoices, the user's rates and the archived ones. Every change is saved at once and affects new invoices
-/// only.
+/// The tax settings (board TaxSettings): country (changed in Your Business), not registered, new-invoice defaults, and
+/// live and archived rates. Changes save at once and affect new invoices only.
 @Observable
 @MainActor
 final class TaxSettingsModel {
-    /// One "Prices are" choice: "Plus GST" (exclusive) or "Including GST" (inclusive).
+    /// A prices choice: exclusive or inclusive, worded with the tax name.
     struct PricesChoice: Hashable, Identifiable {
         let amountsAre: AmountsAre
         let title: String
@@ -31,7 +30,7 @@ final class TaxSettingsModel {
         CountryTax(countryCode: settings.countryCode)
     }
 
-    /// "🇦🇺 Australia", or "Choose country" when there's none.
+    /// The country with its flag, or a prompt when there's none.
     var country: String {
         let code = settings.countryCode
         guard let name = Locale(identifier: "en").localizedString(forRegionCode: code), !code.isEmpty else {
@@ -56,13 +55,13 @@ final class TaxSettingsModel {
         return pricesChoices.first { $0.amountsAre == current } ?? pricesChoices[0]
     }
 
-    /// "GST 10%", or "Choose a rate" once the default is gone.
+    /// The default rate's name, or a prompt once it's gone.
     var defaultRateTitle: String {
         settings.defaultRateTitle
     }
 
-    /// The live rates, oldest first: the default menu and Your tax rates. The screen passes its query's rates
-    /// to `live(_:)` and `archived(_:)`, so it follows changes made anywhere.
+    /// Live rates, oldest first, for the default menu and the list. The screen passes its query's rates to `live(_:)`
+    /// and `archived(_:)`, so it follows changes made anywhere.
     var rates: [TaxRate] {
         Self.live(allRates)
     }

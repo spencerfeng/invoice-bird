@@ -1,15 +1,13 @@
 import Foundation
 import SwiftData
 
-/// The first version of the store. From the first App Store release on, every change adds a new version and a stage
-/// in ``InvoiceBirdMigrationPlan``, so existing users' data always migrates. Until that release it may change in
-/// place (BUILD_PLAN, decided 2026-12-14); development installs must then be deleted, as their stores won't match.
+/// The first store version. After the first App Store release, every change adds a version and a stage in
+/// ``InvoiceBirdMigrationPlan``; until then it may change in place (BUILD_PLAN, decided 2026-12-14), and development
+/// installs must be deleted.
 ///
-/// CloudKit rules apply from day one, even though only Premium users sync: every property is optional or
-/// has a default, every relationship is optional with an explicit inverse, and nothing is unique.
-///
-/// `@Model` needs defaults written in full (`Date.now`, `PaperSize.a4`), which SwiftLint calls a redundant type
-/// annotation, so those lines carry `swiftlint:disable:this redundant_type_annotation`.
+/// CloudKit rules from day one: every property optional or defaulted, every relationship optional with an inverse,
+/// nothing unique. `@Model` needs full defaults (`Date.now`), which SwiftLint calls redundant, hence the
+/// `redundant_type_annotation` disables.
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 

@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// Shared look, from the design canvas's palette (every board's `t` tokens): teal accent, a cool off-white
-/// background with white cards, SF Pro Rounded for headings and numbers, SF Pro for text, full light and dark.
-/// Sizes come from Dynamic Type text styles chosen to match the design's points at the default size
-/// (15 pt = subheadline, 13 = footnote, 12 = caption, 16 = callout, 17 = body, 28 = title, 34 = large title).
+/// The shared look from the design canvas: teal accent, off-white background, white cards, SF Pro Rounded for headings
+/// and numbers. Sizes are Dynamic Type styles matching the design at default size (15 pt subheadline, 13 footnote, 12
+/// caption, 16 callout, 17 body, 28 title, 34 large title).
 enum Theme {
-    /// #0F766E light, #5EEAD4 dark. The Info.plist names it as the app's global accent (alerts and menus use it);
-    /// it is also set as the root view's tint, because SwiftUI controls drew the system blue without it.
+    /// #0F766E light, #5EEAD4 dark. The Info.plist makes it the global accent (alerts, menus); it's also the root tint,
+    /// since SwiftUI controls drew system blue without it.
     static let accent = Color(.accent)
     /// Text and icons on the accent: white on the light teal, near-black on the bright dark teal.
     static let onAccent = Color(.onAccent)

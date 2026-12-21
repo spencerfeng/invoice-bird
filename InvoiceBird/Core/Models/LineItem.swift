@@ -11,11 +11,11 @@ extension SchemaV1 {
         var unitPrice: Decimal = 0
         var sortIndex: Int = 0
         var invoice: Invoice?
-        /// The rate picked from the user's list. A draft follows its current parts. Set it with
-        /// ``setTaxRate(_:)`` so a sent invoice freezes the new rate.
+        /// The rate picked from the user's list; a draft follows its current parts. Set it with ``setTaxRate(_:)`` so a
+        /// sent invoice freezes it.
         var taxRate: TaxRate?
-        /// A copy of the rate's parts made when the invoice is sent (or when the line is added or its rate
-        /// picked after that), so later edits to the rate never change a sent invoice. Ignored on a draft.
+        /// The rate's parts copied when the invoice is sent (or the line's rate changes after), so rate edits never
+        /// change a sent invoice. Ignored on drafts.
         var frozenTaxParts: TaxRateParts?
 
         init(itemDescription: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
@@ -25,8 +25,7 @@ extension SchemaV1 {
             self.taxRate = taxRate
         }
 
-        /// The parts totals and the PDF use: on a sent invoice the frozen copy (nil meaning no tax), otherwise
-        /// the rate as it is now.
+        /// The parts used for totals and the PDF: the frozen copy once sent (nil is no tax), otherwise the rate now.
         var taxParts: TaxRateParts? {
             isFrozen ? frozenTaxParts : taxRate?.parts
         }

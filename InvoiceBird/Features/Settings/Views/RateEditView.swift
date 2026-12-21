@@ -2,8 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// New Rate / Edit Rate (boards RateEdit, RateEditCA): the heading shows the tax on 100 as it's typed; a used
-/// rate can be archived, an unused one deleted, each confirmed. Saves only on ✓.
+/// The rate sheet (boards RateEdit, RateEditCA): the heading shows tax on 100 as typed; a used rate can be archived, an
+/// unused one deleted, each confirmed. Saves only on ✓.
 struct RateEditView: View {
     @State private var model: RateEditModel
     @State private var confirmingRemoval = false

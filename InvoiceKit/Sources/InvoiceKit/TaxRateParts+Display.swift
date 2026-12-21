@@ -1,7 +1,7 @@
 import Foundation
 
 public extension TaxRateParts {
-    /// The rate's name as printed: "GST", or "GST + PST" for a two-part rate. Also the PDF's tax column.
+    /// The printed name, joined with " + " for two parts; also the PDF's tax column.
     var displayName: String {
         components.map(\.name).joined(separator: " + ")
     }
@@ -11,19 +11,17 @@ public extension TaxRateParts {
         components.reduce(Decimal(0)) { $0 + $1.percent }
     }
 
-    /// "GST 10%", or "GST + PST 12%".
+    /// The name and total %.
     var summary: String {
         "\(displayName) \(Self.percentText(combinedPercent))"
     }
 
-    /// How a line names its rate (the item caption and the item sheet): "GST 10%", or just "GST free" for a 0%
-    /// rate, whose name already says it.
+    /// How a line names its rate (item caption and sheet): name and %, or just the name at 0%, which already says it.
     var lineLabel: String {
         combinedPercent == 0 ? displayName : summary
     }
 
-    /// "12%", "9.975%": the decimals the user typed, without trailing zeros. Fixed to "." since the app is
-    /// English only.
+    /// The % with the decimals typed, no trailing zeros. Always ".": the app is English only.
     static func percentText(_ percent: Decimal) -> String {
         var value = percent
         var normalized = Decimal()

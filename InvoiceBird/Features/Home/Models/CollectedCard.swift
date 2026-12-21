@@ -1,9 +1,9 @@
 import Foundation
 import InvoiceKit
 
-/// What came in each month (board Invoices), from paid invoices only (an invoice marked unpaid, or void, leaves the
-/// totals; archived clients' invoices still count), in the business's currency. Home shows the last 12 months or a
-/// calendar year, picked from ``periods`` (decided with Spencer, 2026-12-18; on Home itself since 2026-12-20).
+/// Monthly income from paid invoices only (unpaid or void leave the totals; archived clients' still count), in the
+/// business's currency. Home shows the last 12 months or a year from ``periods`` (decided with Spencer, 2026-12-18; on
+/// Home since 2026-12-20).
 struct CollectedCard {
     /// What Home's Collected card shows.
     enum Period: Hashable {
@@ -11,9 +11,8 @@ struct CollectedCard {
         case year(Int)
     }
 
-    /// One bar: the month's short name, the year under January, its total for the chart (Swift Charts plots
-    /// `Double`; the money itself stays `Decimal` in ``income``), and what VoiceOver says for it. In this year, the
-    /// months still to come are slots (`isAhead`), drawn fainter than a month with nothing in.
+    /// One bar: short month name, the year under January, the total as `Double` for Swift Charts (money stays `Decimal`
+    /// in ``income``), and its VoiceOver text. This year's months still to come are fainter slots (`isAhead`).
     struct Bar: Identifiable, Equatable {
         let start: Date
         let label: String
@@ -31,7 +30,7 @@ struct CollectedCard {
         }
     }
 
-    /// A month in Home's By month list: "December 2026", "$3,150" ("$0" for a month with nothing in).
+    /// A month in Home's by-month list: "December 2026", "$3,150" ("$0" when nothing came in).
     struct MonthRow: Identifiable, Equatable {
         let name: String
         let amount: String
@@ -74,8 +73,8 @@ struct CollectedCard {
         [.lastTwelveMonths] + income.years.map(Period.year)
     }
 
-    /// The period to show: `period`, or the last 12 months once it's no longer offered (its only payment marked
-    /// unpaid, or the clock gone back into an earlier year).
+    /// `period`, or the last 12 months once it's no longer offered (its only payment unpaid, or the clock went back a
+    /// year).
     func available(_ period: Period) -> Period {
         periods.contains(period) ? period : .lastTwelveMonths
     }
@@ -113,8 +112,7 @@ struct CollectedCard {
         Self.whole(window(for: period).total, locale: locale)
     }
 
-    /// "Jan 2026 – Dec 2026 (so far)" for the last 12 months; "Jan – Mar 2027 (so far)", "Jan 2027 (so far)" or
-    /// "Jan – Dec 2026" for a year. The locale's own range format.
+    /// The period's range in the locale's format, with "(so far)" while it includes today.
     func range(for period: Period) -> String {
         let window = window(for: period)
         let style = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
@@ -134,16 +132,15 @@ struct CollectedCard {
         income.thisMonth.map { Self.whole($0, locale: locale) } ?? ""
     }
 
-    /// Over the chart when the period has nothing in: "Nothing marked paid yet" until anything is paid in this
-    /// currency, then "Nothing marked paid in these months".
+    /// The note over an empty chart: one before anything is paid in this currency, another after.
     func emptyNote(for period: Period) -> String? {
         guard hasNoPayments(window(for: period)) else { return nil }
         return everPaid ? String(localized: "Nothing marked paid in these months") :
             String(localized: "Nothing marked paid yet")
     }
 
-    /// By month: the period's months to date, newest first, its months with nothing in as "$0"; none when the period
-    /// has no payments, as the chart already says why it's flat (decided with Spencer, 2026-12-21).
+    /// The period's months to date, newest first, "$0" for empty ones; none when the period has no payments, as the
+    /// chart already explains (decided with Spencer, 2026-12-21).
     func months(for period: Period) -> [MonthRow] {
         let window = window(for: period)
         guard !hasNoPayments(window) else { return [] }

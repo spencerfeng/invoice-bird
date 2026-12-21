@@ -101,7 +101,6 @@ private struct SettingsContent: View {
         }
     }
 
-    /// Restore Purchases: on success the Premium sheet opens on "Premium Restored"; otherwise it says why.
     /// The app's version and build.
     private var versionLine: some View {
         Text(SettingsModel.versionLine(info: Bundle.main.infoDictionary))

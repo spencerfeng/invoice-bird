@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A client's initials in a rounded tile (boards Clients, InvoiceEditor): accent on the field grey, growing with
-/// the text size. Decoration only: the name beside it is what VoiceOver reads.
+/// A client's initials in a rounded tile (boards Clients, InvoiceEditor), growing with the text size. Decoration only:
+/// VoiceOver reads the name beside it.
 struct InitialsTile: View {
     let initials: String
     @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = 40

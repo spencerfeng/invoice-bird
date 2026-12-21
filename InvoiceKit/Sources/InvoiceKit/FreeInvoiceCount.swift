@@ -1,7 +1,7 @@
 import Foundation
 
-/// The free plan's monthly cap (DESIGN.md, Free and Premium): 2 new invoices a calendar month in the user's time
-/// zone. An invoice counts when it's made, by its id, so deleting or voiding it never gives the slot back.
+/// The free plan's cap (DESIGN.md, Free and Premium): 2 new invoices a calendar month in the user's time zone, counted
+/// by id when made, so deleting or voiding never frees a slot.
 public struct FreeInvoiceCount: Equatable, Sendable, Codable {
     /// New invoices a calendar month on the free plan.
     public static let invoicesPerMonth = 2
@@ -23,8 +23,8 @@ public struct FreeInvoiceCount: Equatable, Sendable, Codable {
         self = count
     }
 
-    /// Counts an invoice made at `madeAt`, once however often it's recorded. One from a month earlier than the
-    /// count's (another device a time zone ahead has moved on) is left out, so it can't wipe the newer month.
+    /// Counts an invoice once however often recorded. One from an earlier month than the count's (a device a time zone
+    /// ahead moved on) is left out, so it can't wipe the newer month.
     public mutating func record(_ id: UUID, madeAt: Date, calendar: Calendar) {
         let made = Self.month(of: madeAt, calendar: calendar)
         if let month, made < month {
@@ -47,8 +47,8 @@ public struct FreeInvoiceCount: Equatable, Sendable, Codable {
         used(today: today, calendar: calendar) < Self.invoicesPerMonth
     }
 
-    /// This count and another device's (or the Keychain's) together: the same month's ids as a union, else the
-    /// newer month's. Months as "yyyy-MM" sort as text.
+    /// Merged with another device's or the Keychain's: the same month's ids as a union, else the newer month's.
+    /// "yyyy-MM" sorts as text.
     public func merged(with other: FreeInvoiceCount) -> FreeInvoiceCount {
         guard let theirs = other.month else { return self }
         guard let mine = month, mine >= theirs else { return other }

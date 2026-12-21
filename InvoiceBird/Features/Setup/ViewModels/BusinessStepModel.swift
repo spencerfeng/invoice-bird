@@ -3,15 +3,14 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Setup's Your business step (boards OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError): the name,
-/// an optional email, the country (from the iPhone's region, changeable) with its currency, and how invoice
-/// numbers start. No address in setup; the logo comes with the Adjust Logo sheet in phase 10.
+/// Setup's business step (boards OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError): name, optional email,
+/// country (from the region, changeable) with currency, and numbering. No address or logo in setup.
 @Observable
 @MainActor
 final class BusinessStepModel {
     var name = ""
     var email = ""
-    /// ISO code, or nil when the iPhone's region isn't a country ("Choose country").
+    /// ISO code, or nil when the region isn't a country.
     var countryCode: String?
     var prefix = "INV-"
     var nextNumber = "0001"
@@ -38,8 +37,7 @@ final class BusinessStepModel {
         }
     }
 
-    /// Continue: creates the business, or updates it when the user came back to this step. Saved at once, so
-    /// setup reopens at Tax if the app closes.
+    /// Creates the business, or updates it on returning to this step. Saved at once, so setup reopens at Tax.
     func save() throws {
         let profile = existingProfile ?? {
             let new = BusinessProfile(name: "")
@@ -73,7 +71,7 @@ final class BusinessStepModel {
         countryCode.flatMap(RegionDefaults.currencyCode(forCountry:)) ?? iPhoneCurrency
     }
 
-    /// "AUD $", as in the country picker.
+    /// The currency label, as in the country picker.
     var currencyLabel: String {
         countries.currencyLabel(country: countryCode, currencyCode: currencyCode)
     }
@@ -84,8 +82,7 @@ final class BusinessStepModel {
             return String(localized: "Enter your business name.")
         }
         if emailProblem != nil {
-            // "Fix" only once the error under the field is showing (after leaving it); before that, nothing points
-            // at the field yet.
+            // Point at the field only once its error shows (after leaving it).
             return emailError == nil ?
                 String(localized: "Finish the email address to continue.") :
                 String(localized: "Fix the email address to continue.")
@@ -142,7 +139,7 @@ final class BusinessStepModel {
             .looksValid(trimmed) ? nil : String(localized: "This doesn't look like an email address.")
     }
 
-    /// "Your first invoice will be INV-0001."
+    /// The first invoice's number, as a sentence.
     var numberPreview: String {
         String(localized: "Your first invoice will be \(prefix)\(nextNumber).")
     }

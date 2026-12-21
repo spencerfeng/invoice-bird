@@ -1,9 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// Country picker (board OnboardCountry): a system bar with Country and ✕, a search box, the iPhone's region
-/// first, then every country, on the page background in cards. Used for the business's country in setup and for a
-/// client's.
+/// Country picker (board OnboardCountry): search, the iPhone's region first, then every country. For the business in
+/// setup and for clients.
 struct CountryPickerView: View {
     let countries: CountryList
     @Binding var selection: String?

@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension View {
-    /// The ✕ / ✓ header of a sheet (New Client, Edit Rate, Add Item, Adjust Logo): 44 pt glass circles, ✕ to
-    /// discard, ✓ in the accent to save, greyed while `canConfirm` is false. The sheet saves only on ✓.
+    /// A sheet's ✕ / ✓ header: 44 pt glass circles, ✕ discards, ✓ saves in the accent, greyed while `canConfirm` is
+    /// false.
     func sheetActions(
         confirmTitle: LocalizedStringKey = "Save",
         canConfirm: Bool,
@@ -22,8 +22,8 @@ extension View {
         }
     }
 
-    /// Asks before a destructive action (DESIGN.md: always confirmed, destructive option first). `title` names
-    /// the action; `message` says exactly what happens.
+    /// Confirms a destructive action, destructive option first (DESIGN.md). `title` names the action; `message` says
+    /// what happens.
     func confirmDestructive(
         _ title: LocalizedStringKey,
         isPresented: Binding<Bool>,

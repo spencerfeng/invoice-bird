@@ -1,10 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Send Invoice, Send Another Way… and Share PDF (DESIGN.md › Send). `SendInvoiceModel` decides each step; this
-/// presents them one at a time, opening the next only once the last has closed, so SwiftUI never drops a sheet or
-/// the "Did you send it?" question. Invoices and Clients run it (``DetailSheets``), above the iPhone Duo's switch
-/// between the list beside its detail and the phone's stack, so folding or unfolding doesn't close it.
+/// Sending and sharing (DESIGN.md › Send). `SendInvoiceModel` decides each step; this presents one at a time, the next
+/// only after the last closes, so SwiftUI never drops a sheet or the did-you-send question. Run by Invoices and Clients
+/// (``DetailSheets``) above the Duo's switch, so folding doesn't close it.
 struct InvoiceSendFlow: ViewModifier {
     enum Request {
         case send, sendAnotherWay, share
@@ -23,7 +22,7 @@ struct InvoiceSendFlow: ViewModifier {
     @State private var presented: Presented?
     /// What opens once the current sheet has closed.
     @State private var next: Presented?
-    /// "Did you send it?" is asked once the share sheet has closed.
+    /// The did-you-send question waits for the share sheet to close.
     @State private var asksOnClose = false
     @State private var askingDidSend = false
     @State private var mailFailed = false
@@ -68,9 +67,8 @@ struct InvoiceSendFlow: ViewModifier {
             } message: {
                 Text("Mail couldn't send the email. Please try again.")
             }
-            // Folding or unfolding the iPhone Duo: an alert kept open across the switch stays on screen but its buttons
-            // do nothing, so it closes. "Did you send it?" then counts as Not Yet; the invoice can still be marked
-            // sent from its ⋯.
+            // Folding the Duo: an alert kept open across it shows but does nothing, so close it. That counts as not yet
+            // sent; the ⋯ menu can still mark it.
             .onChange(of: sizeClass) {
                 askingDidSend = false
                 mailFailed = false
@@ -160,8 +158,8 @@ struct InvoiceSendFlow: ViewModifier {
         return shareFile(asSending: true)
     }
 
-    /// The email's subject and its one-line message, for the share sheet when sending. Read from the model the send
-    /// already made (copying the message made it), so drawing the sheet never makes one.
+    /// The subject and one-line message for the share sheet, read from the send already made (copying the message made
+    /// it), so drawing never makes one.
     private var email: (subject: String, body: String)? {
         send.map { ($0.subject, $0.sharedBody) }
     }
@@ -202,7 +200,7 @@ private enum Presented: Identifiable {
     }
 }
 
-/// A PDF handed to the share sheet; `isSending` asks "Did you send it?" afterwards.
+/// A PDF for the share sheet; `isSending` asks whether it was sent afterwards.
 private struct SharedFile {
     let url: URL
     let isSending: Bool

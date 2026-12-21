@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "You're All Set" (board OnboardDone): Create My First Invoice, or Go to Home.
+/// Setup's last screen (board OnboardDone): make the first invoice, or go to Home.
 struct SetupDoneView: View {
     let summary: SetupSummary
     let onGoToHome: () -> Void

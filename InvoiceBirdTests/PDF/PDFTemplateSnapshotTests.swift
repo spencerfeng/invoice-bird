@@ -4,8 +4,8 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// Every template with a wide logo, a square logo and no logo, and a very light accent colour (BUILD_PLAN,
-/// Phase 9 tests), compared with recorded reference images.
+/// Every template with a wide, square and no logo, and a very light accent (BUILD_PLAN, Phase 9), against recorded
+/// references.
 @MainActor
 struct PDFTemplateSnapshotTests {
     private let fixtures = PDFFixtures.self

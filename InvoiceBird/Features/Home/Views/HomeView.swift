@@ -2,16 +2,14 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Home, the first tab and where the app opens (decided with Spencer, 2026-12-20): + for a new invoice, then
-/// Outstanding, Overdue and Drafts over all time, then Collected with its period menu and By month, whose rows sit in
-/// two columns on the iPhone Duo's inner screen (`HomeLayout`). With no invoices at all it says how to make the first
-/// one instead.
+/// Home, where the app opens (decided with Spencer, 2026-12-20): + for a new invoice, the tiles, then the collected
+/// chart with its period menu and by-month rows (two columns on the Duo's inner screen, `HomeLayout`). With no invoices
+/// it explains how to make the first.
 struct HomeView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
     @Environment(\.modelContext) private var context
-    /// Nil in previews; set at the root, where setup's "Create My First Invoice" asks for a new invoice and the tiles
-    /// open Invoices.
+    /// Nil in previews; set at the root, where setup's last screen asks for a new invoice and the tiles open Invoices.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var creatingInvoice = false
     /// Kept current, so Overdue and the chart's current month move on while the app stays open.

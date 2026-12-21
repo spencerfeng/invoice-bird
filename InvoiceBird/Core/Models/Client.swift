@@ -12,13 +12,11 @@ extension SchemaV1 {
         var address: PostalAddress?
         var taxID: String?
         var notes: String?
-        /// Clients with invoices are archived instead of deleted: they leave the list and the picker, and
-        /// their invoices stay.
+        /// Clients with invoices are archived, not deleted: they leave the list and picker, and their invoices stay.
         var isArchived: Bool = false
         var createdAt: Date = Date.now // swiftlint:disable:this redundant_type_annotation
 
-        /// Deleting a client is only offered when this is empty (see DESIGN.md); the rule here just keeps the
-        /// store consistent if it ever happens.
+        /// Delete is offered only when this is empty (DESIGN.md); the rule just keeps the store consistent.
         @Relationship(deleteRule: .nullify, inverse: \Invoice.client)
         var invoices: [Invoice]? = []
 
@@ -30,8 +28,8 @@ extension SchemaV1 {
 
 typealias Client = SchemaV1.Client
 
-/// The client's details as they were when the invoice was sent: everything Bill to prints. A sent invoice
-/// reads only this, so editing the client later never changes an invoice they already have.
+/// The client as they were when the invoice was sent, everything the bill-to block prints, so later edits never change
+/// a sent invoice.
 struct ClientSnapshot: Codable, Hashable {
     var name: String
     var contactName: String?
@@ -48,8 +46,8 @@ struct ClientSnapshot: Codable, Hashable {
     }
 }
 
-/// What a sent invoice keeps from the moment it was sent, so later edits to Settings or the client never
-/// change an invoice the client already has. Line tax is frozen on each line (`LineItem.frozenTaxParts`).
+/// What a sent invoice keeps from sending, so later edits to Settings or the client never change it. Line tax is frozen
+/// on each line (`LineItem.frozenTaxParts`).
 struct SentDetails: Codable, Hashable {
     /// The template: the invoice's own choice, or Settings' at the time.
     var templateID: String

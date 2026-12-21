@@ -5,9 +5,8 @@ import SwiftData
 extension SchemaV1 {
     @Model
     final class Invoice {
-        /// Stable across devices and reinstalls, unlike the store's own identifier, so it can be kept outside the
-        /// store (the free plan's count of this month's invoices lives in iCloud key-value storage). Not unique-
-        /// constrained, which CloudKit doesn't allow.
+        /// Stable across devices and reinstalls, unlike the store's id, so it can live outside the store (the free
+        /// plan's count in iCloud). Not unique-constrained: CloudKit doesn't allow it.
         var id: UUID = UUID() // swiftlint:disable:this redundant_type_annotation
         var number: String = ""
         /// ISO code the invoice was made in. It keeps it even if Settings' currency changes later.

@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The one main action on a screen: a full-width 54 pt accent capsule. When it can't be used yet it turns flat
-/// grey, and the line above it says what's missing (boards OnboardTax, OnboardTaxError). Tapping it then does
-/// nothing.
+/// A screen's one main action: a full-width 54 pt accent capsule. Unusable, it turns flat grey, does nothing, and the
+/// line above says what's missing (boards OnboardTax, OnboardTaxError).
 struct MainActionButton: View {
     let title: Text
     /// What's still needed, shown above the button while it's disabled. Already localized by the view model.
@@ -23,7 +22,7 @@ struct MainActionButton: View {
         self.action = action
     }
 
-    /// A title already localized by a view model, e.g. "Get Premium · A$29.99".
+    /// A title already localized by a view model, such as the Premium price button's.
     init(verbatim title: String, missing: String? = nil, action: @escaping () -> Void) {
         self.title = Text(verbatim: title)
         self.missing = missing

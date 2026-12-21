@@ -39,8 +39,7 @@ extension InvoiceEditorModel {
             .text(locale: locale)
     }
 
-    /// The line under an item's description: "1 × $1,800.00 · GST 10%", "4 × $150.00 · GST free", or without the
-    /// rate when the invoice has no tax.
+    /// The line under an item's description: "1 × $1,800.00 · GST 10%", without the rate when the invoice has no tax.
     func caption(for line: Line, locale: Locale = .current) -> String {
         let price = currency.map { Money(line.unitPrice, currency: $0).text(locale: locale) } ?? "\(line.unitPrice)"
         let amount = "\(line.quantity.formatted(.number.locale(locale))) × \(price)"

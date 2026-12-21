@@ -2,9 +2,9 @@ import InvoiceKit
 import SwiftUI
 import UIKit
 
-/// The top of the first page: the business (logo slot, name, details) and the title with the number. Each
-/// template has a fixed logo slot that the logo scales to fit, so nothing else moves; with no logo the business
-/// name fills the slot, and the name is always printed as text too (board TemplatesLogo).
+/// The first page's top: the business (logo slot, name, details), and the title and number. Each template's fixed logo
+/// slot scales the logo so nothing moves; without a logo the name fills it, and the name always prints as text (board
+/// TemplatesLogo).
 struct InvoicePDFHeader: View {
     let document: InvoiceDocument
 
@@ -74,8 +74,8 @@ struct InvoicePDFHeader: View {
         .padding(.top, PDFStyle.margin + 6)
     }
 
-    /// Compact: a small logo on the same line as the name, the title in the accent on the right, a heavy accent
-    /// rule under them and the details on one line below.
+    /// Compact: a small logo beside the name, the accent title on the right, a heavy accent rule, details on one line
+    /// below.
     private var compact: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 14) {
@@ -125,8 +125,8 @@ struct InvoicePDFHeader: View {
         .padding(.top, PDFStyle.margin)
     }
 
-    /// Modern (board TemplatePicker): a full-width band in the accent with the logo (straight on the band) and
-    /// the name in white on the left, the title and number in white on the right; the details under it.
+    /// Modern (board TemplatePicker): a full-width accent band with logo and name in white on the left, title and
+    /// number right; details under it.
     private var modern: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
@@ -150,10 +150,9 @@ struct InvoicePDFHeader: View {
         }
     }
 
-    /// Bold (board TemplatePicker): a full-width accent block with the logo (straight on the colour) and the name
-    /// on the left and a small title on the right, then the amount due, labelled with its currency, large, with its
-    /// due date; the details under it. The number moves to the parties block, which leaves the amount out
-    /// (`PartiesBlock`).
+    /// Bold (board TemplatePicker): a full-width accent block with logo and name left, a small title right, then the
+    /// amount due large with currency and due date; details under it. The number moves to the parties block, which
+    /// omits the amount (`PartiesBlock`).
     private var bold: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 22) {
@@ -191,8 +190,7 @@ struct InvoicePDFHeader: View {
     }
 }
 
-/// On a colour band (Modern, Bold): the logo straight on the colour, then the name in white; or with no logo
-/// just the name.
+/// On a colour band (Modern, Bold): the logo, then the name in white; or just the name.
 private struct BrandOnColour: View {
     let document: InvoiceDocument
 
@@ -221,8 +219,7 @@ struct LogoSlot: View {
 
     var body: some View {
         if let data = document.business.logo, let image = UIImage(data: data) {
-            // As wide as the logo draws, never wider than the slot, so a square logo leaves no empty space
-            // beside it.
+            // As wide as the logo draws, never wider than the slot, so a square logo leaves no gap.
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
@@ -264,7 +261,7 @@ struct BusinessLines: View {
     }
 }
 
-/// "TAX INVOICE" and the number, right-aligned.
+/// The title and number, right-aligned.
 struct TitleBlock: View {
     let document: InvoiceDocument
     let color: Color

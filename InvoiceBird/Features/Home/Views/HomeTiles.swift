@@ -1,9 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// Home's three tiles (decided with Spencer, 2026-12-20): Outstanding and Overdue with how many invoices, and Drafts.
-/// Each opens Invoices on its chip: Outstanding on Unpaid, Overdue on Overdue, Drafts on Draft. Side by side, or one
-/// under another at accessibility text sizes.
+/// Home's three tiles (decided with Spencer, 2026-12-20), each opening Invoices on its chip (Outstanding on Unpaid).
+/// Side by side, or stacked at accessibility sizes.
 struct HomeTiles: View {
     let summary: HomeSummary
     let open: (InvoiceFilter) -> Void

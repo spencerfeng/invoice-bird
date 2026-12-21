@@ -1,13 +1,13 @@
 import Foundation
 
-/// The country picker (board OnboardCountry): the iPhone's own country first, then every country by name with
-/// its currency, searchable. Names are in English, the app's only language.
+/// The country picker (board OnboardCountry): the iPhone's country first, then all by name with currency, searchable.
+/// English names, the app's only language.
 public struct CountryList: Sendable {
     public struct Country: Hashable, Sendable, Identifiable {
         /// ISO 3166, e.g. "AU".
         public let code: String
         public let name: String
-        /// "AUD $", or "" for a country with no currency of its own.
+        /// The currency label, or empty for a country without its own currency.
         public let currencyLabel: String
 
         public var id: String {
@@ -15,7 +15,7 @@ public struct CountryList: Sendable {
         }
     }
 
-    /// "From your iPhone's region", or nil when the region isn't a country.
+    /// The region's country, or nil when the region isn't one.
     public let suggested: Country?
     public let all: [Country]
 
@@ -46,8 +46,7 @@ public struct CountryList: Sendable {
         all.first { $0.code == code }
     }
 
-    /// "AUD $" for the country, or the bare `currencyCode` when there's no country or it has no currency of its
-    /// own.
+    /// The country's currency label, or the bare `currencyCode` without a country or its own currency.
     public func currencyLabel(country code: String?, currencyCode: String) -> String {
         guard let label = country(code: code)?.currencyLabel, !label.isEmpty else { return currencyCode }
         return label

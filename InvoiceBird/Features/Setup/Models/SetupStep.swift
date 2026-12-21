@@ -3,6 +3,6 @@ enum SetupStep: Hashable, CaseIterable {
     case welcome
     case business
     case tax
-    /// "You're All Set", shown once right after Finish Setup.
+    /// The last screen, shown once right after finishing.
     case done
 }

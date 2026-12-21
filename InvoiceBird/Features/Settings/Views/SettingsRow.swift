@@ -34,8 +34,8 @@ struct SettingsRow: View {
     }
 }
 
-/// A Settings row whose value opens a menu of choices. On the Tax board the value is in the accent with ↕; on
-/// the Settings board it's grey like any value, except Send with, in the accent.
+/// A Settings row whose value opens a menu. On the Tax board the value is accent with ↕; on Settings it's grey, except
+/// the send-with row in the accent.
 struct SettingsMenuRow<Choices: View>: View {
     enum Look {
         /// The accent with ↕ (board TaxSettings).

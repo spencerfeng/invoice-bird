@@ -4,8 +4,8 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// Two iPhones used on the free plan, then Premium turned on: their data merges through iCloud, and what both set
-/// up is de-duplicated (DESIGN.md, iCloud sync). Both iPhones pick the same one to keep.
+/// Two free iPhones turning on Premium merge through iCloud, and what both set up is de-duplicated (DESIGN.md, iCloud
+/// sync). Both keep the same one.
 @MainActor
 struct SyncDuplicatesTests {
     private func business(

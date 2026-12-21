@@ -2,9 +2,8 @@ import Foundation
 import Observation
 import StoreKit
 
-/// The Premium screen's buttons (board Premium), and Settings' Restore Purchases: Get Premium with the App Store's
-/// price, and Restore Purchases. A purchase or restore that works brings You're Premium
-/// (``PremiumAccess/welcome``); one that can't finish says why.
+/// The Premium screen's buttons (board Premium) and Settings' restore: buy with the App Store's price, and restore.
+/// Success brings the thanks screen (``PremiumAccess/welcome``); failure says why.
 @Observable
 @MainActor
 final class PremiumScreenModel {
@@ -20,7 +19,7 @@ final class PremiumScreenModel {
         premium = access
     }
 
-    /// "Get Premium · A$29.99", or "Get Premium" if the price can't load.
+    /// The buy button's title with the price, or without it if it can't load.
     var buyTitle: String {
         guard let displayPrice else { return String(localized: "Get Premium") }
         return String(localized: "Get Premium · \(displayPrice)")

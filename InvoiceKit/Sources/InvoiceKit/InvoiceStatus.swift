@@ -4,8 +4,8 @@ import Foundation
 public enum InvoiceStatus: Hashable, Sendable {
     case draft
     case sent
-    /// Sent, and the due date has passed. The due date itself is the last day to pay, so an invoice
-    /// due 21 Dec turns overdue on 22 Dec in the calendar's time zone.
+    /// Sent and past due. The due date is the last day to pay, so due 21 Dec turns overdue on 22 Dec in the calendar's
+    /// time zone.
     case overdue
     case paid
     /// Cancelled after sending: kept as a record, counted as owed nowhere. Checked before everything else.
@@ -32,9 +32,8 @@ public enum InvoiceAction: Hashable, Sendable, CaseIterable {
 }
 
 public extension InvoiceStatus {
-    /// Drafts can be sent or deleted, not paid: Mark Paid comes after sending, so a paid invoice is always one
-    /// whose details were frozen. Sent invoices can only be voided, so the record is kept; paid invoices must
-    /// be marked unpaid before anything else; a void invoice is final.
+    /// Drafts can be sent or deleted, not paid, so a paid invoice always had its details frozen. Sent invoices can only
+    /// be voided, keeping the record; paid ones must be marked unpaid first; void is final.
     func allows(_ action: InvoiceAction) -> Bool {
         switch self {
         case .draft: [.markSent, .delete].contains(action)

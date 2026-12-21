@@ -10,7 +10,7 @@ public enum AmountsAre: String, Hashable, Sendable, Codable {
     case noTax
 }
 
-/// One named part of a tax rate, e.g. "QST 9.975%".
+/// One named part of a rate, like "QST 9.975%".
 public struct TaxComponent: Hashable, Sendable, Codable {
     public let name: String
     /// Percent, so 10 means 10%.
@@ -26,11 +26,9 @@ public struct TaxComponent: Hashable, Sendable, Codable {
     }
 }
 
-/// The parts of a tax rate as applied to a line: one ("GST 10%") or several charged together
-/// ("GST 5% + QST 9.975%"). Each part is calculated and rounded on its own. No parts means no tax.
-///
-/// Named apart from the app's saved `TaxRate` model, which converts to this to calculate. Lines store a
-/// copy of these parts, so a sent invoice keeps the rates it was sent with.
+/// A rate's parts applied to a line: one, or several charged together, each calculated and rounded on its own; none is
+/// no tax. Separate from the app's `TaxRate` model, which converts to this; lines store a copy so sent invoices keep
+/// their rates.
 public struct TaxRateParts: Hashable, Sendable, Codable {
     public let components: [TaxComponent]
 
@@ -44,14 +42,14 @@ public struct TaxRateParts: Hashable, Sendable, Codable {
     }
 }
 
-/// Tax for one rate part, as shown on the invoice: "GST 10% on $1,500.00  $150.00".
+/// Tax for one rate part as the invoice shows it.
 public struct TaxLine: Hashable, Sendable, Codable {
     public let name: String
     public let percent: Decimal
     /// The tax.
     public let amount: Money
-    /// The before-tax amount the tax was charged on: the sum of its lines' net amounts. Carried rather than
-    /// worked back from ``amount``, which can't be done for 0% and drifts with per-line rounding.
+    /// The net amount taxed: its lines' sum. Carried, since it can't be worked back from ``amount`` at 0% and drifts
+    /// with per-line rounding.
     public let taxableAmount: Money
 
     public init(name: String, percent: Decimal, amount: Money, taxableAmount: Money) {

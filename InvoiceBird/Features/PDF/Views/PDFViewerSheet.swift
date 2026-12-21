@@ -1,7 +1,7 @@
 import PDFKit
 import SwiftUI
 
-/// The full PDF, page by page, with Share (board InvoiceDetail: "Tap to preview the full PDF").
+/// The full PDF, page by page, with Share (board InvoiceDetail).
 struct PDFViewerSheet: View {
     let pdf: RenderedPDF
     let title: String

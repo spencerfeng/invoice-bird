@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The boards' square checkbox: on the right of a card row ("I'm not registered for GST"), or before its label
-/// ("Remember my choice").
+/// The boards' square checkbox, on the right of a card row or before its label.
 struct CheckboxToggleStyle: ToggleStyle {
     var boxFirst = false
 

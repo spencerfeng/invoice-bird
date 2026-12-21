@@ -1,8 +1,8 @@
 import Observation
 import SwiftData
 
-/// First-launch setup: Welcome, Your business, Tax, then "You're All Set". Not skippable; each step saves on its
-/// main button, so after a relaunch it resumes at the unfinished step.
+/// First-launch setup: welcome, business, tax, then the last screen. Not skippable; each step saves on its main button,
+/// so a relaunch resumes at the unfinished step.
 @Observable
 @MainActor
 final class SetupFlow {
@@ -12,8 +12,8 @@ final class SetupFlow {
     private let context: ModelContext
     private let alwaysStartAtWelcome: Bool
 
-    /// `alwaysStartAtWelcome` is the Debug-only switch for working on setup: it starts at Welcome every time,
-    /// with the saved business pre-filled. Restoring from iCloud comes before setup (``AppNavigation``).
+    /// `alwaysStartAtWelcome` is the Debug-only setup switch: start at welcome with the saved business pre-filled.
+    /// Restoring from iCloud comes before setup (``AppNavigation``).
     init(context: ModelContext, alwaysStartAtWelcome: Bool = false) {
         self.context = context
         self.alwaysStartAtWelcome = alwaysStartAtWelcome

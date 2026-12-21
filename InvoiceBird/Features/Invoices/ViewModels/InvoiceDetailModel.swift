@@ -3,8 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// The invoice's own screen (board InvoiceDetail): its summary, the buttons its status allows, the ⋯ menu,
-/// and its activity. Statuses are worked out for `today` when shown.
+/// The invoice screen (board InvoiceDetail): summary, the buttons its status allows, the ⋯ menu and activity. Statuses
+/// are worked out for `today` when shown.
 @Observable
 @MainActor
 final class InvoiceDetailModel {
@@ -15,11 +15,10 @@ final class InvoiceDetailModel {
     private let now: () -> Date
     private let calendar: Calendar
     private let locale: Locale
-    /// The invoice's PDF as it prints now: made on opening and redrawn before it's shown, sent or shared, so a
-    /// change to the client or the business is never missed. Nil if it can't be made.
+    /// The PDF as it prints now: made on opening and redrawn before showing, sending or sharing, so no client or
+    /// business change is missed. Nil if it can't be made.
     private(set) var pdf: RenderedPDF?
-    /// The screen's pixels to the point, set by the screen before it redraws, so the preview page is sharp; 2 until
-    /// then.
+    /// Pixels per point, set by the screen before redrawing so the preview is sharp; 2 until then.
     var previewScale: CGFloat = 2
 
     init(
@@ -42,8 +41,7 @@ final class InvoiceDetailModel {
     }
 
     func redrawPDF() {
-        // Drawn at the largest size it's shown, the page beside the summary on the iPhone Duo's inner screen; a
-        // smaller one scales it down.
+        // Drawn at the largest size shown (beside the summary on the Duo); smaller ones scale it down.
         pdf = RenderedPDF(
             invoice: invoice,
             settings: settings,
@@ -90,8 +88,7 @@ final class InvoiceDetailModel {
         return String(localized: "Due \(date) · Net \(terms)")
     }
 
-    /// The third button beside Share PDF and Duplicate: Mark as Sent on a draft, Mark Paid once sent, Mark
-    /// unpaid once paid, and none on a void invoice.
+    /// The third button beside Share PDF and Duplicate, following the status; none when void.
     var mainStatusAction: InvoiceAction? {
         switch status {
         case .draft: .markSent
@@ -101,8 +98,7 @@ final class InvoiceDetailModel {
         }
     }
 
-    /// The ⋯ menu: Mark as Sent and Delete for a draft; Mark as Not Sent and Void for a sent one; nothing once
-    /// paid (Mark Unpaid first) or void.
+    /// The ⋯ menu: mark sent and delete for a draft; mark not sent and void once sent; nothing once paid or void.
     var menuActions: [InvoiceAction] {
         switch status {
         case .draft: [.markSent, .delete]
@@ -111,8 +107,8 @@ final class InvoiceDetailModel {
         }
     }
 
-    /// Drafts and sent invoices can be edited (a sent one stays sent); paid ones need Mark Unpaid first, and
-    /// void ones never change.
+    /// Drafts and sent invoices can be edited (sent stays sent); paid ones must be marked unpaid first; void never
+    /// changes.
     var canEdit: Bool {
         status == .draft || status == .sent || status == .overdue
     }
@@ -124,8 +120,8 @@ final class InvoiceDetailModel {
 
     private let premiumOverride: Bool?
 
-    /// Added to the Delete and Void confirmations on the free plan: an invoice made this month still counts toward
-    /// its 2 free invoices. Premium has no count, so nothing.
+    /// Added to the delete and void confirmations on the free plan: this month's invoice still counts toward the 2. Nil
+    /// on Premium.
     var freePlanNote: String? {
         guard !isPremium, calendar.isDate(invoice.createdAt, equalTo: today, toGranularity: .month) else { return nil }
         return String(
@@ -178,8 +174,8 @@ final class InvoiceDetailModel {
 
     // MARK: Actions
 
-    /// Does `action` (already confirmed where it needs to be) and saves. `date` is when it happened: today for
-    /// Mark as Sent and Void, the date picked for Mark Paid.
+    /// Does `action` (confirmed where needed) and saves. `date` is today for sending and voiding, the picked date for
+    /// paid.
     func perform(_ action: InvoiceAction, at date: Date) throws {
         switch action {
         case .markSent: try invoice.markSent(at: date, settings: settings)

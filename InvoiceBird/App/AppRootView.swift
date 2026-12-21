@@ -1,8 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The app once the store is open: on a new iPhone with Premium, Restoring from iCloud…; first-launch setup until
-/// it's finished; then the tabs.
+/// Restoring from iCloud on a new iPhone with Premium, setup until it's finished, then the tabs.
 struct AppRootView: View {
     let container: ModelContainer
     /// Kept by the app, so it outlives a reopened store.
@@ -23,8 +22,8 @@ struct AppRootView: View {
             }
         }
         .onChange(of: restoreSignals, initial: true) { _, signals in navigation.update(signals) }
-        // Each download may bring another iPhone's business and rates: one of each is kept. Never while setup is
-        // showing, which would restart it; leaving setup tidies what came meanwhile.
+        // A download may bring another iPhone's business and rates; one of each is kept. Not while setup shows, which
+        // would restart it; leaving setup tidies up.
         .onChange(of: sync.downloads) {
             if !navigation.showsSetup {
                 store?.removeSyncDuplicates()
@@ -64,9 +63,8 @@ struct AppRootView: View {
         )
     }
 
-    /// When the earliest finished business finished setup. While setup shows, asked of the store itself as well as
-    /// the query: a download may have saved the business a moment before the query hears of it, and caught up must
-    /// never start setup with the business already here.
+    /// When the earliest business finished setup. During setup the store is asked too: a download may save the business
+    /// before the query hears of it, and setup must never start with the business already here.
     private var businessFinishedAt: Date? {
         let saved = navigation.showsSetup ? (try? container.mainContext.fetch(FetchDescriptor<BusinessProfile>())) : nil
         return (profiles + (saved ?? [])).compactMap(\.setupFinishedAt).min()

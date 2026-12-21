@@ -13,8 +13,8 @@ struct PostalAddress: Codable, Hashable {
 }
 
 extension PostalAddress {
-    /// The address in its country's own order (via `CNPostalAddressFormatter`), one line per row, for the PDF.
-    /// The country line is left out when it matches the business's own country.
+    /// The address in its country's order (`CNPostalAddressFormatter`), one line per row, without the country when it's
+    /// the business's own.
     func formatted(businessCountryCode: String?) -> String {
         let address = CNMutablePostalAddress()
         address.street = [street, street2].compactMap { $0?.nilIfBlank }.joined(separator: "\n")

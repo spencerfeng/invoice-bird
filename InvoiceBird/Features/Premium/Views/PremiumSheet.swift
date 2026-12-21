@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// What Settings, the template picker and (in slice B) New invoice open: the Premium screen, which turns into
-/// You're Premium once a purchase or restore works, in the same sheet.
+/// The Premium sheet from Settings, the template picker and new invoices; it turns into the thanks screen once a
+/// purchase or restore works.
 struct PremiumSheet: View {
-    /// You're Premium offers Choose for a template; not when the sheet was opened from the template picker,
-    /// which is right underneath.
+    /// The thanks screen offers to choose a template, except when opened from the template picker underneath.
     var offersTemplateChoice = true
     /// Board PremiumLimit: opened by New invoice or Duplicate past the free plan's cap.
     var limitNote: PremiumLimitNote?
@@ -24,8 +23,8 @@ struct PremiumSheet: View {
         }
         // Sync turning on with a purchase would close the sheet before You're Premium is seen.
         .holdsStore()
-        // Seen once, however the sheet closes: Done, or swiped away. Cleared only once it's gone, so the sheet
-        // never shows the Premium screen again on its way down.
+        // Seen once, however it closes. Cleared only once gone, so the sheet never flashes the Premium screen on its
+        // way down.
         .onDisappear {
             if access.welcome != nil {
                 access.welcomeShown()

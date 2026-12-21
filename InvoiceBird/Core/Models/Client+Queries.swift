@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 extension Client {
-    /// Clients that aren't archived, by name (ignoring case): the Clients list and the New invoice picker both
-    /// use this, so an archived client leaves both.
+    /// Unarchived clients by name, ignoring case, for both the list and the client picker, so an archived client leaves
+    /// both.
     static var active: FetchDescriptor<Client> {
         FetchDescriptor(
             predicate: #Predicate { !$0.isArchived },

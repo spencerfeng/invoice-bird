@@ -1,8 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// Invoice Bird Premium (board Premium): what one purchase unlocks, the templates, Get Premium with the App
-/// Store's price, and Restore Purchases.
+/// The Premium screen (board Premium): what one purchase unlocks, the templates, buy with the App Store's price, and
+/// restore.
 struct PremiumView: View {
     @State private var model: PremiumScreenModel
     /// Board PremiumLimit: New invoice or Duplicate is past the free plan's cap.
@@ -66,7 +66,7 @@ struct PremiumView: View {
         }
     }
 
-    /// "You've used your 2 free invoices for December." in bold, then when they come back, on a soft accent card.
+    /// The limit note on a soft accent card: the bold title, then when invoices come back.
     private func limitCard(_ note: PremiumLimitNote) -> some View {
         Text("\(Text(verbatim: note.title).bold()) \(Text(verbatim: note.detail))")
             .font(.subheadline)
@@ -120,8 +120,7 @@ struct PremiumView: View {
         .accessibilityHidden(true)
     }
 
-    /// As on the board, each template in a colour of its own. Only for this strip, so written here rather than
-    /// taken from the accent presets.
+    /// Each template in its own colour, as on the board; only for this strip, so kept here rather than in the presets.
     private static func colour(for template: InvoiceTemplate) -> Color {
         switch template {
         case .classic: AccentColor.ink.color

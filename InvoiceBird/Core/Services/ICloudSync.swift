@@ -2,8 +2,8 @@ import CoreData
 import Foundation
 import Observation
 
-/// iCloud sync wired to Premium (DESIGN.md, iCloud sync): the store syncs with Premium, the iCloud sync switch
-/// on and a signed-in iCloud account; otherwise everything stays on this iPhone.
+/// iCloud sync follows Premium (DESIGN.md, iCloud sync): syncs with Premium, the switch on and iCloud signed in;
+/// otherwise local only.
 @Observable
 @MainActor
 final class ICloudSync {
@@ -15,8 +15,7 @@ final class ICloudSync {
         didSet { defaults.set(isOn, forKey: Self.switchKey) }
     }
 
-    /// Until iCloud has been asked, taken as signed in, so a Premium launch opens the store syncing straight
-    /// away rather than reopening it a moment later.
+    /// Taken as signed in until iCloud answers, so a Premium launch opens syncing instead of reopening a moment later.
     private(set) var accountStatus = ICloudAccountStatus.available
     /// When sync last finished an upload or download, remembered for the next launch.
     private(set) var lastSynced: Date? {
@@ -29,11 +28,10 @@ final class ICloudSync {
     private var lastProblem: SyncStatus?
     /// Whether the open store syncs: not while You're Premium holds it, or if it wouldn't open with sync.
     private var storeSyncs = true
-    /// The open store has brought down what's in iCloud: a download finished. A new phone restoring from iCloud
-    /// waits for this.
+    /// A download has finished, which a new phone restoring from iCloud waits for.
     private(set) var hasCaughtUp = false
-    /// Setting up or downloading failed and nothing has come down yet. Sync retries by itself; meanwhile a new
-    /// phone restoring from iCloud offers to set up while waiting.
+    /// Setup or download failed with nothing downloaded yet. Sync retries; meanwhile a restoring phone offers to set up
+    /// while waiting.
     private(set) var hasSyncTrouble = false
     /// Downloads finished while the app runs: each may bring another iPhone's duplicates to tidy.
     private(set) var downloads = 0
@@ -68,8 +66,7 @@ final class ICloudSync {
         return lastSynced.map(SyncStatus.synced) ?? .waiting
     }
 
-    /// The store was opened, syncing or not: events an old one started will never end, so they no longer count
-    /// as running.
+    /// The store reopened: events the old one started will never end, so they stop counting as running.
     func storeReopened(syncing: Bool) {
         storeSyncs = syncing
         running = []
@@ -105,8 +102,8 @@ final class ICloudSync {
         }
     }
 
-    /// Whether the store should sync now. iCloud that can't be reached for a moment doesn't stop it: sync retries
-    /// by itself, and reopening the store would close the screens for nothing.
+    /// Whether to sync now. Briefly unreachable iCloud doesn't stop it: sync retries, and reopening would close the
+    /// screens for nothing.
     var shouldSync: Bool {
         isPremium() && isOn && accountStatus != .noAccount && accountStatus != .restricted
     }
@@ -139,8 +136,8 @@ final class ICloudSync {
 }
 
 extension ICloudSync {
-    /// The app's sync, following ``PremiumAccess/shared``. In the test host (the scheme sets
-    /// `INVOICE_BIRD_TESTS`) it never reaches iCloud and keeps its switch apart from the app's.
+    /// The app's sync, following ``PremiumAccess/shared``. In the test host (`INVOICE_BIRD_TESTS`) it never reaches
+    /// iCloud and keeps its own switch.
     static let shared: ICloudSync = {
         if ProcessInfo.processInfo.environment["INVOICE_BIRD_TESTS"] != nil {
             return offline(suite: "ICloudSyncTestHost")

@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// Free or Premium, live (DESIGN.md, Free and Premium): starts from a cached flag so launch is quick, then the
-/// App Store confirms it.
+/// Free or Premium, live (DESIGN.md, Free and Premium): starts from a cached flag for a quick launch, then the App
+/// Store confirms.
 @Observable
 @MainActor
 final class PremiumAccess {
@@ -32,7 +32,7 @@ final class PremiumAccess {
         isPremium = forcePremium || defaults.bool(forKey: Self.cacheKey)
     }
 
-    /// The App Store's price ("A$29.99"), or nil if it can't load.
+    /// The App Store's price, or nil if it can't load.
     func displayPrice() async -> String? {
         await store.displayPrice()
     }
@@ -43,14 +43,14 @@ final class PremiumAccess {
         hasAsked = true
     }
 
-    /// Whether Premium is known for sure: the cached flag says Premium, or the App Store has answered. On a new
-    /// iPhone the cache says free, which may be wrong, so setup waits for this.
+    /// Whether Premium is certain: cached as Premium, or the App Store has answered. A new iPhone's cache says free,
+    /// maybe wrongly, so setup waits.
     var isKnown: Bool {
         isPremium || hasAsked
     }
 
-    /// Buys Premium. Throws only when the App Store fails; cancelling isn't an error, and Ask to Buy (pending)
-    /// arrives later through the App Store's updates.
+    /// Buys Premium. Throws only on App Store failure; cancelling isn't an error, and a pending Ask to Buy arrives
+    /// later through updates.
     @discardableResult
     func purchase() async throws -> PurchaseOutcome {
         let outcome = try await store.purchase()
@@ -85,9 +85,8 @@ final class PremiumAccess {
         welcome = nil
     }
 
-    /// Follows the App Store for as long as the app runs, so a refund takes Premium away (DESIGN.md: switch to
-    /// local-only and keep all data), and a purchase elsewhere or an approved Ask to Buy brings it, with You're
-    /// Premium.
+    /// Follows the App Store while the app runs: a refund removes Premium (DESIGN.md: local only, keep all data); a
+    /// purchase elsewhere or approved Ask to Buy brings it, with the thanks screen.
     @discardableResult
     func followChanges() -> Task<Void, Never> {
         // Subscribed now, not when the task first runs, so nothing that happens meanwhile is missed.
@@ -103,8 +102,7 @@ final class PremiumAccess {
         }
     }
 
-    /// Records whether Premium is owned, for now and for the next launch's fast start. Losing it also drops a
-    /// You're Premium not yet seen.
+    /// Records Premium for now and the next launch. Losing it also drops an unseen thanks screen.
     private func record(premium: Bool) {
         isPremium = forcePremium || premium
         defaults.set(premium, forKey: Self.cacheKey)
@@ -115,9 +113,8 @@ final class PremiumAccess {
 }
 
 extension PremiumAccess {
-    /// The app's Premium state, which `Plan.isPremium` reads. In the test host (the scheme sets
-    /// `INVOICE_BIRD_TESTS`) it's never Premium and never reaches the App Store, so a test that buys Premium can't
-    /// change what other tests see.
+    /// The app's Premium state, read by `Plan.isPremium`. In the test host (`INVOICE_BIRD_TESTS`) it's never Premium
+    /// and never reaches the App Store, so tests can't affect each other.
     static let shared: PremiumAccess = {
         if ProcessInfo.processInfo.environment["INVOICE_BIRD_TESTS"] != nil {
             return PremiumAccess(
@@ -128,8 +125,7 @@ extension PremiumAccess {
         return PremiumAccess(store: AppStorePremiumStore(), defaults: .standard, forcePremium: debugPremium)
     }()
 
-    /// Debug builds' switch for trying Premium without buying it: the `-DebugPremium YES` launch argument.
-    /// Always off in Release.
+    /// Debug builds' `-DebugPremium YES`: Premium without buying. Always off in Release.
     private static var debugPremium: Bool {
         #if DEBUG
             UserDefaults.standard.bool(forKey: "DebugPremium")
@@ -138,14 +134,14 @@ extension PremiumAccess {
         #endif
     }
 
-    /// For previews: never Premium, never the App Store, and its own throwaway defaults, so tapping Restore in a
-    /// preview can't touch the app's cached flag.
+    /// For previews: never Premium, no App Store, throwaway defaults, so Restore in a preview can't touch the app's
+    /// cache.
     static var preview: PremiumAccess {
         PremiumAccess(store: OfflinePremiumStore(), defaults: UserDefaults(suiteName: "PremiumPreview") ?? .standard)
     }
 
-    /// At launch: follow the App Store from then on, then confirm the cached flag with it. Only the first call
-    /// does anything, so the root view starting again never follows the App Store twice.
+    /// At launch: follow the App Store, then confirm the cache. Only the first call runs, so a restarted root never
+    /// follows twice.
     func start() async {
         guard !isStarted else { return }
         isStarted = true

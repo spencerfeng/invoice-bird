@@ -3,8 +3,8 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The sheets opened from an invoice's screen that Invoices and Clients present, so folding or unfolding the
-/// iPhone Duo, which swaps the list beside its detail for the phone's stack, doesn't close them.
+/// The invoice screen's sheets, presented by Invoices and Clients so folding the Duo (which swaps split for stack)
+/// doesn't close them.
 @MainActor
 struct DetailSheetsTests {
     /// INV-0042 for Northwind Studio, sent on 8 Dec 2026.

@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// An empty part of a screen that has other content (a client's invoices, an Invoices filter with no matches): a
-/// card like the rows it stands in for. A screen with nothing else on it uses `ContentUnavailableView` instead.
-/// Hints use it too, with a link under their lines: the invoice screen's address hint (with a ✕) and the Template
-/// screen's Premium card.
+/// An empty part of a screen that has other content, as a card like the rows it replaces; a screen with nothing else
+/// uses `ContentUnavailableView`. Hints use it too, with a link (the invoice's address hint, the Template screen's
+/// Premium card).
 struct EmptyStateCard<Link: View>: View {
     var systemImage: String
     let title: LocalizedStringKey

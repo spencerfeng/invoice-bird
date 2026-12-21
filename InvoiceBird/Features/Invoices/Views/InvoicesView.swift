@@ -2,10 +2,9 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Invoices (board Invoices, without its summary card, which is Home since 2026-12-20): + for a new invoice, search
-/// in the bar (pulled down from under the title, as in Mail), the status chips and the invoices, newest first. Tap one
-/// for its screen. Home's tiles open it on a chip. On the iPhone Duo's inner screen (regular width) the list sits
-/// beside the selected invoice's screen, with "No invoice selected" until one is tapped.
+/// Invoices (board Invoices, minus the summary card, on Home since 2026-12-20): + for a new invoice, search in the bar,
+/// status chips and invoices, newest first. Home's tiles open it on a chip. On the Duo's inner screen the list sits
+/// beside the selected invoice, with a placeholder until one is tapped.
 struct InvoicesView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
@@ -13,8 +12,8 @@ struct InvoicesView: View {
     /// Nil in previews; set at the root, where Home's tiles ask for a chip.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var path = NavigationPath()
-    /// The invoice beside the list on the iPhone Duo's inner screen. Kept while folded too (it follows the invoice
-    /// pushed on the phone's stack), so folding or unfolding keeps the same invoice open.
+    /// The invoice beside the list on the Duo's inner screen; also kept while folded (following the pushed invoice), so
+    /// folding keeps it open.
     @State private var selection = SplitSelection<Invoice>()
     /// What's pushed in the detail column on top of the selected invoice, such as Your business.
     @State private var detailPath = NavigationPath()
@@ -67,8 +66,8 @@ struct InvoicesView: View {
         .detailSheets(sheets, settings: profiles.current)
     }
 
-    /// Folding: the phone's stack opens on the invoice that was beside the list. Unfolding keeps the selection the
-    /// stack was following; anything pushed on top of it is left behind.
+    /// Folding: the stack opens on the invoice beside the list. Unfolding keeps the stack's invoice; anything pushed
+    /// above is dropped.
     private func followSizeClass() {
         if sizeClass == .regular {
             detailPath = NavigationPath()
@@ -126,17 +125,15 @@ struct InvoicesView: View {
                     }
                 }
                 .yourBusinessDestination(profiles.current, context: context)
-                // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
-                // minimized for the next selection, which then opened without them.
+                // Beside the list the bar never minimizes: minimized, the next selection opened without Edit and ⋯.
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
             }
-            // A new stack for each invoice: the screen keeps its invoice in its own state, and the bar starts
-            // expanded rather than as the last invoice's scroll left it.
+            // A new stack per invoice: the screen keeps its invoice in its own state, and the bar starts expanded.
             .id(selection.id)
         }
         .navigationSplitViewStyle(.balanced)
-        // The stack from before unfolding is stale: folding again would show it, and its invoice's screen would
-        // select that invoice before the stack is built from the selection.
+        // The stack from before unfolding is stale: folding again would show it, and its screen would select before the
+        // stack is rebuilt.
         .onAppear { path = NavigationPath() }
     }
 

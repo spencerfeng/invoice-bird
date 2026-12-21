@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The invoice's screen in one column, as on the iPhone, or in two (board InvoiceWide): on the iPhone Duo's inner
-/// screen with the list hidden, the summary, actions and Activity on the left and the PDF beside them.
+/// The invoice screen in one column, or two on the Duo's inner screen with the list hidden (board InvoiceWide):
+/// summary, actions and activity left, the PDF right.
 enum InvoiceDetailLayout: Equatable {
     case oneColumn
     case twoColumns
@@ -30,8 +30,8 @@ enum InvoiceDetailLayout: Equatable {
         leftWidth + gap + pdfMinWidth + sidePadding
     }
 
-    /// Two columns only on a regular width screen wide enough for both, and not at accessibility text sizes, where
-    /// the summary and buttons need the width more than the PDF does.
+    /// Two columns only on a wide enough regular width screen, not at accessibility sizes, where the summary and
+    /// buttons need the width more.
     init(width: CGFloat, sizeClass: UserInterfaceSizeClass?, typeSize: DynamicTypeSize) {
         let fits = sizeClass == .regular && width >= Self.minWidth
         self = fits && !typeSize.isAccessibilitySize ? .twoColumns : .oneColumn

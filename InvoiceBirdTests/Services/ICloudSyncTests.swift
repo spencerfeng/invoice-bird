@@ -2,8 +2,8 @@ import Foundation
 @testable import Invoice_Bird
 import Testing
 
-/// iCloud sync wired to Premium (DESIGN.md, iCloud sync): on with Premium, the switch and a signed-in account;
-/// what Settings and You're Premium say about it.
+/// iCloud sync follows Premium (DESIGN.md, iCloud sync): on with Premium, the switch and a signed-in account; and what
+/// Settings and the thanks screen say.
 @MainActor
 struct ICloudSyncTests {
     private let defaults: UserDefaults

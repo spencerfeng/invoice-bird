@@ -1,10 +1,9 @@
 import Foundation
 
-/// The setup's tax step as the user is filling it in: "I'm not registered", Plus or Including tax, and the
-/// rates they typed.
+/// The setup tax step as filled in: not registered, exclusive or inclusive, and the typed rates.
 public struct TaxSetupInput: Hashable, Sendable {
     public var notRegistered = false
-    /// "Your prices are usually": Plus tax (exclusive) or Including tax (inclusive).
+    /// Whether prices are usually exclusive or inclusive of tax.
     public var amountsAre = AmountsAre.exclusive
     public var rates: [TaxRateInput]
 
@@ -22,13 +21,13 @@ public struct TaxSetupInput: Hashable, Sendable {
 
     /// Why Finish Setup is greyed out, for the one line under it.
     public enum Missing: Hashable, Sendable {
-        /// No rate typed anywhere: "Enter a rate, or turn on "I'm not registered for GST"."
+        /// No rate typed anywhere.
         case rate
-        /// A rate has a problem shown in red under its fields: "Fix the rate above to continue."
+        /// A rate shows an error under its fields.
         case fixRate
-        /// A rate, or a second part, with a name but no % yet: "Add the rate for GST free."
+        /// A rate or second part has a name but no % yet.
         case rateFor(String)
-        /// A row (or second part) left completely blank: "Fill in or remove the empty rate."
+        /// A row or second part left blank.
         case emptyRow
     }
 
@@ -40,9 +39,8 @@ public struct TaxSetupInput: Hashable, Sendable {
         public let rows: [TaxRateInput.Validation]
     }
 
-    /// Checks the step. Every row needs a name and a %, or must be removed, so nothing typed is ever dropped
-    /// and the first row is always the default. "Not registered" finishes whatever the rows say, since they
-    /// are hidden then.
+    /// Checks the step. Every row needs a name and % or must be removed, so nothing typed is dropped and the first row
+    /// is the default. Not registered finishes regardless, since the rows are hidden.
     public func validated(locale: Locale) -> Validation {
         let rows = rates.map { $0.validated(locale: locale) }
         func finding(_ missing: Missing) -> Validation {

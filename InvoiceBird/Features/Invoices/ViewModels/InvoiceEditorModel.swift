@@ -3,9 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// New invoice and Edit invoice (board InvoiceEditor), a ✕ / ✓ sheet. Nothing is created or changed until ✓
-/// saves without errors: a new invoice shows the next number but takes it, and counts on the free plan, only
-/// then (BUILD_PLAN, Phase 7, decided 2026-12-13).
+/// The invoice sheet (board InvoiceEditor, ✕ / ✓). Nothing changes until ✓ saves without errors: a new invoice shows
+/// the next number but takes it, and counts on the free plan, only then (BUILD_PLAN, Phase 7, decided 2026-12-13).
 @Observable
 @MainActor
 final class InvoiceEditorModel {
@@ -56,7 +55,7 @@ final class InvoiceEditorModel {
     var dueDate: Date
     var amountsAre: AmountsAre
     var notes = ""
-    /// This invoice's own template; nil follows Settings ("Default (Classic)").
+    /// This invoice's own template; nil follows Settings.
     private(set) var template: InvoiceTemplate?
     /// Shown after picking a Premium template on the free plan, which leaves the template as it was.
     private(set) var premiumTemplateNote: String?
@@ -112,8 +111,8 @@ final class InvoiceEditorModel {
         return nil
     }
 
-    /// Duplicate: a new invoice filled from `original` (client, lines, Amounts are, template, notes) with the
-    /// next number and today's dates. Like +, nothing is created or counted until ✓.
+    /// Duplicate: a new invoice from `original` (client, lines, tax treatment, template, notes) with the next number
+    /// and today's dates. Nothing is created or counted until ✓.
     convenience init(
         context: ModelContext,
         settings: BusinessProfile,
@@ -130,8 +129,7 @@ final class InvoiceEditorModel {
         notes = original.notes
     }
 
-    /// Edits `invoice`, a draft or a sent one (which stays sent): its details are copied here, and nothing
-    /// changes on it until ✓.
+    /// Edits a draft or sent invoice (which stays sent); nothing changes on it until ✓.
     init(context: ModelContext, settings: BusinessProfile, invoice: Invoice, calendar: Calendar = .current) {
         self.context = context
         self.settings = settings
@@ -151,7 +149,7 @@ final class InvoiceEditorModel {
         opened = snapshot
     }
 
-    /// "Net 14": the days from the issue date to the due date.
+    /// The days from issue to due date.
     var termsDays: Int {
         PaymentTerms.days(issued: issueDate, due: dueDate, calendar: calendar)
     }
@@ -161,8 +159,7 @@ final class InvoiceEditorModel {
         case incomplete
     }
 
-    /// ✓: creates the draft, or saves over the one being edited. Its number is taken now, so the stored next
-    /// number moves past it.
+    /// ✓: creates the draft or saves the edit. The number is taken now, so the stored next number moves past it.
     @discardableResult
     func save(now: Date = .now) throws -> Invoice {
         guard missing == nil else { throw SaveError.incomplete }
@@ -241,8 +238,8 @@ final class InvoiceEditorModel {
         }
     }
 
-    /// The item sheet's tax section title, as QuickBooks names its tax column: "GST", "VAT", "Sales tax" or "Tax".
-    /// Never "Tax rate", which would sit next to the item's Rate (its price).
+    /// The item sheet's tax section title, named as QuickBooks names its tax column. Never "Tax rate", which would sit
+    /// beside the item's rate (its price).
     var taxWord: String {
         CountryTax(countryCode: settings.countryCode).taxWord
     }
@@ -289,7 +286,7 @@ final class InvoiceEditorModel {
         lines.remove(atOffsets: offsets)
     }
 
-    /// "Default (Classic)", or the template this invoice picked.
+    /// The default template's label, or the one this invoice picked.
     var templateLabel: String {
         template?.name ?? defaultTemplateLabel
     }

@@ -3,8 +3,8 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Logo row on Your business: "Shown at the top of every PDF". Add (from Photos or Files), or Adjust and
-/// Remove (asked first). A picked image opens Adjust Logo.
+/// Your Business's logo row: add (from Photos or Files), or adjust and remove (confirmed). A picked image opens Adjust
+/// Logo.
 struct LogoRow: View {
     let settings: BusinessProfile
     @Environment(\.modelContext) private var context
@@ -13,7 +13,7 @@ struct LogoRow: View {
     @State private var pickingFile = false
     @State private var editor: LogoEditorModel?
     @State private var confirmingRemove = false
-    /// "Couldn't Use That Image": the picked or saved image can't be read.
+    /// The picked or saved image can't be read.
     @State private var imageFailed = false
     /// A picked image is being brought in: Add shows a spinner and can't be tapped twice.
     @State private var importing = false

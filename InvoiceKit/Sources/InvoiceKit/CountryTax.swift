@@ -6,14 +6,14 @@ public struct CountryTax: Hashable, Sendable {
     private let code: String
     let family: Family
 
-    /// `countryCode` is ISO 3166, in any case. Unknown or missing countries get the generic "Tax" wording.
+    /// `countryCode` is ISO 3166, any case. Unknown or missing gets the generic wording.
     public init(countryCode: String?) {
         code = countryCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
         family = Family(code)
     }
 
-    /// The name the first rate starts with in setup; the user can change it. Canada's federal tax is GST even
-    /// though the step is headed "Tax"; India's intra-state GST is charged as CGST + SGST.
+    /// The first rate's starting name in setup, editable. Canada's federal tax is GST though the step says Tax; India's
+    /// intra-state GST is CGST + SGST.
     public var suggestedRateName: String {
         switch code {
         case "CA": "GST"
@@ -22,8 +22,8 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// The name "+ Add a Second Part" starts with: PST in Canada (users in Quebec or HST provinces change it),
-    /// SGST in India. Nil where setup offers no second part.
+    /// A second part's starting name: PST in Canada (Quebec and HST provinces change it), SGST in India. Nil where
+    /// there's no second part.
     public var suggestedSecondPartName: String? {
         switch code {
         case "CA": "PST"
@@ -61,11 +61,9 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// The PDF's title for a registered business: "Tax Invoice" where the law requires the words (Australia's
-    /// ATO, Singapore's IRAS, the UAE's VAT regulation, Art. 59) or convention expects them (India, whose Rule 46
-    /// calls it a tax invoice but doesn't require the heading). Everyone else, and any business not registered
-    /// (which mustn't call it a tax invoice), gets "Invoice". New Zealand dropped its requirement on 1 April 2023.
-    /// The PDF prints it in capitals.
+    /// The registered PDF title: "Tax Invoice" where law requires it (Australia's ATO, Singapore's IRAS, UAE VAT Art.
+    /// 59) or convention expects it (India, Rule 46); else, and whenever not registered (which mustn't claim it),
+    /// "Invoice". NZ dropped its rule on 1 April 2023. Printed in capitals.
     public func documentTitle(registered: Bool) -> String {
         registered && ["AU", "SG", "AE", "IN"].contains(code)
             ? String(localized: "Tax Invoice", bundle: .module, comment: "The PDF's title where the law asks for it")
@@ -94,13 +92,13 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// Whether setup offers "+ Add a Second Part (e.g. PST/SGST)": Canada (GST + PST or QST) and India
-    /// (CGST + SGST). Anyone can make a two-part rate later in Settings › Tax.
+    /// Whether setup offers a second part: Canada (GST + PST or QST) and India (CGST + SGST). Anyone can make one later
+    /// in Settings › Tax.
     public var offersSecondPart: Bool {
         suggestedSecondPartName != nil
     }
 
-    /// "GST", "VAT", "Sales tax" or "Tax": the heading of the tax step.
+    /// The country's tax word, the tax step's heading.
     public var taxWord: String {
         switch family {
         case .gst: String(localized: "GST", bundle: .module, comment: "The tax's name in GST countries, as a heading")
@@ -114,8 +112,7 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// The tax word inside a sentence ("Set up the GST you charge", "Set up the tax you charge"): acronyms stay
-    /// capitalised, "sales tax" and "tax" don't.
+    /// The tax word mid-sentence: acronyms stay capitalised, "sales tax" and "tax" don't.
     public var taxWordInSentence: String {
         switch family {
         case .gst, .vat: taxWord
@@ -149,7 +146,7 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// The "Your prices are usually" choices: "Plus GST" and "Including GST".
+    /// The exclusive prices choice, worded with the tax name (with `pricesIncludingLabel`).
     public var pricesPlusLabel: String {
         String(
             localized: "Plus \(taxWordInSentence)",

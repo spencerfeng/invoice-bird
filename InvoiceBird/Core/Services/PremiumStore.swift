@@ -12,12 +12,11 @@ enum PurchaseOutcome: Equatable {
 protocol PremiumStore: AnyObject {
     /// Whether the Premium purchase is currently owned (not refunded or revoked).
     func isEntitled() async -> Bool
-    /// Premium's price in the user's App Store currency ("A$29.99"); nil when the product can't be loaded.
+    /// Premium's price in the user's App Store currency; nil if the product can't load.
     func displayPrice() async -> String?
     /// Shows the App Store's purchase sheet for Premium.
     func purchase() async throws -> PurchaseOutcome
-    /// Restore Purchases: asks the App Store to bring this Apple Account's purchases to the device (it may ask
-    /// the user to sign in).
+    /// Restore Purchases: asks the App Store to bring this account's purchases (it may ask to sign in).
     func sync() async throws
     /// Fires whenever ownership may have changed: a refund, a purchase on another device, Ask to Buy approved.
     func changes() -> AsyncStream<Void>

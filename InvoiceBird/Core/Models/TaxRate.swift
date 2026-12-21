@@ -38,8 +38,8 @@ extension SchemaV1 {
 typealias TaxRate = SchemaV1.TaxRate
 
 extension TaxRate {
-    /// A rate from InvoiceKit's parts: the first part is the rate itself, a second part (PST, QST, SGST) is kept
-    /// as its second part. A third part has nowhere to go: setup and Settings only ever make two.
+    /// A rate from InvoiceKit's parts: the first part is the rate, a second (PST, QST, SGST) its second part. Setup and
+    /// Settings never make a third.
     convenience init(_ parts: TaxRateParts) {
         let first = parts.components.first
         self.init(name: first?.name ?? "", percent: first?.percent ?? 0)
@@ -51,8 +51,8 @@ extension TaxRate {
         case archived
     }
 
-    /// Deletes the rate if no line uses it. Otherwise archives it: it leaves the picker but every invoice that
-    /// uses it keeps it. Either way it stops being the default, so Settings asks for a new one. Saved at once.
+    /// Deletes the rate if unused, else archives it: it leaves the picker, invoices keep it. Either way it stops being
+    /// the default. Saves at once.
     func remove(from context: ModelContext) throws -> Removal {
         for profile in defaultFor ?? [] {
             profile.defaultTaxRate = nil

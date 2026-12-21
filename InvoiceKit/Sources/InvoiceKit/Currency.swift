@@ -1,11 +1,9 @@
 import Foundation
 
-/// An ISO 4217 currency that money can be held in, with its minor units (2 for AUD, 0 for JPY, 3 for BHD).
-///
-/// Only real currencies are accepted: unknown codes and the non-money codes (gold, test, "no currency")
-/// return nil, so a typo can't silently get two decimal places.
+/// An ISO 4217 currency with its minor units (2 for AUD, 0 for JPY, 3 for BHD). Unknown and non-money codes (gold,
+/// test, XXX) return nil, so a typo can't get two decimals.
 public struct Currency: Hashable, Sendable {
-    /// Uppercase ISO code, e.g. "AUD".
+    /// Uppercase ISO code.
     public let code: String
     public let minorUnits: Int
 
@@ -37,7 +35,7 @@ public struct Currency: Hashable, Sendable {
 }
 
 extension Currency: Codable {
-    /// Encoded as its code, e.g. "AUD".
+    /// Encoded as its code.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(code)

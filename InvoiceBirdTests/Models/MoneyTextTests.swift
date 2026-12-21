@@ -3,8 +3,7 @@ import Foundation
 import InvoiceKit
 import Testing
 
-/// Amounts written beside their currency's code, on the PDF ("Total AUD $2,580.00") and in the email
-/// ("$2,580.00 AUD"): the short symbol, or just the number where the currency has none.
+/// Amounts beside their currency code (PDF, email): the short symbol, or just the number where there is none.
 struct MoneyTextTests {
     private let australia = Locale(identifier: "en_AU")
 

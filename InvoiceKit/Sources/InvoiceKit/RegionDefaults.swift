@@ -1,11 +1,10 @@
 import Foundation
 
-/// Where setup starts: the country from the iPhone's region and the currency from its currency setting. No
-/// location permission. The user can change both.
+/// Where setup starts: the region's country and the currency setting. No location permission; both changeable.
 public struct RegionDefaults: Hashable, Sendable {
     /// ISO 3166 code, e.g. "AU".
     public let countryCode: String?
-    /// ISO 4217 code, e.g. "AUD".
+    /// ISO 4217 code.
     public let currencyCode: String
 
     public init(locale: Locale) {
@@ -16,8 +15,8 @@ public struct RegionDefaults: Hashable, Sendable {
         currencyCode = locale.currency.flatMap { Self.realCurrency($0.identifier) } ?? "USD"
     }
 
-    /// The currency a business in `countryCode` usually invoices in, e.g. "EUR" for "DE", or nil for an unknown
-    /// country. Used when the user changes their country.
+    /// The usual invoicing currency for `countryCode` ("EUR" for "DE"), or nil if unknown. Used when the country
+    /// changes.
     public static func currencyCode(forCountry countryCode: String) -> String? {
         let code = countryCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard code.count == 2 else { return nil }
@@ -26,7 +25,7 @@ public struct RegionDefaults: Hashable, Sendable {
         return Locale(components: components).currency.flatMap { realCurrency($0.identifier) }
     }
 
-    /// `code`, unless it is ISO 4217's "XXX" ("no currency"), which places like Antarctica report.
+    /// `code`, unless it's XXX (no currency), which places like Antarctica report.
     private static func realCurrency(_ code: String) -> String? {
         code == "XXX" ? nil : code
     }

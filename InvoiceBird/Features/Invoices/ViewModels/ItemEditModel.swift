@@ -2,8 +2,8 @@ import Foundation
 import InvoiceKit
 import Observation
 
-/// The Add Item / Edit Item sheet (board ItemEdit, ✕ / ✓): description, quantity, rate and tax,
-/// with the line's amounts worked out as you type. Changes reach the invoice only on ✓.
+/// The item sheet (board ItemEdit, ✕ / ✓): description, quantity, rate and tax, with amounts worked out as you type.
+/// The invoice changes only on ✓.
 @Observable
 @MainActor
 final class ItemEditModel {
@@ -50,8 +50,8 @@ final class ItemEditModel {
         taxRate = line.taxRate
     }
 
-    /// A number as the user would type it: the iPhone's decimal separator, no thousands separators (an Indian
-    /// "1,50,000" or a Swiss "1'234'567" would be harder to edit), no trailing zeros.
+    /// A number as typed: the iPhone's decimal separator, no grouping (Indian "1,50,000" or Swiss "1'234'567" are hard
+    /// to edit), no trailing zeros.
     private static func text(_ value: Decimal, locale: Locale) -> String {
         value.formatted(.number.locale(locale).grouping(.never))
     }
@@ -102,7 +102,7 @@ final class ItemEditModel {
 
     // MARK: Amounts
 
-    /// The card at the bottom: "Amount (excl. tax)", the tax, and "Line total".
+    /// The amounts card at the bottom: net, tax and line total.
     struct Amounts: Equatable {
         let net: String
         /// "GST 10%", "GST free"; nil when the invoice has no tax.
@@ -173,8 +173,8 @@ final class ItemEditModel {
         }
     }
 
-    /// A recent-item chip: fills in its description, rate and tax, quantity back to one. The rate is
-    /// kept only if it's still on offer (not archived).
+    /// A recent-item chip fills in its description, rate and tax, quantity back to one. The tax rate is kept only if
+    /// not archived.
     func use(_ recent: InvoiceEditorModel.Line) {
         description = recent.description
         quantity = Self.text(1, locale: locale)

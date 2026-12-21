@@ -1,8 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// An invoice in a list (board Invoices): the status colour bar, the client, "INV-0042 · Sent · due 21 Dec"
-/// (in the Overdue colour when overdue), and the amount; under the client at accessibility text sizes.
+/// An invoice row (board Invoices): status bar, client, number and status caption (in the Overdue colour when overdue),
+/// and the amount, under the client at accessibility sizes.
 struct InvoiceRow: View {
     let row: InvoiceList.Row
     @ScaledMetric(relativeTo: .subheadline) private var barHeight: CGFloat = 38
@@ -22,8 +22,8 @@ struct InvoiceRow: View {
                         amount
                     }
                 case .stacked:
-                    // The client and caption have the card's width and may wrap rather than be cut; the amount
-                    // goes under them, and the bar runs down beside all three.
+                    // The client and caption take the card's width and may wrap rather than be cut; the amount goes
+                    // under, the bar beside all three.
                     VStack(alignment: .leading, spacing: 6) {
                         names
                             .lineLimit(3)

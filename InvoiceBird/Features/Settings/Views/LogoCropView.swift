@@ -1,10 +1,9 @@
 import InvoiceKit
 import SwiftUI
 
-/// Adjust Logo (board LogoCrop): Reset above the image once something has changed and a crop frame drawn as in
-/// the Photos crop screen, the image on a checkerboard, the logo "On your invoice", and the
-/// Remove background and Auto trim switches. Remove background is Premium: on the free plan it shows ★ Premium and
-/// turning it on opens the Premium screen. ✕ / ✓; follows light and dark.
+/// Adjust Logo (board LogoCrop): Reset once changed, a Photos-style crop frame over a checkerboard, the logo as
+/// printed, and the background and trim switches. Background removal is Premium; on free it shows ★ and opens Premium.
+/// ✕ / ✓; light and dark.
 struct LogoCropView: View {
     @Bindable var model: LogoEditorModel
     let settings: BusinessProfile
@@ -37,8 +36,8 @@ struct LogoCropView: View {
         .onChange(of: model.isPremium) { model.premiumArrived() }
     }
 
-    /// Reset, as in the Photos crop screen: a capsule centred above the image, there only once something has
-    /// changed. Its row keeps its height, so the image doesn't move when it appears.
+    /// Reset, as in Photos: a capsule above the image once something changed. Its row keeps its height so the image
+    /// doesn't move.
     private var resetButton: some View {
         ZStack {
             if model.canReset {
@@ -137,16 +136,14 @@ struct LogoCropView: View {
     }
 }
 
-/// The image fitted on a checkerboard (showing transparency) with a crop frame drawn as in the Photos crop
-/// screen: corner brackets just outside a thin white border, the outside dimmed, and a rule-of-thirds grid
-/// while dragging. Drag a corner or an edge to crop. The crop is kept as a share of the image. VoiceOver crops a
+/// The image on a checkerboard with a Photos-style crop frame: corner brackets outside a thin white border, the outside
+/// dimmed, a thirds grid while dragging. Drag a corner or edge; the crop is a share of the image. VoiceOver crops a
 /// side at a time.
 private struct CropArea: View {
     let image: UIImage?
     @Binding var crop: LogoCrop
-    /// The drag under way: what's dragged and how far. Gesture state, so iOS clears it if a drag is interrupted
-    /// (a call, a system gesture) and the frame never sticks. Let go, the moved crop is written to `crop`, so the
-    /// preview redraws once.
+    /// The drag under way. Gesture state, so iOS clears it if interrupted and the frame never sticks. On release the
+    /// crop is written once, so the preview redraws once.
     @GestureState private var drag: CropDrag?
 
     /// Room around the image for the corner brackets, which sit just outside the crop.
@@ -325,8 +322,8 @@ private struct CornerBracket: View {
             path.addLine(to: CGPoint(x: cornerX, y: cornerY))
             path.addLine(to: CGPoint(x: cornerX, y: cornerY + flipY * length))
         }
-        // In the text colour: they sit just outside the crop, on the page, so they need the page's contrast
-        // (Photos can use white because its editor is always dark).
+        // In the text colour: they sit on the page outside the crop and need its contrast (Photos' editor is always
+        // dark).
         .stroke(.primary, style: StrokeStyle(lineWidth: 3, lineCap: .butt, lineJoin: .miter))
         .frame(width: 44, height: 44)
         .frame(width: touchSize, height: touchSize)

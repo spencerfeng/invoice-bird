@@ -2,8 +2,7 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Settings › Tax (board TaxSettings): the country, Not registered, the defaults for new invoices, your rates
-/// and the archived ones.
+/// The tax settings (board TaxSettings): country, not registered, new-invoice defaults, and live and archived rates.
 struct TaxSettingsView: View {
     @State private var model: TaxSettingsModel
     @State private var editing: RateEditTarget?

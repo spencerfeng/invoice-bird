@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// Invoice Template as on the iPhone, one section under another, or with the templates and colours in a column beside
-/// a large preview (board Templates, on the iPhone Duo's inner screen). The content, wording and order stay the same.
+/// The template screen as one section under another, or templates and colours in a column beside a large preview (board
+/// Templates, Duo's inner screen). Content and order stay the same.
 enum TemplatePickerLayout: Equatable {
     case stacked
     case sideBySide
 
-    /// The templates and colours' column: three thumbnails across, and the five colours with the custom one in a row
-    /// (344 pt).
+    /// The side column: three thumbnails across, and the five colours plus custom in a row (344 pt).
     static let columnWidth: CGFloat = 360
     /// Between the column and the preview.
     static let gap: CGFloat = 28
@@ -27,8 +26,8 @@ enum TemplatePickerLayout: Equatable {
         columnWidth + gap + minPreviewWidth + 2 * previewPadding + sidePadding
     }
 
-    /// Side by side only on a regular width screen wide enough for both, and not at accessibility text sizes, where
-    /// the templates' names and the notes need the whole width.
+    /// Side by side only on a wide enough regular width screen, not at accessibility sizes, where names and notes need
+    /// the full width.
     init(width: CGFloat, sizeClass: UserInterfaceSizeClass?, typeSize: DynamicTypeSize) {
         let fits = sizeClass == .regular && width >= Self.minWidth
         self = fits && !typeSize.isAccessibilitySize ? .sideBySide : .stacked

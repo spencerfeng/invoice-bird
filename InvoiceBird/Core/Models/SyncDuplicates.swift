@@ -2,9 +2,9 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-/// Two iPhones used on the free plan, then Premium turned on: their data merges through iCloud, and what both set
-/// up is de-duplicated (DESIGN.md, iCloud sync): the business and identical tax rates. Every invoice and client
-/// from both stays. Both iPhones pick the same ones to keep, so they never undo each other.
+/// After two free iPhones turn on Premium their data merges, and the business and identical rates are de-duplicated
+/// (DESIGN.md, iCloud sync); every invoice and client stays. Both iPhones keep the same ones, so they never undo each
+/// other.
 @MainActor
 enum SyncDuplicates {
     /// Removes the duplicates and saves; true if anything was removed.
@@ -26,8 +26,8 @@ enum SyncDuplicates {
         return !extras.isEmpty
     }
 
-    /// Rates with the same name, percent and second part become the earliest made, which takes over their line
-    /// items and default. It stays archived only if every copy was.
+    /// Rates with the same name, percent and second part merge into the earliest, which takes their lines and default.
+    /// It stays archived only if every copy was.
     private static func mergeIdenticalRates(in context: ModelContext) throws -> Bool {
         let rates = try context.fetch(FetchDescriptor<TaxRate>(sortBy: [SortDescriptor(\.createdAt)]))
         var removed = false

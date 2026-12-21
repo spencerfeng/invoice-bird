@@ -2,9 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// First-launch setup: shows the current step and moves between them. Not skippable. Each step's view model is
-/// made when its step opens; the Tax step's is kept while the country stays the same, so going back to Your
-/// business and returning doesn't lose typed rates.
+/// Setup: shows the current step and moves between them. Each step's model is made when it opens; the tax step's is
+/// kept while the country stays, so going back doesn't lose typed rates.
 struct SetupView: View {
     @State private var flow: SetupFlow
     @State private var business: BusinessStepModel?

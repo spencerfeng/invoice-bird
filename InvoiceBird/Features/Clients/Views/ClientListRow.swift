@@ -1,8 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// A client card in the Clients and Archived lists: tap to edit, swipe left for the client's action. Delete and
-/// Archive are confirmed in a dialog attached to this row, so it opens next to the client that was swiped.
+/// A client card in the Clients and Archived lists: tap to edit, swipe for the client's action. The confirmation is
+/// attached to the row so it opens beside it.
 struct ClientListRow: View {
     let row: ClientList.Row
     let yourCurrency: Currency?
@@ -26,8 +26,8 @@ struct ClientListRow: View {
         .saveFailedAlert(isPresented: $saveFailed)
         .cardListRow()
         .swipeActions(edge: .trailing, allowsFullSwipe: !action.needsConfirmation) {
-            // Red by tint, not the destructive role: that role removes the row at once, and it would snap back if
-            // the user cancels the confirmation.
+            // Red by tint, not the destructive role: that role removes the row at once, and it would snap back on
+            // cancel.
             Button { swiped(action) } label: {
                 Label { Text(verbatim: action.shortTitle) } icon: { Image(systemName: action.systemImage) }
             }

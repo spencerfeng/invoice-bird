@@ -3,9 +3,8 @@ import Foundation
 import StoreKitTest
 import Testing
 
-/// The App Store side of Premium, against the StoreKit configuration file (StoreKit/Premium.storekit): buying,
-/// a refund taking it away, a purchase made elsewhere showing up, Restore Purchases and Ask to Buy. Serialized:
-/// the tests share the one StoreKit test session.
+/// Premium against StoreKit/Premium.storekit: buying, refunds, purchases elsewhere, restore and Ask to Buy. Serialized:
+/// the tests share one StoreKit test session.
 @MainActor
 @Suite(.serialized)
 struct AppStorePremiumStoreTests {
@@ -14,8 +13,8 @@ struct AppStorePremiumStoreTests {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "StoreKit/Premium.storekit")
 
-    /// A session that owns nothing. StoreKit clears transactions asynchronously, so this waits until the last
-    /// test's purchase is really gone (the time limit bounds the wait).
+    /// A session owning nothing. StoreKit clears transactions asynchronously, so this waits until the last test's
+    /// purchase is gone (the time limit bounds it).
     private func session() async throws -> SKTestSession {
         let session = try SKTestSession(contentsOf: Self.configuration)
         session.resetToDefaultState()

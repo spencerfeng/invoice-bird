@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Currency for new invoices: every real currency by code and name, the business's own first, searchable.
-/// Invoices already made keep theirs.
+/// The currency for new invoices: every currency by code and name, the business's first, searchable. Existing invoices
+/// keep theirs.
 struct CurrencyPickerView: View {
     let selection: String
     let onPick: (String) -> Void

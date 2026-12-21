@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A second action: the main button's 54 pt capsule as a white card with a hairline border, the label in the
-/// text colour (board OnboardDone's Go to Home). A destructive one has a red label; confirm it first with
-/// ``SwiftUI/View/confirmDestructive(_:isPresented:message:action:)`` (DESIGN.md: never a white destructive button).
+/// A second action: a white 54 pt capsule with a hairline border (board OnboardDone). A destructive one has a red
+/// label; confirm it first with ``SwiftUI/View/confirmDestructive(_:isPresented:message:action:)`` (DESIGN.md: never a
+/// white destructive button).
 struct SecondaryActionButton: View {
     private let title: Text
     private let systemImage: String?

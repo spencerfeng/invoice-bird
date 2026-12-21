@@ -1,15 +1,13 @@
 import Foundation
 
-/// Net, tax and gross for one invoice line.
+/// Net, tax and gross for one line. Quantity × unit price is rounded to minor units first, then each part is calculated
+/// and rounded on its own:
 ///
-/// Quantity × unit price is rounded to the currency's minor units first. Then each tax part is
-/// calculated from that amount and rounded on its own:
 /// - exclusive: tax = net × r, gross = net + tax
-/// - inclusive: tax = gross × r / (1 + R), where R is the sum of all parts; net = gross − tax
+/// - inclusive: tax = gross × r / (1 + R), R the sum of parts; net = gross − tax
 /// - no tax: tax = 0
 ///
-/// The division comes last so an exact half cent stays exact and rounds up; dividing by (1 + R) first
-/// would leave 0.004999… for £0.03 at 20% and round it down.
+/// Dividing last keeps an exact half cent exact so it rounds up; dividing first leaves 0.004999… for £0.03 at 20%.
 public struct LineCalculation: Hashable, Sendable {
     public let net: Money
     public let tax: Money

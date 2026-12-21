@@ -3,9 +3,8 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// Your business (board BusinessProfile): the logo, the business, its address and tax ID, and payment
-/// details. Edits save on ✓. With unsaved edits, Back asks before discarding them; otherwise the system's own
-/// back (and swipe back) works. The logo saves as soon as it's adjusted.
+/// Your Business (board BusinessProfile): logo, details, address, tax ID and payment details, saved on ✓. With unsaved
+/// edits, Back asks first; otherwise the system back works. The logo saves as soon as it's adjusted.
 struct BusinessProfileView: View {
     @State private var model: BusinessProfileModel
     @State private var choosingCountry = false

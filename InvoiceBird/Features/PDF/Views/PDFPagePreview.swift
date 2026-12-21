@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A PDF page as a small paper sheet: white, slightly rounded, with a soft shadow, `width` points wide and as tall
-/// as the page's own shape (A4 or Letter), so it's never padded with white. Blank while the page is drawn.
+/// A PDF page as a small paper sheet (white, rounded, soft shadow), `width` wide at the page's own shape, so never
+/// padded. Blank while drawing.
 struct PDFPagePreview: View {
     let image: UIImage?
     let width: CGFloat

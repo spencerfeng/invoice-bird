@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// An action inside a list row: no background, just an accent label, red when destructive (DESIGN.md). In a List
-/// the system already draws it that way, so this only fixes the role and label.
+/// An action in a list row: an accent label, red when destructive (DESIGN.md). Lists already draw it so; this sets the
+/// role and label.
 struct RowActionButton: View {
     let title: LocalizedStringKey
     var systemImage: String?

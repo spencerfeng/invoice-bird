@@ -1,9 +1,8 @@
 import Foundation
 import InvoiceKit
 
-/// Everything an invoice's PDF prints, worked out from the invoice before anything is drawn (DESIGN.md, PDF;
-/// board PDF). A sent invoice prints what was frozen when it was sent: its template, colour and client details.
-/// Empty fields are left out, never printed as blanks.
+/// Everything a PDF prints, worked out before drawing (DESIGN.md, PDF; board PDF). A sent invoice prints what froze on
+/// sending. Empty fields are left out, never blank.
 struct InvoiceDocument {
     struct Business {
         let name: String
@@ -21,7 +20,7 @@ struct InvoiceDocument {
         let description: String
         let quantity: String
         let rate: String
-        /// The line's rate name for the tax column ("GST", "GST free", "GST + PST"); empty without a rate.
+        /// The line's rate name for the tax column; empty without a rate.
         let tax: String
         let amount: String
     }
@@ -43,15 +42,15 @@ struct InvoiceDocument {
     let issued: String
     let due: String
     let amountDue: String
-    /// The invoice's currency, named once by the amounts ("Total AUD"), which print with its short symbol.
+    /// The currency, named once by the totals ("Total AUD"); amounts print with its short symbol.
     let currencyCode: String
     /// The tax column's heading, the country's tax word; nil (no column) on an invoice with no tax.
     let taxColumn: String?
     let lines: [Line]
-    /// "Amounts are exclusive of tax" or "… inclusive …"; nil with no tax.
+    /// The note on whether amounts include tax; nil with no tax.
     let amountsNote: String?
     let subtotal: String
-    /// "GST 10% on $1,800.00", one per rate part.
+    /// One per rate part, like "GST 10% on $1,800.00".
     let taxRows: [Row]
     let total: String
     let payment: String?
@@ -73,9 +72,8 @@ struct InvoiceDocument {
         let date = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
         let hasTax = invoice.amountsAre != .noTax
 
-        // A draft prints its choice on Premium and Classic in its colour on the free plan; a sent one prints what
-        // froze.
-        // `override` is the Invoice Template screen's preview of a template and colour not yet chosen.
+        // A draft prints its choice on Premium and Classic in its colour on free; a sent one prints what froze.
+        // `override` is the template screen's preview of an unchosen look.
         let look = override
             ?? sent.map { InvoiceLook(template: InvoiceTemplate(id: $0.templateID), accentColor: $0.accentColor) }
             ?? invoice.draftLook(settings: settings, isPremium: isPremium)
@@ -138,8 +136,8 @@ struct InvoiceDocument {
         return [address, contact].compactMap { $0?.nilIfBlank }
     }
 
-    /// From the frozen snapshot on a sent invoice, else the client as they are now: the company, then the
-    /// contact, email, address and tax ID (labelled for the client's country, else the business's).
+    /// The frozen client on a sent invoice, else the client now: company, then contact, email, address and tax ID
+    /// (labelled for the client's country, else the business's).
     @MainActor
     private static func billTo(_ invoice: Invoice, snapshot: ClientSnapshot?, businessCountry: String) -> Party {
         let client = snapshot ?? invoice.client.map(ClientSnapshot.init(of:))

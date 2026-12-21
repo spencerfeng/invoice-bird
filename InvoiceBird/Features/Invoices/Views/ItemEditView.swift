@@ -1,9 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// Add Item / Edit Item (board ItemEdit, with QuickBooks' wording): a ✕ / ✓ sheet. Recent items to start from,
-/// the description, quantity, rate (the price of one) and tax, and the line's amounts as you type. Editing adds a
-/// Delete item button.
+/// The item sheet (board ItemEdit, QuickBooks' wording, ✕ / ✓): recent items, description, quantity, rate (the price of
+/// one) and tax, with amounts as you type. Editing adds a delete button.
 struct ItemEditView: View {
     @State private var model: ItemEditModel
     @Environment(\.dismiss) private var dismiss
@@ -160,8 +159,7 @@ struct ItemEditView: View {
 
     private var rates: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The country's tax word ("GST"), as QuickBooks names its tax column; "Tax rate" would sit
-            // confusingly next to the item's Rate.
+            // The country's tax word, as QuickBooks names its tax column; "Tax rate" would clash with the item's rate.
             SectionCaption(text: editor.taxWord)
             Card {
                 ForEach(Array(model.rates.enumerated()), id: \.element.persistentModelID) { index, rate in

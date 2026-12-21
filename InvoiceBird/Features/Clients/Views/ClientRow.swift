@@ -1,8 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// One client in the Clients list (board Clients): initials tile, name and email, and on the right what they owe
-/// with a count under it. At accessibility text sizes the amount and count go under the name and email.
+/// A client row (board Clients): initials, name and email, and what they owe with a count. At accessibility sizes the
+/// amount goes under the name.
 struct ClientRow: View {
     let row: ClientList.Row
     /// Your business's currency, for "$0.00" when nothing is owed.
@@ -23,8 +23,7 @@ struct ClientRow: View {
                         amount(alignment: .trailing)
                     }
                 case .stacked:
-                    // The name and email have the card's width beside the tile and may wrap rather than be cut;
-                    // the amount and count go under them.
+                    // The name and email take the width beside the tile and may wrap rather than be cut.
                     HStack(alignment: .top, spacing: Theme.rowSpacing) {
                         InitialsTile(row.initials)
                         VStack(alignment: .leading, spacing: 6) {

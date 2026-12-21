@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 extension View {
-    /// Sets `today` to now when the app comes back and when the day changes, so Overdue, "edited today" and the
-    /// chart's current month move on while the app stays open.
+    /// Moves `today` on when the app returns or the day changes, so Overdue, "edited today" and the chart's month stay
+    /// current.
     func keepsCurrentDay(_ today: Binding<Date>) -> some View {
         modifier(CurrentDay(today: today))
     }

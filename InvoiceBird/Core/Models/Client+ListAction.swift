@@ -1,13 +1,13 @@
 import SwiftData
 
 extension Client {
-    /// The one way a client leaves (or returns to) the list: the row's swipe action and the red button at the
-    /// bottom of Edit Client. Each is confirmed first (DESIGN.md, Clients).
+    /// How a client leaves or returns to the list: the row's swipe action and the edit sheet's red button, each
+    /// confirmed (DESIGN.md, Clients).
     enum ListAction: Equatable {
         /// No invoices: the client can be deleted.
         case delete
-        /// Has invoices: the client leaves the list and the New invoice picker, and their invoices stay. The
-        /// confirmation names the count.
+        /// Has invoices: the client leaves the list and the client picker, their invoices stay. The confirmation names
+        /// the count.
         case archive(invoiceCount: Int)
         /// Archived: back to the list and the picker.
         case unarchive

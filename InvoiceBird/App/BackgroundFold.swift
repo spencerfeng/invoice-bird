@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Folding or unfolding the iPhone Duo while Invoices or Clients is a background tab: its stack (or the list beside
-/// the detail) is rebuilt once the tab shows. Rebuilt out of sight, the open invoice's bar came back broken (no back
-/// or ⋯ on Invoices, ⋯ stuck as a blank button on Clients).
+/// Folding or unfolding the Duo while Invoices or Clients is in the background rebuilds its stack once the tab shows.
+/// Rebuilt out of sight, the invoice's bar came back broken (no back or ⋯).
 struct BackgroundFold {
     private var waiting = false
 

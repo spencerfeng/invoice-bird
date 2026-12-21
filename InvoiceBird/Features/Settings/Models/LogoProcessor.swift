@@ -5,8 +5,8 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-/// How a logo is adjusted (DESIGN.md › Adjust Logo): the crop as a share of the original image, so it can be
-/// adjusted again later, and the two switches, both on to start.
+/// How a logo is adjusted (DESIGN.md › Adjust Logo): the crop as a share of the original, so it can be redone, and the
+/// two switches, on to start.
 struct LogoEdit: Equatable {
     var crop: LogoCrop
     var removesBackground: Bool
@@ -26,9 +26,8 @@ struct LogoEdit: Equatable {
     }
 }
 
-/// Makes the logo the PDF prints from the original: crop, then Remove background (a plain background keyed
-/// out by its colour; a photo's subject found with Vision), then Auto trim (plain or transparent margins), then
-/// scaled to at most 1200 pixels. Everything runs on the device.
+/// Makes the printed logo from the original: crop, remove background (keyed by colour, or Vision for a photo), auto
+/// trim, then at most 1200 pixels. All on the device.
 enum LogoProcessor {
     enum LogoError: Error {
         case unreadable
@@ -38,8 +37,8 @@ enum LogoProcessor {
     /// A picked image is kept at most this size: sharp at any print size, and small to store and work on.
     static let importSide = 2400
 
-    /// A picked image, upright and at most 2400 pixels, read straight from the file so a 48 MP photo is never
-    /// opened at full size.
+    /// A picked image, upright and at most 2400 pixels, read straight from the file so a 48 MP photo never opens full
+    /// size.
     static func importImage(_ data: Data) throws -> Data {
         guard
             let source = CGImageSourceCreateWithData(data as CFData, nil),
@@ -264,9 +263,8 @@ struct Pixels {
         return Pixels(width: newWidth, height: newHeight, bytes: out)
     }
 
-    /// Clears the plain background: pixels of the edges' colour that connect to an edge, so the same colour
-    /// inside the logo (white lettering on a white page) stays. Pixels just past the background fade out
-    /// rather than leave a hard halo.
+    /// Clears the plain background: edge-coloured pixels connected to an edge, so the same colour inside the logo
+    /// stays. Pixels just past it fade out, avoiding a hard halo.
     mutating func clearBackground() {
         let colour = edgeColour
         var cleared = [Bool](repeating: false, count: width * height)

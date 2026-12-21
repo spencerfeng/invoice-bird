@@ -1,8 +1,7 @@
 import Foundation
 
-/// Invoice Bird's website, whose Support and Privacy pages Settings and the Premium screen open, and the App Store's
-/// standard licence, Premium's Terms of Use. The same addresses are in App Store
-/// Connect; the trailing slash spares a redirect.
+/// The website's Support and Privacy pages, and Apple's standard licence as Premium's Terms of Use. Same addresses as
+/// App Store Connect; the trailing slash spares a redirect.
 enum Website {
     static let support = page("support")
     static let privacy = page("privacy")

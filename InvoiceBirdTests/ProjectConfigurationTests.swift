@@ -47,14 +47,14 @@ struct ProjectConfigurationTests {
         #expect(parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }, "\(version)")
     }
 
-    /// The app uses only the encryption built into iOS (HTTPS to iCloud and the App Store), which is exempt.
-    /// Saying so in the plist stops every upload waiting on App Store Connect's "Missing Compliance" question.
+    /// The app uses only iOS's built-in, exempt encryption (HTTPS to iCloud and the App Store). Declaring it stops
+    /// every upload waiting on App Store Connect's compliance question.
     @Test func `the app declares it uses no non-exempt encryption`() {
         #expect(Bundle.main.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption") as? Bool == false)
     }
 
-    /// Apple's privacy manifest: no tracking and no data collected (nothing leaves the iPhone but Apple's own iCloud
-    /// and App Store), and the reason for the one required-reason API the app uses, UserDefaults (its own settings).
+    /// Apple's privacy manifest: no tracking, no data collected (only Apple's iCloud and App Store), and the reason for
+    /// the one required-reason API, UserDefaults.
     @Test func `the privacy manifest says no tracking, no data collected, and why UserDefaults is used`() throws {
         let url = try #require(
             Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"),
@@ -72,8 +72,8 @@ struct ProjectConfigurationTests {
         #expect(reasons == ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]])
     }
 
-    /// Xcode Cloud clones a repo with no generated project (XcodeGen outputs are gitignored), then runs this
-    /// script before it archives. See docs/RELEASE_PROCESS.md.
+    /// Xcode Cloud clones without the gitignored generated project, then runs this script before archiving
+    /// (docs/RELEASE_PROCESS.md).
     @Test func `clone script regenerates the project for Xcode Cloud`() throws {
         let scriptURL = RepoFile.root.appending(path: "ci_scripts/ci_post_clone.sh")
         #expect(
@@ -85,8 +85,8 @@ struct ProjectConfigurationTests {
         #expect(script.contains("Configuration/Base.xcconfig"))
     }
 
-    /// `.xcode-version` records the Xcode the workflows should use. Xcode Cloud itself reads the version from
-    /// each workflow's Environment dropdown, which `docs/RELEASE_PROCESS.md` sets to match this file.
+    /// `.xcode-version` records the workflows' Xcode; Xcode Cloud reads each workflow's Environment setting, which
+    /// `docs/RELEASE_PROCESS.md` sets to match.
     @Test func `recorded Xcode version is 27.3`() throws {
         let version = try RepoFile.text(".xcode-version").trimmingCharacters(in: .whitespacesAndNewlines)
         #expect(version == "27.3")

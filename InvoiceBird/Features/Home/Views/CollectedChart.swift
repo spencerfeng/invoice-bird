@@ -1,10 +1,9 @@
 import Charts
 import SwiftUI
 
-/// The top of Home's Collected card (decided with Spencer, 2026-12-18): the period picker ("Last 12 months ⇅", or a
-/// year) with "This month" in the corner while the period includes it, then "Collected" over the period's total and
-/// range (the label added 2026-12-20), and twelve bars. This month's bar is faded and labelled in bold; in this year,
-/// the months still to come are fainter slots.
+/// The top of Home's collected card (decided with Spencer, 2026-12-18): the period picker, a this-month marker while
+/// it's in range, the label over the total and range (added 2026-12-20), and twelve bars. This month's is faded with a
+/// bold label; future months are fainter slots.
 struct CollectedChart: View {
     let card: CollectedCard
     @Binding var period: CollectedCard.Period
@@ -46,8 +45,7 @@ struct CollectedChart: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            // "Collected" names the total (the old Collected screen's title and glance did); VoiceOver reads the
-            // three lines as one.
+            // The label names the total; VoiceOver reads the three lines as one.
             VStack(alignment: .leading, spacing: 4) {
                 Text("Collected")
                     .font(.subheadline)
@@ -64,8 +62,8 @@ struct CollectedChart: View {
             }
             .padding(.top, 6)
             .accessibilityElement(children: .combine)
-            // Twelve month labels only fit across the card up to xLarge text, so the chart stops growing there,
-            // as Apple's charts do; the headline, dates and tiles keep growing.
+            // Twelve month labels fit only up to xLarge, so the chart stops growing there, as Apple's do; the rest
+            // keeps growing.
             MonthBars(bars: card.bars(for: shown), emptyNote: card.emptyNote(for: shown), height: chartHeight)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .padding(.top, 10)
@@ -104,8 +102,8 @@ private struct MonthBars: View {
                 .accessibilityLabel(Text(verbatim: bar.spokenMonth))
                 .accessibilityValue(Text(verbatim: bar.spokenAmount))
             } else {
-                // A month with nothing in: a faint stub on the baseline, so the row of months still reads. A month
-                // still to come is fainter, and VoiceOver skips it.
+                // An empty month is a faint stub so the row still reads; a future month is fainter and VoiceOver skips
+                // it.
                 BarMark(
                     x: .value("Month", bar.start, unit: .month),
                     yStart: .value("Collected", 0),

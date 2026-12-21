@@ -3,9 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Send Invoice (board SendSheet, DESIGN.md › Send): Apple Mail with the email pre-filled and the PDF attached,
-/// or another email app through the share sheet. Mail says whether the email went out; other apps don't, so the
-/// app asks.
+/// Sending (board SendSheet, DESIGN.md › Send): Apple Mail pre-filled with the PDF attached, or another app through the
+/// share sheet. Mail reports whether it went; other apps don't, so the app asks.
 @Observable
 @MainActor
 final class SendInvoiceModel {
@@ -56,8 +55,8 @@ final class SendInvoiceModel {
 
     // MARK: The steps
 
-    /// Send Invoice goes straight to the remembered way; the first time, and Send Another Way…, ask. A remembered
-    /// Apple Mail that isn't set up asks too, so the sheet says what another app needs (the address is copied).
+    /// Sending uses the remembered way; the first time, or choosing another way, asks. A remembered Apple Mail that
+    /// isn't set up asks too, so the sheet explains what another app needs.
     func firstStep(askingAgain: Bool) -> Step {
         let rememberedMailMissing = settings.sendMethod == .appleMail && !canSendMail
         return settings.sendMethod == nil || askingAgain || rememberedMailMissing ? .choose : step(for: method)
@@ -74,8 +73,8 @@ final class SendInvoiceModel {
         [invoice.client?.email].compactMap { $0?.nilIfBlank }
     }
 
-    /// Copied when another app is chosen: the client's address, the one thing the share sheet can't fill in (the app
-    /// gets the PDF and the message); with no address, the subject and message (decided with Spencer, 2026-12-19).
+    /// Copied when another app is chosen: the client's address, which the share sheet can't fill; with no address, the
+    /// subject and message (decided with Spencer, 2026-12-19).
     var copiedText: String {
         recipients.isEmpty ? "\(subject)\n\n\(body)" : recipients.joined(separator: ", ")
     }
@@ -85,16 +84,15 @@ final class SendInvoiceModel {
         String(localized: "Invoice \(invoice.number) from \(settings.name)")
     }
 
-    /// Apple Mail's, and the copy: "Hi Mia," on its own line, then "Please find invoice INV-0042 for $2,580.00 AUD
-    /// attached, due 21 Dec 2026." The contact's first name when there is one, else the company's team. The amount
-    /// names its currency, as the PDF does.
+    /// Apple Mail's body, and the copy: a greeting line (the contact's first name, else the company's team), then the
+    /// invoice, amount with its currency, and due date.
     var body: String {
         let message = String(localized: "Please find invoice \(invoice.number) for \(total) attached, due \(due).")
         return "\(greeting)\n\n\(message)"
     }
 
-    /// Other mail apps', through the share sheet: the same on one line ("Hi Mia, please find invoice …"), as Gmail
-    /// runs shared lines together, which left "Hi Mia, Please find…" (found with Spencer, 2026-12-19).
+    /// Other apps' body, on one line: Gmail runs shared lines together, which left a capital after the comma (found
+    /// with Spencer, 2026-12-19).
     var sharedBody: String {
         let message = String(
             localized: "please find invoice \(invoice.number) for \(total) attached, due \(due).",
@@ -154,14 +152,14 @@ final class SendInvoiceModel {
         }
     }
 
-    /// The share sheet's question: "Did you send INV-0042?"
+    /// The answer to whether the user sent it from another app.
     func answeredDidSend(_ sent: Bool) throws {
         if sent {
             try markSentIfDraft()
         }
     }
 
-    /// "Remember my choice": the next Send Invoice skips the choice.
+    /// Remember my choice: the next send skips the choice.
     func rememberChoice() throws {
         if remembersChoice {
             settings.sendMethod = method

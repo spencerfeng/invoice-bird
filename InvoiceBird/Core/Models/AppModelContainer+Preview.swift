@@ -5,9 +5,8 @@
 
     @MainActor
     extension AppModelContainer {
-        /// Sample data for SwiftUI previews, matching the design boards: an Australian business registered for
-        /// GST, five clients, and an invoice in every status. In memory, never synced, Debug builds only.
-        /// Wrap every `#Preview` that uses it in `#if DEBUG`.
+        /// Preview sample data matching the boards: an Australian GST-registered business, five clients, an invoice in
+        /// every status. In memory, never synced, Debug only: wrap each `#Preview` using it in `#if DEBUG`.
         static var preview: ModelContainer {
             do {
                 return try makePreview(today: .now)
@@ -122,8 +121,8 @@
             try void.void(at: days(-38))
         }
 
-        /// A year of money in for the Collected chart: one paid invoice in each of the 11 months before this one,
-        /// $40,680 in all, so with this month's $3,150 the board's $43,830. Oldest first.
+        /// A year of payments for the chart: one paid invoice in each of the 11 months before this one ($40,680), so
+        /// with this month's $3,150 it matches the board's $43,830.
         private func insertPaidHistory(
             _ history: [(Client, Decimal)],
             profile: BusinessProfile,

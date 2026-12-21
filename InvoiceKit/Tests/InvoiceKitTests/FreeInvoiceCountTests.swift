@@ -2,8 +2,8 @@ import Foundation
 @testable import InvoiceKit
 import Testing
 
-/// The free plan's monthly cap (DESIGN.md, Free and Premium): 2 new invoices a calendar month, counted by invoice
-/// id when made, so deleting one never gives the slot back.
+/// The free plan's cap (DESIGN.md, Free and Premium): 2 new invoices a calendar month, counted by id when made, so
+/// deleting never frees a slot.
 struct FreeInvoiceCountTests {
     private let first = UUID()
     private let second = UUID()

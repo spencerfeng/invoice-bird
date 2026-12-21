@@ -1,15 +1,14 @@
 import SwiftUI
 
 extension View {
-    /// Bar buttons are black (the text colour, white in dark mode) on the glass, as in Mail (DESIGN.md, decided
-    /// with Spencer 2026-12-18). Teal is kept for the one main action: ✓ and the main button.
+    /// Bar buttons use the text colour on glass, as in Mail (decided with Spencer, 2026-12-18). Teal is kept for ✓ and
+    /// the main button.
     func barButtonColour() -> some View {
         tint(.primary)
     }
 
-    /// The system close ✕ for a sheet that only shows or chooses something (nothing to lose), on the left of its
-    /// bar like the ✕ of a ✕ / ✓ sheet. A ✕ / ✓ sheet's ✕ is Cancel instead (``sheetActions``): it throws changes
-    /// away, and VoiceOver says so.
+    /// The system ✕ for a sheet with nothing to lose, on the left like a ✕ / ✓ sheet's. A ✕ / ✓ sheet uses Cancel
+    /// instead (``sheetActions``), which VoiceOver says discards.
     func closeButtonInBar() -> some View {
         toolbar {
             ToolbarItem(placement: .cancellationAction) {

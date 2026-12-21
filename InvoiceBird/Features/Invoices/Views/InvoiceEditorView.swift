@@ -2,8 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// New invoice / Edit invoice (board InvoiceEditor): a ✕ / ✓ sheet. ✓ creates or saves the draft once it has a
-/// client, an item and a number; ✕ leaves everything as it was.
+/// The invoice sheet (board InvoiceEditor, ✕ / ✓). ✓ saves once there's a client, an item and a number; ✕ changes
+/// nothing.
 struct InvoiceEditorView: View {
     @State private var model: InvoiceEditorModel
     @State private var choosingClient = false
@@ -359,8 +359,7 @@ private extension InvoiceEditorView {
     }
 }
 
-/// The board's note after picking a Premium template on the free plan. Its See Premium link comes with the
-/// Premium screen in phase 12.
+/// The board's note after picking a Premium template on the free plan.
 private struct PremiumTemplateNote: View {
     let text: String
     @Environment(\.colorScheme) private var colorScheme

@@ -1,7 +1,7 @@
 import Foundation
 
-/// The detail's "Your address isn't on your invoices yet." hint (board InvoiceDetail): shown while the business
-/// has no address, until the user adds one or dismisses it with ✕, which is for good.
+/// The invoice screen's address hint (board InvoiceDetail): shown while the business has no address, until one is added
+/// or ✕ dismisses it for good.
 struct AddressHint {
     static let dismissedKey = "AddressHintDismissed"
 

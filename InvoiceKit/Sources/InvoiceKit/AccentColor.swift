@@ -1,13 +1,12 @@
 import Foundation
 
-/// A template's accent colour (DESIGN.md, Template and colour): five presets or any custom colour, stored as hex.
-/// The PDF prints it on white paper, so a colour too light to read there (contrast under 3:1) is darkened for
-/// text and rules, keeping its hue.
+/// A template's accent (DESIGN.md, Template and colour): five presets or a custom hex. Too light to read on white
+/// (under 3:1) is darkened for text and rules, keeping its hue.
 public struct AccentColor: Hashable, Sendable {
     public let red: Int
     public let green: Int
     public let blue: Int
-    /// "Ink", "Blue"…; nil for a custom colour.
+    /// The preset's name; nil for a custom colour.
     public let name: String?
 
     public static let ink = AccentColor(
@@ -44,7 +43,7 @@ public struct AccentColor: Hashable, Sendable {
         ),
     ]
 
-    /// The colour a "#RRGGBB" (or "RRGGBB") string names, matched to a preset's name when it is one.
+    /// The colour a "#RRGGBB" or "RRGGBB" string names, matched to a preset when it is one.
     public init?(hex: String) {
         let digits = hex.trimmingCharacters(in: .whitespaces).uppercased().replacing("#", with: "")
         guard digits.count == 6, let value = Int(digits, radix: 16) else { return nil }
@@ -79,8 +78,7 @@ public struct AccentColor: Hashable, Sendable {
         darkened(toContrast: Self.minimumContrast)
     }
 
-    /// The colour of a band with small white text on it (the Modern and Bold headers): darkened to 4.5:1, the
-    /// contrast small type needs.
+    /// A band behind small white text (Modern and Bold headers): darkened to the 4.5:1 small type needs.
     public var behindWhiteText: AccentColor {
         darkened(toContrast: Self.smallTextContrast)
     }

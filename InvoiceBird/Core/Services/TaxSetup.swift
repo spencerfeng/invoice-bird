@@ -2,13 +2,12 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-/// Saves the setup's tax step: the user's own rates (never presets), the first as the default, and whether
-/// prices usually include tax; or "not registered", so new invoices start with No tax.
+/// Saves setup's tax step: the user's own rates (never presets), the first as default, and whether prices include tax;
+/// or not registered, so new invoices start with no tax.
 ///
-/// Finishing setup again (going back, or a retry) replaces what the last run saved rather than adding to it:
-/// the rates made since this business was are removed first, deleted when unused (always, during setup) and
-/// archived otherwise. Older rates came from iCloud with another iPhone's business and are left alone. Two devices
-/// running setup before syncing can still both save rates; they're de-duplicated once they merge (`SyncDuplicates`).
+/// Finishing again replaces the last run's rates rather than adding: rates made since this business are deleted if
+/// unused (always, in setup) or archived. Older rates came from another iPhone via iCloud and are left; two devices
+/// setting up before syncing are de-duplicated on merge (`SyncDuplicates`).
 enum TaxSetup {
     @MainActor
     static func apply(_ result: TaxSetupInput.Result, to profile: BusinessProfile, in context: ModelContext) throws {
@@ -36,8 +35,8 @@ enum TaxSetup {
 }
 
 extension TaxRate {
-    /// One of the rates setup saved for `profile`: live and made since the business was. Older ones came from
-    /// iCloud with another iPhone's business, and setup never touches them.
+    /// A live rate setup saved for `profile`, made since the business was. Older ones came from iCloud and setup leaves
+    /// them.
     func isFromSetup(of profile: BusinessProfile) -> Bool {
         !isArchived && createdAt >= profile.createdAt
     }

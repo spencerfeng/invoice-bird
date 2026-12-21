@@ -1,9 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// How each invoice status looks: the colour bar on its row (DESIGN.md: Draft grey, Sent blue, Overdue
-/// orange-red, Paid green, Void light grey). The colours live in the asset catalog with dark-mode versions.
-/// The bar is decoration: rows always say the status in words, so colour is never the only cue.
+/// Each status's colour bar (DESIGN.md: Draft grey, Sent blue, Overdue orange-red, Paid green, Void light grey), with
+/// dark versions in the asset catalog. Rows also say the status in words, so colour is never the only cue.
 enum StatusStyle {
     static func colorResource(for status: InvoiceStatus) -> ColorResource {
         switch status {

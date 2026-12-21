@@ -1,8 +1,7 @@
 import Foundation
 import InvoiceKit
 
-/// The rows of the Clients list (board Clients), from the clients the screen's query found and what's typed in
-/// the search field.
+/// The Clients list's rows (board Clients), from the query's clients and the search text.
 struct ClientList {
     struct Row: Identifiable {
         let client: Client
@@ -20,8 +19,8 @@ struct ClientList {
 
     let rows: [Row]
 
-    /// Keeps the clients whose name, contact or email contains `search`, ignoring case and accents; blank search
-    /// keeps them all, in the order given.
+    /// Clients whose name, contact or email contains `search`, ignoring case and accents; a blank search keeps all, in
+    /// order.
     @MainActor
     init(clients: [Client], today: Date, calendar: Calendar, search: String) {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -38,8 +37,8 @@ struct ClientList {
             }
     }
 
-    /// The row's amount: "$4,850.00", or "$1,200.00 + EUR 300.00" for several currencies with your own first,
-    /// in the iPhone's own style. Zero in your own currency when nothing is owed.
+    /// The row's amount in the iPhone's style, several currencies joined with yours first ("$1,200.00 + EUR 300.00");
+    /// zero in yours when nothing is owed.
     static func amountText(_ owed: [Money], yourCurrency: Currency?, locale: Locale) -> String {
         let amounts = owed.isEmpty ?
             [yourCurrency].compactMap { $0.map(Money.zero) } :

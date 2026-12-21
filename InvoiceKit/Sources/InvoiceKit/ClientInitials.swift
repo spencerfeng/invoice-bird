@@ -1,4 +1,4 @@
-/// The two letters in a client row's tile (board Clients): "Harbor & Pine" → "HP".
+/// The two letters in a client's tile (board Clients): "Harbor & Pine" → "HP".
 public enum ClientInitials {
     /// The first character of the first two words that start with a letter or digit, upper-cased.
     public static func of(_ name: String) -> String {

@@ -3,8 +3,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The open store, reopened with or without iCloud sync while the app runs (DESIGN.md, iCloud sync: same store,
-/// switching never moves or loses data).
+/// The store reopened with or without sync (DESIGN.md, iCloud sync: one store, switching never moves or loses data).
 @MainActor
 struct LiveStoreTests {
     /// Every store the app opened, and whether it synced. Each is in memory here.

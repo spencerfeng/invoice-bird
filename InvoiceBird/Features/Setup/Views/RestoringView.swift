@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Restoring from iCloud… (DESIGN.md, iCloud sync): a new iPhone with Premium, before setup, while the business,
-/// invoices and clients come down from iCloud. Set Up While Waiting starts setup so invoices can go out meanwhile;
-/// it appears only after a while, so it isn't tapped a moment before the business arrives, and still gets the user
-/// out if iCloud never answers.
+/// Restoring from iCloud (DESIGN.md, iCloud sync): a new iPhone with Premium, before setup, while data comes down.
+/// Setting up while waiting lets invoices go out meanwhile; it appears only after a while, so it isn't tapped just
+/// before the business arrives, yet still gets the user out if iCloud never answers.
 struct RestoringView: View {
     /// How long before Set Up While Waiting appears: a normal restore has finished by then.
     var offerSetUpAfter: Duration = .seconds(15)

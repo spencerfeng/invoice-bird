@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// You're Premium (board PremiumThanks): shown once after a purchase or a restore. What's now unlocked, Choose a
-/// template, iCloud sync's switch and status, and Done.
+/// The thanks screen (board PremiumThanks), shown once after a purchase or restore: what's unlocked, choosing a
+/// template, the iCloud sync switch and status, and Done.
 struct PremiumThanksView: View {
     let welcome: PremiumAccess.Welcome
     /// Choose, beside All 6 templates: not when the template picker is underneath.

@@ -127,8 +127,7 @@ struct SendInvoiceSheet: View {
         .clipShape(.rect(cornerRadius: 14))
     }
 
-    /// Another app: who it's to, copied for the app's To field (the share sheet can't fill it in), and what goes to
-    /// the app.
+    /// Another app: who it's to, copied for the To field (the share sheet can't fill it), and what goes to the app.
     private var otherAppNote: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.recipients.isEmpty {

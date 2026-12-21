@@ -3,9 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// The free plan's counter (DESIGN.md, Free and Premium: 2 new invoices a calendar month). Each new invoice's id
-/// is recorded when it's saved, in every store (iCloud's key-value store and the Keychain), so deleting it never
-/// gives the slot back and the count survives a reinstall.
+/// The free plan's counter (DESIGN.md: 2 new invoices a calendar month). Each new invoice's id is recorded in iCloud's
+/// key-value store and the Keychain, so deleting never frees a slot and a reinstall keeps the count.
 @Observable
 @MainActor
 final class FreeInvoiceCounter {
@@ -36,8 +35,8 @@ final class FreeInvoiceCounter {
         isPremium || thisMonth(in: context, today: today).allowsNew(today: today, calendar: calendar)
     }
 
-    /// At launch: records the invoices already in the store from `today`'s month, so one made before the count
-    /// was kept (or whose recording was lost) still counts once it's deleted.
+    /// At launch, records this month's invoices already in the store, so one made before counting (or whose record was
+    /// lost) still counts once deleted.
     func recordInvoicesMadeThisMonth(in context: ModelContext, today: Date) {
         let all = thisMonth(in: context, today: today)
         guard all != count else { return }
@@ -66,8 +65,7 @@ final class FreeInvoiceCounter {
         return all
     }
 
-    /// Merged first with what the stores hold now, so a change another device made before this one heard about
-    /// it is kept rather than written over.
+    /// Merged with what the stores hold first, so another device's change isn't written over.
     private func save() {
         count = count.merged(with: Self.load(from: stores))
         let data = count.data
@@ -83,8 +81,8 @@ final class FreeInvoiceCounter {
 }
 
 extension FreeInvoiceCounter {
-    /// The app's counter. In the test host (the scheme sets `INVOICE_BIRD_TESTS`) it's kept in memory, so tests
-    /// never touch iCloud or the Keychain.
+    /// The app's counter; in memory in the test host (`INVOICE_BIRD_TESTS`), so tests never touch iCloud or the
+    /// Keychain.
     static let shared: FreeInvoiceCounter = {
         if ProcessInfo.processInfo.environment["INVOICE_BIRD_TESTS"] != nil {
             return FreeInvoiceCounter(stores: [MemoryCountStore()])

@@ -1,15 +1,14 @@
 import SwiftUI
 
 extension View {
-    /// For a screen that reopening the store would close, losing what's on it: the Premium sheet (You're Premium)
-    /// and the editors, whose changes aren't saved until ✓. While it's open, sync turning on or off waits.
+    /// For a screen that reopening the store would close and lose: the Premium sheet and the editors, unsaved until ✓.
+    /// While it's open, turning sync on or off waits.
     func holdsStore() -> some View {
         modifier(StoreHold())
     }
 }
 
-/// Holds the app's store once while the screen is on show, however often it appears. Nothing in previews,
-/// which have no store.
+/// Holds the store once while the screen shows, however often it appears. Nothing in previews, which have no store.
 private struct StoreHold: ViewModifier {
     @Environment(LiveStore.self) private var store: LiveStore?
     @State private var holding = false

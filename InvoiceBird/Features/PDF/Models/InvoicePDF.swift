@@ -2,8 +2,8 @@ import CoreGraphics
 import InvoiceKit
 import SwiftUI
 
-/// Draws an invoice's PDF (DESIGN.md, PDF): SwiftUI pages rendered with `ImageRenderer` into a PDF context, as
-/// many pages as the lines need, text kept as text so the PDF is searchable.
+/// Draws a PDF (DESIGN.md, PDF): SwiftUI pages rendered with `ImageRenderer`, as many as the lines need, text kept
+/// searchable.
 enum InvoicePDF {
     @MainActor
     static func render(_ document: InvoiceDocument) -> Data {
@@ -28,8 +28,8 @@ enum InvoicePDF {
         return data as Data
     }
 
-    /// Which lines go on which page: each line is measured as it will print, then InvoiceKit's page breaks
-    /// decide, keeping the totals with the last lines.
+    /// Which lines go on which page: each is measured as it prints, then InvoiceKit breaks pages, keeping the totals
+    /// with the last lines.
     @MainActor
     static func layout(_ document: InvoiceDocument) -> [[InvoiceDocument.Line]] {
         let page = document.paperSize.points.height

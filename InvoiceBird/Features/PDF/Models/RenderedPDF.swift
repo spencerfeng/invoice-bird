@@ -2,13 +2,11 @@ import Foundation
 import PDFKit
 import UIKit
 
-/// An invoice's PDF, ready to show, send or share: the bytes, the page count and a copy on disk named
-/// "INV-0042 Northwind Studio.pdf" for other apps.
+/// A PDF ready to show, send or share: bytes, page count and a copy on disk named for other apps.
 struct RenderedPDF: Equatable {
     let data: Data
     let pageCount: Int
-    /// The first page, drawn once for the detail's preview: `previewWidth` points wide for a screen of
-    /// `previewScale` pixels to the point.
+    /// The first page, drawn once for the preview at `previewWidth` points and `previewScale`.
     let firstPage: UIImage?
     /// Nil if it couldn't be written; sharing is then off.
     let file: URL?

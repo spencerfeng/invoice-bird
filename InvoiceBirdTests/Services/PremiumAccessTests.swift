@@ -6,8 +6,8 @@ import Testing
 /// purchases, restores and refunds.
 @MainActor
 final class PremiumAccessTests {
-    /// UserDefaults of each test's own (a new instance runs each test), so the cached flag never leaks between
-    /// tests; removed when the test ends.
+    /// Each test's own UserDefaults (each test gets a new instance), removed at the end, so the cached flag never
+    /// leaks.
     private let suite = "PremiumAccessTests.\(UUID().uuidString)"
 
     deinit {

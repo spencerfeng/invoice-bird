@@ -1,7 +1,7 @@
 import Foundation
 
-/// The setup and client forms' email check (DESIGN.md: optional, but must look like an email if filled). Only a
-/// sanity check of the shape, name@domain.tld; whether the address exists is up to the person.
+/// The email check for setup and clients (DESIGN.md: optional, but must look like one): only the name@domain.tld shape,
+/// not whether it exists.
 public enum EmailAddress {
     public static func looksValid(_ text: String) -> Bool {
         let address = text.trimmingCharacters(in: .whitespacesAndNewlines)

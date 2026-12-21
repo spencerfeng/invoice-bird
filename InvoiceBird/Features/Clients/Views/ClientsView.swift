@@ -2,10 +2,9 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// The client list (board Clients): search in the bar (pulled down from under the title, as on Invoices), a card per
-/// client, swipe left to delete or archive, and the archived clients behind a link at the bottom. + adds a client;
-/// tapping one opens its screen, and from there its invoices. On the iPhone Duo's inner screen (regular width) the list
-/// sits beside the selected client's screen (or Archived), with "No client selected" until one is tapped.
+/// The client list (board Clients): search in the bar, a card per client, swipe to delete or archive, archived clients
+/// behind a link at the bottom. On the Duo's inner screen the list sits beside the selected client or Archived, with a
+/// placeholder until one is tapped.
 struct ClientsView: View {
     @Query(Client.active) private var clients: [Client]
     @Query(Client.archived) private var archived: [Client]
@@ -15,11 +14,11 @@ struct ClientsView: View {
     @Environment(\.modelContext) private var context
     @State private var search = ""
     @State private var editing: ClientEditTarget?
-    /// Every push goes through this one path, with every destination declared here: mixing a pushed item with
-    /// pushed values made tapping a client's invoice push the client again on top.
+    /// One path with every destination declared here: mixing a pushed item with pushed values made tapping a client's
+    /// invoice push the client again.
     @State private var path = NavigationPath()
-    /// The client beside the list on the iPhone Duo's inner screen. Kept while folded too (it follows the client
-    /// pushed on the phone's stack), so folding or unfolding keeps the same client open.
+    /// The client beside the list on the Duo's inner screen; also kept while folded (following the pushed client), so
+    /// folding keeps the same client open.
     @State private var selection = SplitSelection<Client>()
     /// Archived, beside the list, when no client is selected.
     @State private var showsArchived = false
@@ -30,8 +29,8 @@ struct ClientsView: View {
     @State private var columns = NavigationSplitViewVisibility.all
     /// Edit and New Invoice for This Client, presented here so folding or unfolding doesn't close them.
     @State private var sheets = DetailSheets()
-    /// Folding with the client's invoice open: it's pushed once the client's screen has appeared
-    /// (``SplitSelection/fold``), found again then, so one deleted meanwhile is simply not pushed.
+    /// Folding with the client's invoice open: it's pushed once the client's screen appears (``SplitSelection/fold``),
+    /// so one deleted meanwhile isn't.
     @State private var pushesInvoiceAfterFold = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.tabIsShowing) private var tabIsShowing
@@ -57,9 +56,8 @@ struct ClientsView: View {
                 Task { followSizeClass() }
             }
         }
-        // The client or invoice open here deleted elsewhere, such as on another device: back to the list (beside
-        // it, the client's screen when only the invoice went). The pushed screens show nothing meanwhile, so none
-        // reads the deleted model.
+        // What's open here was deleted elsewhere: back to the list (or the client's screen if only the invoice went).
+        // Pushed screens show nothing meanwhile, so none reads the deleted model.
         .onChange(of: selection.isGone(from: clients + archived) || openInvoice.isGone(from: invoices)) { _, gone in
             if gone {
                 closeDeleted()
@@ -71,9 +69,8 @@ struct ClientsView: View {
         .detailSheets(sheets, settings: business, onDeleteClient: delete)
     }
 
-    /// Folding: the phone's stack opens on the client (or Archived) that was beside the list, with the client's
-    /// invoice pushed on top, once the client's screen shows, if one was open. Unfolding keeps what the stack was
-    /// showing, a client before Archived, and the client's invoice; anything else pushed is left behind.
+    /// Folding: the stack opens on what was beside the list, with the client's invoice pushed once the client's screen
+    /// shows. Unfolding keeps the stack's client (before Archived) and invoice; anything else is dropped.
     private func followSizeClass() {
         if sizeClass == .regular {
             pushesInvoiceAfterFold = false
@@ -134,8 +131,7 @@ struct ClientsView: View {
         }
     }
 
-    /// The iPhone Duo's inner screen: the list beside the selected client (or Archived), with the system's sidebar
-    /// button.
+    /// The Duo's inner screen: the list beside the selected client or Archived, with the system sidebar button.
     private var split: some View {
         NavigationSplitView(columnVisibility: $columns) {
             listScreen(splitting: true)
@@ -157,12 +153,11 @@ struct ClientsView: View {
                     }
                 }
                 .detailDestinations(business, listing: invoices, context: context) { openInvoice.select($0) }
-                // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
-                // minimized for the next selection, which then opened without them.
+                // Beside the list the bar never minimizes: minimized, the next selection opened without Edit and ⋯.
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
             }
-            // A new stack for each client (and for Archived): the screen keeps its sheets in its own state, and the
-            // bar starts expanded rather than as the last client's scroll left it.
+            // A new stack per client and for Archived: the screen keeps its sheets in its own state, and the bar starts
+            // expanded.
             .id(DetailIdentity(client: selection.id, showsArchived: showsArchived))
             // Back on the client's screen (or another client's): no invoice of theirs is open.
             .onChange(of: detailPath.isEmpty) { _, isEmpty in
@@ -172,8 +167,8 @@ struct ClientsView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
-        // The stack from before unfolding is stale: folding again would show it, and its screens would select their
-        // client and invoice before the stack is built from the selection.
+        // The stack from before unfolding is stale: folding again would show it, and its screens would select before
+        // the stack is rebuilt.
         .onAppear { path = NavigationPath() }
     }
 
@@ -290,8 +285,8 @@ struct ClientsView: View {
         detailPath = NavigationPath()
     }
 
-    /// Swiping Delete on the client open beside the list: as from its own screen, the screen goes first, without
-    /// animation, and the client on the next turn.
+    /// Deleting the client open beside the list: as from its own screen, the screen goes first, without animation, and
+    /// the client next turn.
     private func deleteSelected(_ client: Client) {
         var closing = Transaction()
         closing.disablesAnimations = true
@@ -304,9 +299,9 @@ struct ClientsView: View {
         }
     }
 
-    /// Deleting a client from its own screen: that screen closes first, without animation so nothing still shows
-    /// the client, and the client is deleted on the next turn. Beside the list, a client opened from Archived is
-    /// popped; the selected client goes back to the placeholder.
+    /// Deleting from a client's screen: it closes first, without animation so nothing shows the client, and the client
+    /// is deleted next turn. Beside the list, one opened from Archived is popped; the selection returns to the
+    /// placeholder.
     private func delete(_ client: Client) {
         var closing = Transaction()
         closing.disablesAnimations = true
@@ -354,8 +349,8 @@ private struct DetailIdentity: Hashable {
 }
 
 private extension View {
-    /// Where a client's screen links: its invoices, and Your business from an invoice's Add address. `opened` is
-    /// told which invoice is showing; an invoice shows only while it's among `invoices`.
+    /// Where a client's screen links: its invoices, and Your Business from an invoice's address hint. `opened` hears
+    /// which invoice shows; one shows only while among `invoices`.
     func detailDestinations(
         _ business: BusinessProfile?,
         listing invoices: [Invoice],

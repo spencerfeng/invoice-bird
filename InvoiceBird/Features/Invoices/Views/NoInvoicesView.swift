@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// What Home and Invoices show before the first invoice: "No invoices yet / Tap + to make your first invoice." Both
-/// screens have the + it points to.
+/// What Home and Invoices show before the first invoice, pointing to their +.
 struct NoInvoicesView: View {
     var body: some View {
         ContentUnavailableView {

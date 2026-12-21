@@ -1,12 +1,11 @@
 import UIKit
 
-/// The system bar's large title in SF Pro Rounded, as the boards' headings are, and its Back button black like every
-/// bar button (``barButtonColour()``). SwiftUI can set neither, so they're set once at launch through UIKit's
-/// appearance, which the bars SwiftUI draws follow. The title still follows the text size (checked on a device).
+/// The bar's large title in SF Pro Rounded and a black Back button. SwiftUI can set neither, so UIKit's appearance sets
+/// them at launch; the title still follows the text size.
 ///
-/// The font goes on the bar's appearance objects as well as the bar: coming back from a pushed screen, the bar is
-/// restyled from those objects, and with the font only on the bar the title turned back into plain SF Pro (found on
-/// a device, 2026-12-18). Each starts from the system's own default, so the glass and scroll edge stay as they are.
+/// The font goes on the appearance objects too: coming back from a pushed screen the bar is restyled from them, and
+/// without it the title turned plain (found on a device, 2026-12-18). Each starts from the system default, so the glass
+/// stays as it is.
 enum NavigationBarStyle {
     @MainActor
     static func apply() {

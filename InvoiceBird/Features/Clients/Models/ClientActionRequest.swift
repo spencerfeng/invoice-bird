@@ -1,7 +1,7 @@
 import Foundation
 
-/// A Delete or Archive waiting for the user to confirm it. The words are taken when the dialog opens, so they
-/// don't change while it closes (once archived, the client's own action reads "unarchive").
+/// A delete or archive awaiting confirmation. The wording is taken when the dialog opens, so it doesn't change as it
+/// closes.
 struct ClientActionRequest: Identifiable {
     let id = UUID()
     let action: Client.ListAction
@@ -24,7 +24,7 @@ struct ClientActionRequest: Identifiable {
 }
 
 extension Client.ListAction {
-    /// "Delete Client", "Archive Client" or "Unarchive Client": the edit sheet's button and the dialog's title.
+    /// The edit sheet's button and the dialog's title.
     var title: String {
         switch self {
         case .delete: String(localized: "Delete Client")
@@ -33,7 +33,7 @@ extension Client.ListAction {
         }
     }
 
-    /// The row's swipe action: "Delete", "Archive" or "Unarchive".
+    /// The row's swipe action.
     var shortTitle: String {
         switch self {
         case .delete: String(localized: "Delete")

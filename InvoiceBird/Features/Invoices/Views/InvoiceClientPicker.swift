@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Bill to's client picker: the active clients (archived ones never appear), searchable, with New Client at the
-/// top so a client can be added without leaving the invoice.
+/// The invoice's client picker: active clients only, searchable, with a new-client button at the top so one can be
+/// added without leaving the invoice.
 struct InvoiceClientPicker: View {
     @Binding var selection: Client?
     let businessCountry: String

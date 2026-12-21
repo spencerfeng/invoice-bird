@@ -1,13 +1,11 @@
 import Foundation
 
-/// What a client row shows on the right (board Clients): how much the client owes and a short count of their
-/// invoices.
+/// A client row's right side (board Clients): what they owe and a short invoice count.
 public struct ClientBalance: Hashable, Sendable {
     /// One of the client's invoices: where it stands and its total.
     public typealias Entry = InvoiceAmount
 
-    /// The total of sent and overdue invoices, one amount per currency, in currency code order. Drafts aren't
-    /// owed yet; paid and void invoices aren't owed at all.
+    /// Sent and overdue totals, one per currency in code order. Drafts aren't owed yet; paid and void aren't owed.
     public let owed: [Money]
 
     /// How the amount is coloured: the Overdue colour, the text colour, or grey for nothing owed.
@@ -17,8 +15,7 @@ public struct ClientBalance: Hashable, Sendable {
 
     public let tone: Tone
 
-    /// The line under the amount ("1 overdue", "1 draft", "3 invoices", "No invoices"). The app writes the
-    /// words, so they can be pluralised and translated.
+    /// The line under the amount. The app supplies the words, so they pluralise and translate.
     public enum Count: Hashable, Sendable {
         case overdue(Int)
         /// Every invoice that counts is a draft.

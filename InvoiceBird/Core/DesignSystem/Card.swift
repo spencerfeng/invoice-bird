@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A grouped card (design: white, 1 pt border, 16 pt corners). Put ``CardRow``s inside, with ``CardDivider``
-/// between them.
+/// A grouped card (white, 1 pt border, 16 pt corners) of ``CardRow``s with ``CardDivider`` between.
 struct Card<Content: View>: View {
     /// 16 pt; Home's Collected card uses 22 pt.
     var cornerRadius: CGFloat = Theme.cardCornerRadius
@@ -19,9 +18,8 @@ struct Card<Content: View>: View {
     }
 }
 
-/// A card's row: at least 46 pt tall, 14 pt in from the card's edges, 15 pt text unless `font` says otherwise.
-/// The font is a parameter because the row sets it on its contents, which a `.font` applied to the row from
-/// outside can't override.
+/// A card row: at least 46 pt tall, 14 pt inset, 15 pt text. `font` is a parameter because the row sets it on its
+/// contents, which an outer `.font` can't override.
 struct CardRow<Content: View>: View {
     var minHeight: CGFloat = 46
     var font: Font = .subheadline
@@ -44,7 +42,7 @@ struct CardDivider: View {
     }
 }
 
-/// A section's caption above a card: small capitals, grey, slightly spaced ("INVOICE NUMBERS").
+/// A section caption above a card: small grey capitals, slightly spaced.
 struct SectionCaption: View {
     let text: String
 

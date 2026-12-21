@@ -3,11 +3,10 @@ import Observation
 import SwiftData
 import UIKit
 
-/// Adjust Logo (board LogoCrop): the crop and the two switches over the original image, with the logo as it
-/// will print. The work runs off the main thread and only the latest change is shown. ✓ keeps the original
-/// (already at most 2400 pixels) and the crop, so it can be adjusted again, and the processed logo. Remove
-/// background is Premium (decided with Spencer, 2026-12-19): the free plan starts with it off and can't turn it on,
-/// but a logo saved with it on keeps it.
+/// Adjust Logo (board LogoCrop): the crop and two switches over the original, showing the logo as it will print. Work
+/// runs off the main thread, showing only the latest change. ✓ keeps the original (at most 2400 px), the crop and the
+/// processed logo, so it can be redone. Background removal is Premium (decided with Spencer, 2026-12-19): off and
+/// locked on free, but kept on a logo saved with it.
 @Observable
 @MainActor
 final class LogoEditorModel: Identifiable {
@@ -50,8 +49,7 @@ final class LogoEditorModel: Identifiable {
     private let context: ModelContext
     private var redrawing: Task<Void, Never>?
 
-    /// `image` is already imported (`LogoProcessor.importImage`); `edit` is where it starts, by default the plan's
-    /// start.
+    /// `image` is already imported (`LogoProcessor.importImage`); `edit` defaults to the plan's start.
     init(
         image: Data,
         edit: LogoEdit? = nil,
@@ -119,8 +117,7 @@ final class LogoEditorModel: Identifiable {
         !isPremium
     }
 
-    /// The switch. Turning it on on the free plan changes nothing and opens the Premium screen (returning false);
-    /// turning it off is always allowed.
+    /// The background switch. Turning it on on free opens Premium instead and returns false; off is always allowed.
     @discardableResult
     func setRemovesBackground(_ on: Bool) -> Bool {
         guard !on || isPremium else {
@@ -139,8 +136,7 @@ final class LogoEditorModel: Identifiable {
         edit.removesBackground = true
     }
 
-    /// The Premium screen has closed: without a purchase, the request is forgotten, so a later restore doesn't
-    /// turn the switch on by itself.
+    /// Premium closed without a purchase: the request is forgotten, so a later restore doesn't flip the switch.
     func premiumScreenClosed() {
         if !isPremium {
             wantsBackgroundRemoved = false

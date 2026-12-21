@@ -16,8 +16,7 @@ extension LogoCrop {
     /// How much one VoiceOver action trims.
     static let step = 0.05
 
-    /// The crop with `corner` moved by `translation` (a share of the image) from where it was, kept inside the
-    /// image and never under a tenth of it.
+    /// The crop with `corner` moved by `translation` (a share of the image), kept inside it and at least a tenth.
     func moving(_ corner: CropCorner, by translation: CGSize) -> LogoCrop {
         var left = x, top = y, right = x + width, bottom = y + height
         let dx = Double(translation.width), dy = Double(translation.height)
@@ -39,8 +38,7 @@ extension LogoCrop {
         return LogoCrop(x: left, y: top, width: right - left, height: bottom - top)
     }
 
-    /// The crop with `side` moved by the drag (only its own direction counts), kept inside the image and never
-    /// under a tenth of it.
+    /// The crop with `side` moved along its own direction, kept inside the image and at least a tenth.
     func moving(_ side: CropSide, by translation: CGSize) -> LogoCrop {
         switch side {
         case .top: moving(.topLeading, by: CGSize(width: 0, height: translation.height))

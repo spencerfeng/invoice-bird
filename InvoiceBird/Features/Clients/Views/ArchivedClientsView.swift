@@ -2,8 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// Archived clients (DESIGN.md, Clients): out of the list and the New invoice picker, their invoices kept. Swipe
-/// to unarchive; tap one for their screen.
+/// Archived clients (DESIGN.md, Clients): out of the list and picker, invoices kept. Swipe to unarchive; tap for their
+/// screen.
 struct ArchivedClientsView: View {
     let yourCurrency: Currency?
     /// Pushes the client's screen on the Clients tab's path.

@@ -66,8 +66,8 @@ struct AppNavigationTests {
     }
 }
 
-/// A new iPhone with Premium (DESIGN.md, iCloud sync): before setup, Premium is checked, and if iCloud has the
-/// business, "Restoring from iCloud…" shows until it arrives and setup is skipped.
+/// A new iPhone with Premium (DESIGN.md, iCloud sync): Premium is checked before setup, and if iCloud has the business,
+/// restoring shows until it arrives and setup is skipped.
 @MainActor
 struct RestoreFromICloudTests {
     /// Throwaway settings, so Set up while waiting in one test never reaches another.

@@ -1,8 +1,8 @@
 import Foundation
 import InvoiceKit
 
-/// Over the Premium screen when New invoice or Duplicate is past the free plan's cap (board PremiumLimit): which
-/// month's free invoices are used, when they come back, and that nothing was lost.
+/// Over the Premium screen when a new invoice or duplicate passes the free cap (board PremiumLimit): which month is
+/// used up, when it resets, and that nothing was lost.
 struct PremiumLimitNote: Equatable {
     /// "You've used your 2 free invoices for December."
     let title: String

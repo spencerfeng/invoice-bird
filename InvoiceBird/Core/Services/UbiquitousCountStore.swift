@@ -1,7 +1,7 @@
 import Foundation
 
-/// The free plan's count in iCloud's key-value store: it follows the Apple Account to other devices and survives
-/// deleting the app. When iCloud is off it keeps the value on this device, and the Keychain copy stands in.
+/// The free plan's count in iCloud's key-value store: follows the account to other devices and survives deleting the
+/// app. With iCloud off it stays local and the Keychain stands in.
 @MainActor
 final class UbiquitousCountStore: FreeCountStore {
     private static let key = "FreeInvoices"
@@ -15,8 +15,8 @@ final class UbiquitousCountStore: FreeCountStore {
         store.set(data, forKey: Self.key)
     }
 
-    /// Fetches what other devices saved, and announces each change made elsewhere from then on.
-    /// Listening starts before the fetch, so a change the fetch brings in is never missed.
+    /// Fetches other devices' saves, then announces each change. Listening starts before the fetch, so nothing is
+    /// missed.
     func changes() -> AsyncStream<Void> {
         let notifications = NotificationCenter.default.notifications(
             named: NSUbiquitousKeyValueStore.didChangeExternallyNotification

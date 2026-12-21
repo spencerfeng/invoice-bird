@@ -1,10 +1,7 @@
 import Foundation
 
-/// An amount in one currency. Arithmetic keeps full precision; call ``rounded()`` to get to the
-/// currency's minor units (cents for AUD, whole yen for JPY).
-///
-/// Adding or subtracting two currencies is a programming error and stops the app. Code that might
-/// see mixed currencies, such as invoice totals, checks first and reports an error instead.
+/// An amount in one currency, at full precision until ``rounded()`` takes it to minor units. Mixing currencies in
+/// arithmetic is a programming error that stops the app; code that might see mixed currencies (totals) checks first.
 public struct Money: Hashable, Sendable, Codable {
     public let amount: Decimal
     public let currency: Currency
@@ -18,8 +15,8 @@ public struct Money: Hashable, Sendable, Codable {
         Money(0, currency: currency)
     }
 
-    /// Rounded to the currency's minor units, halves away from zero (0.005 → 0.01, -0.005 → -0.01).
-    /// Never banker's rounding, which would turn 0.125 into 0.12.
+    /// Rounded to minor units, halves away from zero (0.005 → 0.01). Never banker's rounding, which turns 0.125 into
+    /// 0.12.
     public func rounded() -> Money {
         var value = amount
         var result = Decimal()

@@ -26,15 +26,14 @@ func sampleInvoice(_ number: String = "INV-0042", in store: ModelContainer) -> I
     return invoice
 }
 
-/// An empty in-memory store. Keep the container itself alive for the whole test: a context whose container
-/// has been freed crashes on first use.
+/// An empty in-memory store. Keep the container alive for the whole test: a context whose container was freed crashes
+/// on first use.
 @MainActor
 func emptyStore() throws -> ModelContainer {
     try AppModelContainer.inMemory()
 }
 
-/// A real on-disk store in a fresh temporary folder, for checking what survives a save. Never synced. The folder
-/// sits in the test host's temporary directory, which the system clears.
+/// A real on-disk store in a fresh temporary folder, for checking what survives a save. Never synced.
 @MainActor
 func diskStore() throws -> ModelContainer {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)

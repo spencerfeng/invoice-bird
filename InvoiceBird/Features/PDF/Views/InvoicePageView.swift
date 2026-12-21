@@ -1,9 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// One page of an invoice's PDF (board PDF): the template's header and the Bill to block on the first page, the
-/// lines that fit, then on the last page the totals and the Payment and Notes footer. A longer invoice numbers
-/// its pages ("Page 1 of 2"); a last page may hold only the totals.
+/// One PDF page (board PDF): header and bill-to block on the first, the lines that fit, then the totals and payment and
+/// notes footer on the last. Longer invoices number their pages; a last page may hold only totals.
 struct InvoicePageView: View {
     let document: InvoiceDocument
     let lines: [InvoiceDocument.Line]
@@ -152,8 +151,8 @@ struct LineRow: View {
     }
 }
 
-/// A table row's cells at the board's proportions (5 : 0.8 : 1.4 : 1.1 : 1.4, 8 pt apart), numbers on the
-/// right; the tax column is left out on an invoice with no tax.
+/// A table row's cells at the board's proportions (5 : 0.8 : 1.4 : 1.1 : 1.4, 8 pt apart), numbers right; no tax column
+/// without tax.
 struct LineColumns: View {
     let document: InvoiceDocument
     /// Description, quantity, rate, tax, amount.
@@ -178,8 +177,7 @@ struct LineColumns: View {
     }
 }
 
-/// Subtotal, the tax lines ("GST 10% on $1,800.00") and the total with its currency ("Total AUD"), with the
-/// "Amounts are…" note on the left.
+/// Subtotal, tax lines and total with currency, with the tax note on the left.
 struct TotalsBlock: View {
     let document: InvoiceDocument
 

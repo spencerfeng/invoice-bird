@@ -1,9 +1,8 @@
 import Foundation
 import Testing
 
-/// Keeps each string catalog in step with the source (AGENTS.md, String catalog): every key the compiler extracts
-/// into the Localizable table is in the catalog and not stale, and the file is stored as Xcode writes it. The app
-/// has one catalog and the InvoiceKit package its own, for the wording it returns (tax step, rate errors, labels).
+/// Keeps both string catalogs (the app's and InvoiceKit's) in step with the source (AGENTS.md): every extracted key
+/// present and not stale, and the file stored as Xcode writes it.
 struct LocalizationCatalogTests {
     /// A catalog and where the build leaves the .stringsdata of the code it covers.
     struct Target: CustomTestStringConvertible, Sendable {

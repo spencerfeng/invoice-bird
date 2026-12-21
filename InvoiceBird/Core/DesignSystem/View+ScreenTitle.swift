@@ -1,11 +1,8 @@
 import SwiftUI
 
 extension View {
-    /// A tab screen's title (boards Invoices, Clients, Settings): the system bar's large title, as in Mail. It sits
-    /// under the bar's buttons, shrinks into the bar as the list scrolls under the glass, and is read by
-    /// VoiceOver. Its rounded font is set for the whole app (``NavigationBarStyle``).
-    /// `displayMode` is `.inlineLarge` in the list column beside a detail on the iPhone Duo's inner screen: large and
-    /// bold, on the row of the column's buttons.
+    /// A tab screen's large system title, as in Mail; it shrinks into the bar on scroll. The rounded font is set
+    /// app-wide (``NavigationBarStyle``). `displayMode` is `.inlineLarge` in the Duo's list column.
     func screenTitle(_ title: LocalizedStringKey, displayMode: ToolbarTitleDisplayMode = .large) -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
@@ -13,8 +10,7 @@ extension View {
             .toolbarTitleDisplayMode(displayMode)
     }
 
-    /// The same, with a system + in the bar, which VoiceOver reads as `plusLabel` ("New invoice"). Hidden while
-    /// `showsPlus` is false.
+    /// The same, with a system + that VoiceOver reads as `plusLabel`, hidden while `showsPlus` is false.
     func screenTitle(
         _ title: LocalizedStringKey,
         plusLabel: LocalizedStringKey,

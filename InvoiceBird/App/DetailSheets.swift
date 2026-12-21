@@ -1,11 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// The sheets opened from an invoice's or a client's screen: the editors (Edit, Duplicate, New invoice for this
-/// client), Mark Paid's date, the full PDF and sending (Send Invoice, Send Another Way…, Share PDF). On the iPhone
-/// Duo, folding or unfolding swaps the list beside its detail for the phone's stack, which removes the screen the
-/// sheet was opened from and would close the sheet, losing what was typed or picked. Invoices and Clients present
-/// them instead (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
+/// The sheets opened from an invoice or client screen: editors, the paid date, the full PDF and sending. Folding the
+/// Duo swaps the split for a stack, which would close a sheet and lose its input, so Invoices and Clients present them
+/// above the swap (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``).
 @MainActor @Observable
 final class DetailSheets {
     var invoiceEditor: InvoiceEditorTarget?
@@ -61,8 +59,8 @@ struct PDFViewerRequest: Identifiable {
 }
 
 extension View {
-    /// Presents `sheets`' editors here and hands `sheets` to the screens below. `onDeleteClient` runs once the client
-    /// sheet has closed after Delete, so the client's screen can close before the client goes.
+    /// Presents `sheets` here and hands them to the screens below. `onDeleteClient` runs after the client sheet closes
+    /// on delete, so the client's screen closes first.
     func detailSheets(
         _ sheets: DetailSheets,
         settings: BusinessProfile?,
@@ -116,8 +114,8 @@ private struct DetailSheetsModifier: ViewModifier {
             }
             .modifier(InvoiceSendFlow(request: $sheets.sending, failed: $saveFailed))
             .saveFailedAlert(isPresented: $saveFailed)
-            // Folding or unfolding the iPhone Duo: an alert kept open across the switch stays on screen but its buttons
-            // do nothing, so it closes. Sheets carry on.
+            // Folding the Duo: an alert kept open across it shows but its buttons do nothing, so close it. Sheets carry
+            // on.
             .onChange(of: sizeClass) { saveFailed = false }
     }
 

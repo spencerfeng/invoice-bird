@@ -2,8 +2,8 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// New Client / Edit Client (board ClientEdit): a ✕ / ✓ sheet that saves only on ✓. Only Company is required.
-/// Editing also offers Delete, Archive or Unarchive at the bottom.
+/// The client sheet (board ClientEdit): ✕ / ✓, saves only on ✓, only Company required. Editing adds delete, archive or
+/// unarchive at the bottom.
 struct ClientEditView: View {
     @State private var model: ClientEditModel
     @State private var choosingCountry = false
@@ -15,8 +15,8 @@ struct ClientEditView: View {
     @ScaledMetric(relativeTo: .subheadline) private var postcodeWidth: CGFloat = 118
     /// Told about the saved client, e.g. so a new invoice can bill a client added from its picker.
     private let onSaved: (Client) -> Void
-    /// Asked to delete the client instead of deleting it here, so the client's own screen can close first: a
-    /// screen still showing a deleted client can crash SwiftData.
+    /// Asks for the delete instead of doing it, so the client's screen closes first: a screen showing a deleted client
+    /// can crash SwiftData.
     private let onDelete: (() -> Void)?
     init(
         target: ClientEditTarget,

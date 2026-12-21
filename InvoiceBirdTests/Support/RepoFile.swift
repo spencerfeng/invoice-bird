@@ -1,9 +1,7 @@
 import Foundation
 
-/// Reads files from the repository checkout, for tests that guard project configuration.
-///
-/// The path comes from `#filePath`, which works because the iOS Simulator shares the Mac's file system.
-/// These tests would not find the files on a physical device; they are only run in the simulator.
+/// Reads repository files for configuration tests, via `#filePath`. Works only because the Simulator shares the Mac's
+/// file system; not on a device.
 enum RepoFile {
     static let root = URL(filePath: #filePath)
         .deletingLastPathComponent() // Support

@@ -1,6 +1,6 @@
 import Foundation
 
-/// How new invoices are numbered: a prefix ("INV-") and the next number as typed ("0001", leading zeros kept).
+/// How new invoices are numbered: a prefix and the next number as typed, leading zeros kept.
 public struct InvoiceNumbering: Hashable, Sendable {
     public let prefix: String
     public let nextNumber: String
@@ -17,15 +17,15 @@ public struct InvoiceNumbering: Hashable, Sendable {
         self.nextNumber = nextNumber
     }
 
-    /// The number a new invoice gets: the stored next number, or one past the highest existing number with
-    /// this prefix if that is higher, so a hand-typed INV-0042 makes the next one INV-0043.
+    /// The stored next number, or one past the highest with this prefix if higher, so a hand-typed INV-0042 makes the
+    /// next INV-0043.
     public func numberForNewInvoice(existing: [String]) -> String {
         let highest = existing.compactMap(counter).max() ?? 0
         return prefix + padded(max(storedCounter, highest + 1))
     }
 
-    /// Whether `number` matches one of `others` (the numbers of every other invoice), ignoring case and
-    /// surrounding spaces. "INV-042" and "INV-0042" are different numbers.
+    /// Whether `number` matches another invoice's, ignoring case and surrounding spaces. "INV-042" and "INV-0042"
+    /// differ.
     public static func isDuplicate(_ number: String, among others: [String]) -> Bool {
         let key = comparisonKey(number)
         return others.contains { comparisonKey($0) == key }
@@ -35,8 +35,8 @@ public struct InvoiceNumbering: Hashable, Sendable {
         number.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    /// The numbering after an invoice numbered `number` was created: the stored next number moves past it,
-    /// so the number stays used even if that invoice is later deleted or voided.
+    /// The numbering after `number` was created: the next number moves past it, so it stays used even if deleted or
+    /// voided.
     public func advanced(past number: String) -> InvoiceNumbering {
         guard let used = counter(number), used + 1 > storedCounter else { return self }
         return InvoiceNumbering(checkedPrefix: prefix, nextNumber: padded(used + 1))
@@ -51,12 +51,12 @@ public struct InvoiceNumbering: Hashable, Sendable {
         Int(nextNumber) ?? 1
     }
 
-    /// The counter in `number` if it is this prefix followed by 1 to 18 digits, e.g. 42 for "INV-0042".
-    /// Matched the way ``isDuplicate(_:among:)`` compares, so numbering never hands out a number it would flag.
+    /// The counter if `number` is this prefix plus 1 to 18 digits (42 for "INV-0042"). Matched as
+    /// ``isDuplicate(_:among:)`` compares, so numbering never hands out a number it would flag.
     private func counter(_ number: String) -> Int? {
         let key = Self.comparisonKey(number)
-        // The prefix is normalised as the start of a number would be: leading spaces trimmed and lowercased,
-        // but a trailing space kept, since in "INV 0001" it sits inside the number. The "0" protects it.
+        // Normalised like a number's start: leading spaces trimmed and lowercased, a trailing space kept (in "INV 0001"
+        // it's part of the number). The "0" protects it.
         let prefixKey = Self.comparisonKey(prefix + "0").dropLast()
         guard key.hasPrefix(prefixKey) else { return nil }
         let digits = key.dropFirst(prefixKey.count)

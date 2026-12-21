@@ -1,11 +1,10 @@
 import Foundation
 import InvoiceKit
 
-/// Home's tiles (decided with Spencer, 2026-12-20): Outstanding and Overdue with how many invoices make them up, and
-/// Drafts, over all time. Each opens Invoices on its chip. Statuses are worked out for `today` when shown, with no
-/// background job.
+/// Home's tiles (decided with Spencer, 2026-12-20): Outstanding and Overdue with their invoice counts, and Drafts, over
+/// all time, each opening Invoices on its chip. Statuses are worked out for `today` when shown.
 struct HomeSummary: Equatable {
-    /// "Outstanding", "$3,780" over "2 invoices", opening Unpaid.
+    /// A tile: title, amount, count line and the chip it opens.
     struct Tile: Equatable {
         let title: String
         let amount: String

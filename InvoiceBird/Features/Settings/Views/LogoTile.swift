@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The business's logo in a 52 pt tile, on white as it prints so a dark logo shows in dark mode too; or, with no
-/// logo, a dashed box with `placeholder` (Settings shows "Logo", Your business a picture icon).
+/// The logo in a 52 pt tile on white, as it prints, so a dark logo shows in dark mode; with no logo, a dashed box with
+/// `placeholder`.
 struct LogoTile<Placeholder: View>: View {
     let logo: Data?
     @ViewBuilder let placeholder: Placeholder

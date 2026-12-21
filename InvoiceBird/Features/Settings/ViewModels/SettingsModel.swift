@@ -62,24 +62,24 @@ final class SettingsModel {
 
     // MARK: Invoices
 
-    /// The number the next new invoice gets, e.g. "INV-0042".
+    /// The next invoice's number.
     var numberFormat: String {
         NumberFormatModel.preview(prefix: settings.numberPrefix, nextNumber: settings.nextInvoiceNumber, in: context)
     }
 
-    /// "AUD $": the code, then the symbol where it differs.
+    /// The currency code, then its symbol where it differs.
     var currency: String {
         let code = settings.currencyCode
         let symbol = Self.symbol(for: code, locale: locale)
         return symbol == code ? code : "\(code) \(symbol)"
     }
 
-    /// "Exclusive of tax"; "No tax" while not registered, since new invoices then have no tax.
+    /// The tax treatment for new invoices; no tax while not registered.
     var amountsAre: String {
         settings.notRegistered ? Self.title(for: .noTax) : Self.title(for: settings.defaultAmountsAre)
     }
 
-    /// Exclusive or inclusive; No tax comes from "I'm not registered", in Tax.
+    /// Exclusive or inclusive; no tax comes from the not-registered switch in Tax.
     var amountsChoices: [Choice<AmountsAre>] {
         [AmountsAre.exclusive, .inclusive].map { Choice(value: $0, title: Self.title(for: $0)) }
     }
@@ -88,7 +88,7 @@ final class SettingsModel {
         !settings.notRegistered
     }
 
-    /// "GST 10%"; "Not registered" or "Choose a rate" when there's none to show.
+    /// The default rate, or the not-registered or choose-a-rate wording.
     var tax: String {
         if settings.notRegistered {
             return String(localized: "Not registered")
@@ -96,7 +96,7 @@ final class SettingsModel {
         return settings.defaultRateTitle
     }
 
-    /// "Net 14", or "Due on receipt".
+    /// The payment terms' name.
     var paymentTerms: String {
         Self.termsTitle(settings.defaultTermsDays)
     }
@@ -191,7 +191,7 @@ final class SettingsModel {
         return formatter.currencySymbol ?? code
     }
 
-    /// The line at the bottom of Settings: "Version 1.2.3 (456)", from the app's Info.plist.
+    /// The version and build from the Info.plist, for the bottom of Settings.
     nonisolated static func versionLine(info: [String: Any]?) -> String {
         let version = info?["CFBundleShortVersionString"] as? String ?? "–"
         let build = info?["CFBundleVersion"] as? String ?? "–"

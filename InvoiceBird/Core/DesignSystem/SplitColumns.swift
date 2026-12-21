@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// Invoices and Clients on the iPhone Duo's inner screen (the regular width size class): the list in the split
-/// view's sidebar column, beside the selected invoice or client. The iPhone, and the Duo folded, keep the phone's
-/// navigation stack.
+/// Invoices and Clients on the Duo's inner screen: the list in the sidebar beside the selection. iPhones and the folded
+/// Duo keep the stack.
 enum SplitColumns {
     /// The list column's width (the Duo mockup's 340 pt): wide enough for a row's client, caption and amount.
     static let listWidth: CGFloat = 340
 }
 
 extension View {
-    /// A list card's selected look beside the detail: the accent's tint and a ring in the accent. Unselected, the
-    /// card is unchanged.
+    /// A selected list card beside the detail: an accent tint and ring.
     func selectedCard(_ isSelected: Bool) -> some View {
         overlay {
             if isSelected {

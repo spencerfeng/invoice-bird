@@ -5,16 +5,15 @@
     import SwiftData
 
     extension AppModelContainer {
-        /// Debug builds' `-InitializeCloudKitSchema YES`: before the store opens, write every record type and every
-        /// field of the model to CloudKit's development environment, ready to deploy to Production.
+        /// Debug builds' `-InitializeCloudKitSchema YES`: writes every record type and field to CloudKit's development
+        /// environment before the store opens, ready to deploy.
         ///
-        /// Using the app is not enough: CloudKit only adds a field when a record is uploaded with a value in it, so an
-        /// optional property that was always empty in testing never reaches the schema, and once Production is
-        /// deployed without it, a user's first upload with a value there fails. Run it after any model change, check
-        /// with `xcrun cktool export-schema`, then deploy. Needs iCloud signed in; never in Release.
+        /// Using the app isn't enough: CloudKit adds a field only when a record uploads with a value there, so a field
+        /// always empty in testing is missing from Production and a user's first upload with it fails. Run after any
+        /// model change, check with `xcrun cktool export-schema`, then deploy. Needs iCloud; never in Release.
         ///
-        /// It talks to CloudKit for a while, so it runs in the background: on the main thread iOS's launch watchdog
-        /// kills the app before it finishes. Leave the app open until the log says it's done.
+        /// Runs in the background, since on the main thread the launch watchdog kills it. Keep the app open until the
+        /// log says done.
         static func initializeCloudKitSchemaIfAsked(in defaults: UserDefaults = .standard) {
             guard defaults.bool(forKey: "InitializeCloudKitSchema") else { return }
             Task.detached(priority: .utility) { initializeCloudKitSchema() }

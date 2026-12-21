@@ -2,8 +2,8 @@ import Foundation
 @testable import InvoiceKit
 import Testing
 
-/// Exact decimals from text. `Decimal` float literals go through `Double` and can pick up binary noise.
-/// Bad text fails the current test instead of stopping the whole run.
+/// Exact decimals from text (`Decimal` float literals pick up binary noise). Bad text fails the current test rather
+/// than the run.
 func dec(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) -> Decimal {
     guard let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) else {
         Issue.record("Not a decimal: \(text)", sourceLocation: sourceLocation)

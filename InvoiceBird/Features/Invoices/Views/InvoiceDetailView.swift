@@ -49,20 +49,19 @@ import SwiftUI
     }
 #endif
 
-/// An invoice's screen (board InvoiceDetail): its summary and status, the address hint, a preview, Send Invoice,
-/// Share PDF, Duplicate and the status button, and Activity, in one column or, on the iPhone Duo's inner screen with
-/// the list hidden, two (board InvoiceWide). Edit and ⋯ sit in the bar.
+/// An invoice's screen (board InvoiceDetail): summary and status, the address hint, a preview, the action buttons and
+/// activity; two columns on the Duo's inner screen with the list hidden (board InvoiceWide). Edit and ⋯ sit in the bar.
 struct InvoiceDetailView: View {
     @State private var model: InvoiceDetailModel
     @State private var hint: AddressHint
     @State private var showsHint: Bool
-    /// Invoices and Clients (and the previews) present the editors, Mark Paid's date and the full PDF, so folding the
-    /// iPhone Duo doesn't close them.
+    /// Invoices and Clients (and previews) present the editors, the paid date and the full PDF, so folding the Duo
+    /// doesn't close them.
     @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
-    /// Delete or Void's question. It stays on this screen, so folding or unfolding the iPhone Duo closes it unanswered
-    /// (kept open above the switch, it stayed on screen but its buttons did nothing).
+    /// The delete or void confirmation. It lives on this screen, so folding the Duo closes it unanswered (kept above
+    /// the switch, its buttons did nothing).
     @State private var confirming: InvoiceAction?
     @State private var showsConfirmation = false
     @State private var actionFailed = false
@@ -71,8 +70,8 @@ struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     private let settings: BusinessProfile
-    /// Closes the screen after Delete. Nil pops it off its stack; beside the list on the iPhone Duo's inner screen
-    /// the invoice is the detail column's root, which a pop can't close, so the list clears its selection instead.
+    /// Closes the screen after a delete. Nil pops it; beside the list on the Duo the invoice is the column's root,
+    /// which can't pop, so the list clears its selection.
     private let onClose: (() -> Void)?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -110,8 +109,7 @@ struct InvoiceDetailView: View {
                 .padding(.bottom, 24)
                 .readableWidth()
             case .twoColumns:
-                // Board InvoiceWide: the summary, buttons and Activity in a column as wide as the list's, the PDF
-                // beside them.
+                // Board InvoiceWide: summary, buttons and activity in a column as wide as the list's, the PDF beside.
                 HStack(alignment: .top, spacing: InvoiceDetailLayout.gap) {
                     VStack(alignment: .leading, spacing: 14) {
                         header
@@ -125,9 +123,8 @@ struct InvoiceDetailView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
                 .frame(maxWidth: InvoiceDetailLayout.maxWidth)
-                // No minimum width: with one, the split view gave a client's invoice (pushed beside the list) the
-                // whole screen, under the list, and it kept two columns. Without it the screen measures its column
-                // and goes back to one.
+                // No minimum width: with one, the split gave a client's pushed invoice the whole screen under the list,
+                // still in two columns. Without it the screen measures its column and drops to one.
                 .frame(minWidth: 0, maxWidth: .infinity)
             }
         }
@@ -137,8 +134,8 @@ struct InvoiceDetailView: View {
         .navigationTitle(model.invoice.number)
         .navigationBarTitleDisplayMode(.inline)
         // The system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons (decided with Spencer,
-        // 2026-12-18). The number is already the page's first line, so the bar doesn't repeat it; the title stays
-        // for VoiceOver and the back menu.
+        // 2026-12-18). The number is the page's first line, so the bar hides the title; it stays for VoiceOver and the
+        // back menu.
         .toolbar(removing: .title)
         .toolbar { barItems }
         .premiumLimitSheet(isPresented: $showingLimit)
@@ -147,8 +144,8 @@ struct InvoiceDetailView: View {
         .onAppear { redrawPDF() }
         .onChange(of: displayScale) { redrawPDF() }
         .onDisappear {
-            // The confirmed Delete, now that nothing on screen reads the invoice. A draft's delete only fails if
-            // the store can't save, which has nowhere left to report; the draft then simply stays.
+            // The confirmed delete, now nothing on screen reads the invoice. It only fails if the store can't save,
+            // with nowhere left to report; the draft then stays.
             if deletesOnClose {
                 try? model.perform(.delete, at: .now)
             }
@@ -178,8 +175,8 @@ struct InvoiceDetailView: View {
                 .foregroundStyle(StatusStyle.color(for: model.status))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                // A soft fill in the status colour, no outline (decided with Spencer, 2026-12-18): the 1.5 pt
-                // outline fell between pixels and looked jagged.
+                // A soft status-colour fill, no outline (decided with Spencer, 2026-12-18): a 1.5 pt outline fell
+                // between pixels and looked jagged.
                 .background(StatusStyle.color(for: model.status).opacity(0.14), in: .capsule)
         }
     }
@@ -200,8 +197,8 @@ struct InvoiceDetailView: View {
         }
     }
 
-    /// A card like the empty states (decided with Spencer, 2026-12-18): what's missing, and Add address to Your
-    /// business on this tab's stack. ✕ hides it for good; saving an address there hides it too.
+    /// A card like the empty states (decided with Spencer, 2026-12-18): what's missing and a link to Your Business on
+    /// this tab's stack. ✕ hides it for good, as does saving an address.
     private var addressHint: some View {
         EmptyStateCard(
             systemImage: "building.2",
@@ -346,8 +343,7 @@ struct InvoiceDetailView: View {
         presenter?.invoiceEditor = target
     }
 
-    /// Who presents this screen's sheets: Invoices or Clients, above the iPhone Duo's switch between the list beside
-    /// its detail and the phone's stack.
+    /// Who presents this screen's sheets: Invoices or Clients, above the Duo's switch between split and stack.
     private var presenter: DetailSheets? {
         assert(sheets != nil, "An invoice's screen needs Invoices or Clients (detailSheets) to present its sheets")
         return sheets

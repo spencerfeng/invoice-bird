@@ -1,6 +1,5 @@
-/// Which words a billing address's fields use in a country (DESIGN.md, PostalAddress): Suburb and Postcode in
-/// Australia, City and ZIP code in the US, Town and Postcode in the UK, City and Postcode elsewhere. The app
-/// writes the words, so they can be translated.
+/// A billing address's field names in a country (DESIGN.md, PostalAddress), such as Suburb and Postcode in Australia.
+/// The app supplies the words, so they translate.
 public struct AddressLabels: Hashable, Sendable {
     public enum City: Hashable, Sendable {
         case suburb, city, town

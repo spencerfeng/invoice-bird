@@ -37,14 +37,14 @@ extension SchemaV1 {
 
         // MARK: Invoices
 
-        /// Invoice numbers are prefix + next number, e.g. "INV-" + "0001". The next number is digits as typed
-        /// (leading zeros kept) and moves on every time an invoice is created.
+        /// Numbers are prefix + next number. The next number is digits as typed (leading zeros kept) and moves on with
+        /// every new invoice.
         var numberPrefix: String = "INV-"
         var nextInvoiceNumber: String = "0001"
         var defaultAmountsAre: AmountsAre = AmountsAre.exclusive // swiftlint:disable:this redundant_type_annotation
         /// Payment terms: new invoices are due this many days after their issue date.
         var defaultTermsDays: Int = 14
-        /// "I'm not registered for GST": new invoices default to No tax and tax rows are hidden.
+        /// Not registered for tax: new invoices default to no tax and tax rows are hidden.
         var notRegistered: Bool = false
         /// The rate new lines start with. Chosen only in Settings › Tax.
         var defaultTaxRate: TaxRate?
@@ -58,8 +58,7 @@ extension SchemaV1 {
         /// Remembered choice from the Send sheet. Nil asks each time.
         var sendMethod: SendMethod?
 
-        /// When first-launch setup was finished. Nil while setup is still running, so the app can reopen at the
-        /// step it was left on.
+        /// When setup finished; nil while it's running, so the app reopens at the step it was left on.
         var setupFinishedAt: Date?
 
         var createdAt: Date = Date.now // swiftlint:disable:this redundant_type_annotation
@@ -76,8 +75,7 @@ enum PaperSize: String, Codable, CaseIterable {
     case a4
     case letter
 
-    /// What the paper size starts as for a business in `countryCode`: Letter in the US and Canada, A4 elsewhere.
-    /// The user can change it in Settings.
+    /// The starting paper size for `countryCode`: Letter in the US and Canada, A4 elsewhere.
     static func `default`(forCountry countryCode: String) -> PaperSize {
         ["US", "CA"].contains(countryCode.uppercased()) ? .letter : .a4
     }

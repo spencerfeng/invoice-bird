@@ -1,9 +1,8 @@
 import Foundation
 
-/// The Invoices "Collected" card (DESIGN.md › Invoices; board Invoices): money in, by the calendar month it was
-/// paid in, in the user's time zone. In one currency only (totals never mix currencies); payments in others are
-/// left out and said to be. At least 24 months, ending with this month, back to the first payment. The Collected
-/// screen shows the last 12 months or a calendar year (``years``, ``year(_:)``).
+/// Money in by the calendar month paid, in the user's time zone (DESIGN.md › Invoices; board Invoices). One currency
+/// only; payments in others are left out and noted. At least 24 months ending this month, back to the first payment.
+/// Home shows 12 months or a year (``years``, ``year(_:)``).
 public struct CollectedIncome: Hashable, Sendable {
     /// A paid invoice: when it was paid and its total.
     public struct Payment: Hashable, Sendable {
@@ -58,8 +57,8 @@ public struct CollectedIncome: Hashable, Sendable {
         while start <= thisMonth {
             let total = (byMonth[start] ?? []).map(\.total).sum(in: currency)
             months.append(Month(start: start, total: total, isCurrent: start == thisMonth))
-            // Snapped to the month's start: where a month starts at 1 am (daylight saving beginning at midnight),
-            // adding a month to it would land an hour late from then on and miss every later month's payments.
+            // Snapped to the month's start: where a month starts at 1 am (DST at midnight), adding a month lands an
+            // hour late and misses later payments.
             guard let next = calendar.date(byAdding: .month, value: 1, to: start) else { break }
             start = monthStart(next)
         }
@@ -101,8 +100,7 @@ public struct CollectedIncome: Hashable, Sendable {
         window(endingWith: months.count - 1)
     }
 
-    /// A calendar year's months, January on: $0 before the first payment, and none past this month. Nil for a
-    /// year that hasn't started.
+    /// A year's months from January: $0 before the first payment, none past this month. Nil for a year not yet started.
     public func year(_ year: Int) -> Window? {
         let thisMonth = months[months.count - 1].start
         let shown = (1 ... 12).compactMap { month -> Month? in

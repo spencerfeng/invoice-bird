@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// The line under iCloud sync ("Synced just now", "iCloud is full · Saved on this iPhone"), kept current each
-/// minute.
+/// The status line under iCloud sync, refreshed each minute.
 struct SyncStatusText: View {
     let sync: ICloudSync
-    /// You're Premium starts it with "On · " while syncing.
+    /// The Premium thanks screen prefixes it with "On · " while syncing.
     var saysOn = false
 
     var body: some View {

@@ -1,15 +1,14 @@
 import InvoiceKit
 
-/// Free or Premium (DESIGN.md, Free and Premium): the free plan prints Classic, in any colour (colours free for
-/// everyone, decided with Spencer, 2026-12-19). This is the one place that rule lives.
+/// The one place the plan rule lives (DESIGN.md, Free and Premium): free prints Classic, in any colour (colours free
+/// for everyone, decided with Spencer, 2026-12-19).
 enum Plan {
     /// Live: follows purchases, restores and refunds (``PremiumAccess``).
     @MainActor static var isPremium: Bool {
         PremiumAccess.shared.isPremium
     }
 
-    /// What prints for a chosen template and colour: the choice on Premium; on the free plan Classic, in the chosen
-    /// colour.
+    /// What prints: the choice on Premium; Classic in the chosen colour on free.
     static func printed(_ chosen: InvoiceLook, isPremium: Bool) -> InvoiceLook {
         isPremium ? chosen : InvoiceLook(template: .classic, accentColor: chosen.accentColor)
     }
@@ -38,8 +37,8 @@ extension BusinessProfile {
 }
 
 extension Invoice {
-    /// What an invoice prints before it's sent: its own template, else Settings', in Settings' colour, as the plan
-    /// allows. Sending freezes exactly this.
+    /// What an unsent invoice prints: its template, else Settings', in Settings' colour, as the plan allows. Sending
+    /// freezes exactly this.
     func draftLook(settings: BusinessProfile, isPremium: Bool) -> InvoiceLook {
         let chosen = InvoiceLook(
             template: InvoiceTemplate(id: templateID ?? settings.templateID),

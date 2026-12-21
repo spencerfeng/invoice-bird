@@ -1,8 +1,8 @@
 import Observation
 import SwiftData
 
-/// The app's open store, reopened with or without iCloud sync while the app runs (DESIGN.md, iCloud sync): the
-/// same store file either way, so switching never moves or loses data.
+/// The open store, reopened with or without iCloud sync while the app runs (DESIGN.md, iCloud sync). Same file either
+/// way, so switching never moves or loses data.
 @Observable
 @MainActor
 final class LiveStore {
@@ -13,8 +13,7 @@ final class LiveStore {
     private(set) var failure: String?
     /// Goes up when tidying removed something the screens may be showing, so they restart on what's left.
     private(set) var screenRestarts = 0
-    /// Sync is wanted but the store with sync wouldn't open: this iPhone's store is open instead, and nothing will
-    /// come from iCloud.
+    /// Sync is wanted but its store wouldn't open: the local store is open instead.
     private(set) var syncWontOpen = false
 
     @ObservationIgnored private let open: @MainActor (Bool) throws -> ModelContainer
@@ -62,8 +61,8 @@ final class LiveStore {
         }
     }
 
-    /// Changes to the store that may remove what a screen shows (de-duplicating after a merge): done only while it
-    /// syncs, once nothing holds it, and if `work` removed anything the screens restart.
+    /// Changes that may remove what a screen shows (de-duplicating after a merge): only while syncing and nothing holds
+    /// the store; if `work` removed anything, the screens restart.
     func tidy(_ work: @escaping @MainActor (ModelContext) throws -> Bool) {
         guard isSyncing else { return }
         guard holdCount == 0 else {
@@ -81,15 +80,13 @@ final class LiveStore {
 
     private func reopenIfWanted() {
         guard holdCount == 0, let old = container, wantsSync != isSyncing else { return }
-        // Anything not yet saved goes into the file first. The old store stays on screen until the new one is
-        // open, so nothing flashes; the file is open twice for that moment, which SQLite allows, and only one of
-        // the two ever syncs.
+        // Save first. The old store stays on screen until the new one opens, so nothing flashes; SQLite allows the file
+        // open twice, and only one syncs.
         try? old.mainContext.save()
         openStore(sync: wantsSync)
     }
 
-    /// Opens the store, syncing or not. If it won't open, the store already open stays; at launch, it opens on
-    /// this iPhone only instead.
+    /// Opens the store, syncing or not. If it won't open, the open store stays; at launch, it opens locally instead.
     private func openStore(sync: Bool) {
         do {
             container = try open(sync)

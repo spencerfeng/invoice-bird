@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Collected on Home (decided with Spencer, 2026-12-18, on Home itself since 2026-12-20): the chart for the last 12
-/// months or a year, picked in its card, then that period's months to date, newest first. Opens on the last 12
-/// months. On the iPhone Duo's inner screen (board HomeRows, option A) the chart is taller and By month's rows sit in
-/// two columns, reading down the left and then the right (`HomeLayout`).
+/// Home's collected section (decided with Spencer, 2026-12-18; on Home since 2026-12-20): the chart for the last 12
+/// months or a year, then its months to date, newest first. On the Duo's inner screen (board HomeRows, option A) the
+/// chart is taller and the rows sit in two columns (`HomeLayout`).
 struct CollectedSection: View {
     let card: CollectedCard
     /// Home's width, which decides whether By month's rows fit in two columns.
@@ -42,8 +41,8 @@ struct CollectedSection: View {
         }
     }
 
-    /// Board HomeRows: the newest months down the left, the older ones down the right, with a hairline between.
-    /// VoiceOver reads the left column through before the right, so the months stay newest to oldest.
+    /// Board HomeRows: newest months down the left, older down the right, a hairline between. VoiceOver reads left then
+    /// right, so the order holds.
     private func twoColumns(of months: [CollectedCard.MonthRow]) -> some View {
         let columns = HomeLayout.columns(of: months)
         return HStack(alignment: .top, spacing: 0) {
@@ -58,8 +57,7 @@ struct CollectedSection: View {
         }
         // The hairline takes the taller column's height.
         .fixedSize(horizontal: false, vertical: true)
-        // Keeps the left column's priority among the two columns: without it, VoiceOver read the left column before
-        // the chart and the heading.
+        // Keeps the columns after the chart and heading for VoiceOver; without it the left column was read first.
         .accessibilityElement(children: .contain)
     }
 
@@ -76,8 +74,7 @@ struct CollectedSection: View {
     }
 }
 
-/// One of By month's rows, the same in one list or two columns: the month, "so far" for the current one, and what
-/// came in, grey when nothing did.
+/// A by-month row, the same in a list or columns: the month, "so far" for this one, and the amount, grey when zero.
 private struct MonthRowView: View {
     let month: CollectedCard.MonthRow
 

@@ -3,9 +3,9 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates, a large preview and the
-/// accent colour. On the free plan Classic is what prints: the other templates can be previewed but not chosen.
-/// Any colour can be chosen on either plan (decided with Spencer, 2026-12-19), saved at once for new invoices.
+/// The template screen (boards TemplatePicker, TemplatePickerPremium): six templates, a large preview and the accent
+/// colour. Free prints Classic: other templates preview but can't be chosen. Any colour on either plan (decided with
+/// Spencer, 2026-12-19), saved at once.
 @Observable
 @MainActor
 final class TemplatePickerModel {
@@ -24,8 +24,8 @@ final class TemplatePickerModel {
 
     /// The template the large preview shows: the chosen one, or a Premium one being looked at.
     private(set) var previewing: InvoiceTemplate
-    /// A colour picked in the custom circle and not saved yet: the picker saves once it settles, not on every step of a
-    /// drag. Nil when nothing new is picked.
+    /// A custom colour not yet saved: saved once the picker settles, not on every drag step. Nil when nothing new is
+    /// picked.
     private(set) var pendingCustomHex: String?
 
     let settings: BusinessProfile
@@ -86,8 +86,8 @@ final class TemplatePickerModel {
 
     // MARK: Preview
 
-    /// The large preview: a sample invoice from the business to Northwind Studio, in the template being looked
-    /// at and the saved colour. Nil if it can't be made.
+    /// The large preview: a sample invoice to Northwind Studio in the template being viewed and the saved colour. Nil
+    /// if it can't be made.
     var previewDocument: InvoiceDocument? {
         let look = InvoiceLook(
             template: previewing,
@@ -96,9 +96,8 @@ final class TemplatePickerModel {
         return try? InvoiceDocument(invoice: sample, settings: settings, calendar: calendar, locale: locale, look: look)
     }
 
-    /// Made for each preview, so it follows the business's details; never saved: models outside any store. Its first
-    /// line uses the business's own default rate,
-    /// if there is one, so the preview never suggests a rate.
+    /// Made per preview so it follows the business; never saved. Its first line uses the business's default rate, if
+    /// any, so the preview never suggests a rate.
     private var sample: Invoice {
         let today = calendar.startOfDay(for: .now)
         let due = calendar.date(byAdding: .day, value: settings.defaultTermsDays, to: today) ?? today
@@ -130,8 +129,7 @@ final class TemplatePickerModel {
 
     // MARK: Taps
 
-    /// Previews the template; on Premium chooses it too. (On the free plan only Classic prints, and it's already
-    /// what new invoices use.)
+    /// Previews the template; on Premium chooses it too (free already uses Classic).
     func tap(_ template: InvoiceTemplate) throws {
         previewing = template
         guard isPremium else { return }
@@ -139,8 +137,7 @@ final class TemplatePickerModel {
         try context.saveOrRollback()
     }
 
-    /// Premium has just arrived (bought from this screen's See Premium): the template being previewed is the one
-    /// the user wanted, so it's chosen.
+    /// Premium just arrived from this screen: the previewed template is the one wanted, so choose it.
     func premiumArrived() throws {
         guard isPremium, previewing != chosen else { return }
         try tap(previewing)
@@ -153,15 +150,13 @@ final class TemplatePickerModel {
         try context.saveOrRollback()
     }
 
-    /// The custom circle's picker has moved to `hex`; ``customPickerSettled()`` saves it. Its own colour, the one
-    /// it follows from the choice, is nothing new.
+    /// The custom picker moved to `hex`; ``customPickerSettled()`` saves it. Its own current colour isn't new.
     func pickCustom(hex: String) {
         pendingCustomHex = hex == selectedAccent.hex ? nil : hex
     }
 
-    /// The custom circle's picker has settled: saves the colour picked, if there's still a new one. Nothing picked
-    /// saves nothing, so the circle starting again (folding or unfolding the iPhone Duo rearranges the screen) never
-    /// puts back an older colour over one just chosen or synced in.
+    /// Saves the picked colour once the picker settles, if still new. Nothing picked saves nothing, so a restarted
+    /// circle (folding the Duo rearranges the screen) never restores an older colour.
     func customPickerSettled() throws {
         guard let hex = pendingCustomHex else { return }
         pendingCustomHex = nil

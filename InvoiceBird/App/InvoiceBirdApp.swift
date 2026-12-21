@@ -28,9 +28,8 @@ struct InvoiceBirdApp: App {
         })
     }
 
-    /// Debug-only switch for working on setup: every launch opens setup at Welcome, with the saved business
-    /// pre-filled (each Finish replaces the tax rates). Off by default, so the app opens to its tabs with its
-    /// data; turn it on with the `-DebugAlwaysShowSetup YES` launch argument. Always off in Release.
+    /// Debug-only: with `-DebugAlwaysShowSetup YES`, every launch opens setup with the saved business pre-filled
+    /// (finishing replaces the tax rates). Always off in Release.
     static func alwaysShowSetup(in defaults: UserDefaults) -> Bool {
         #if DEBUG
             defaults.bool(forKey: "DebugAlwaysShowSetup")
@@ -43,8 +42,8 @@ struct InvoiceBirdApp: App {
         WindowGroup {
             Group {
                 if let container = store.container, let navigation {
-                    // Reopening the store (sync turned on or off), or tidying away what they may show, starts the
-                    // screens afresh, on the same tab.
+                    // Reopening the store (sync on or off), or tidying what the screens show, restarts them on the same
+                    // tab.
                     AppRootView(container: container, navigation: navigation)
                         .id([ObjectIdentifier(container).hashValue, store.screenRestarts])
                         .modelContainer(container)
@@ -61,8 +60,7 @@ struct InvoiceBirdApp: App {
                 }
             }
             .environment(store)
-            // At the top: inside the screens' container, their restart (tidying away the replaced business)
-            // closed it at once.
+            // At the top: inside the screens' container, their restart closed it at once.
             .businessArrivedAlert(navigation)
             .tint(Theme.accent)
             .task { await PremiumAccess.shared.start() }

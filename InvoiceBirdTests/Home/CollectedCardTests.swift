@@ -4,7 +4,7 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// The Invoices "Collected" card (board Invoices): which invoices count, and how it reads.
+/// Home's collected card (board Invoices): which invoices count, and how it reads.
 @MainActor
 struct CollectedCardTests {
     private let australia = Locale(identifier: "en_AU")

@@ -1,5 +1,5 @@
-/// The PDF's look (DESIGN.md, Templates): Classic is free; the other five come with Premium. Stored by `id` in
-/// Settings and on an invoice that picks its own.
+/// The PDF's look (DESIGN.md, Templates): Classic is free, the other five Premium. Stored by `id` in Settings and on an
+/// invoice that picks its own.
 public enum InvoiceTemplate: String, CaseIterable, Hashable, Sendable, Identifiable {
     case classic, modern, minimal, bold, elegant, compact
 

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A field's error, under the field: 13 pt red text with a "!" in a circle (boards OnboardTaxError,
-/// OnboardBusinessError).
+/// A field's error: 13 pt red text after a "!" in a circle (boards OnboardTaxError, OnboardBusinessError).
 struct FieldErrorText: View {
     let message: LocalizedStringResource
 

@@ -4,8 +4,8 @@ import SwiftData
 import Testing
 import UIKit
 
-/// The Adjust logo sheet (board LogoCrop) and the Logo row: add, adjust again, remove. Remove background is
-/// Premium; the tests that don't say otherwise are on Premium.
+/// Adjust Logo (board LogoCrop) and the logo row: add, adjust again, remove. Background removal is Premium; tests are
+/// on Premium unless they say otherwise.
 @MainActor
 struct LogoEditorModelTests {
     /// A white 400 × 200 image with a red block: a logo on a plain background.

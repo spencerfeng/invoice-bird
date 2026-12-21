@@ -3,11 +3,10 @@ import PDFKit
 import SwiftData
 import SwiftUI
 
-/// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the six templates in a row, a large preview
-/// of the one being looked at (the real first page of a sample invoice), and the accent colour. On the free
-/// plan a card offers Premium and the other templates show ★ Premium; any colour can be chosen on either plan.
-/// On the iPhone Duo's inner screen (board Templates) the templates, three across, and the colours sit in a column
-/// beside a larger preview (`TemplatePickerLayout`).
+/// The template screen (boards TemplatePicker, TemplatePickerPremium): six templates, a large preview of a real sample
+/// first page, and the accent colour. On free a card offers Premium and other templates show ★; any colour on either
+/// plan. On the Duo's inner screen (board Templates) templates and colours sit in a column beside a larger preview
+/// (`TemplatePickerLayout`).
 struct TemplatePickerView: View {
     @State private var model: TemplatePickerModel
     @State private var preview: UIImage?
@@ -66,8 +65,8 @@ struct TemplatePickerView: View {
         .onChange(of: custom) { _, colour in
             model.pickCustom(hex: colour.hex)
         }
-        // Saved once the picker settles, not on every step of a drag, which also redrew the whole PDF. Here, not on
-        // the circle, so folding or unfolding the iPhone Duo, which rearranges the screen, doesn't start it again.
+        // Saved once the picker settles, not every drag step (which redrew the PDF). Here, not on the circle, so
+        // folding the Duo doesn't restart it.
         .task(id: model.pendingCustomHex) {
             guard model.pendingCustomHex != nil else { return }
             try? await Task.sleep(for: .milliseconds(350))
@@ -96,8 +95,8 @@ struct TemplatePickerView: View {
 
     // MARK: Banner
 
-    /// What Premium brings, as a card like the app's other hints (decided with Spencer, 2026-12-18). No ✕: the
-    /// free plan can't choose these templates without it.
+    /// What Premium brings, as a hint card (decided with Spencer, 2026-12-18). No ✕: free can't choose these templates
+    /// without it.
     private var banner: some View {
         EmptyStateCard(
             systemImage: "star.fill",
@@ -119,9 +118,9 @@ struct TemplatePickerView: View {
             }
             .padding(.vertical, 2)
         }
-        // Scrolls across the page's 16 pt margins to the safe area's edges, and no further: on the iPhone Duo the
-        // system's column of bar buttons and tabs is at the side, and the thumbnails used to pass under it. A
-        // scroll view draws into the safe area beside it, so it's clipped to its own frame.
+        // Scrolls across the 16 pt margins to the safe area's edges and no further: on the Duo the system column sits
+        // at the side and thumbnails passed under it. Clipped to its frame since a scroll view draws into the safe
+        // area.
         .contentMargins(.horizontal, 16, for: .scrollContent)
         .padding(.horizontal, -16)
         .clipped()
@@ -165,8 +164,7 @@ struct TemplatePickerView: View {
 
     // MARK: Preview
 
-    /// Changes whenever anything the preview shows does: the template and colour, and the business's details
-    /// (a change synced in while the screen is open redraws it too).
+    /// Changes with anything the preview shows: template, colour and business details (including synced changes).
     private var previewKey: Int {
         let settings = model.settings
         var hasher = Hasher()

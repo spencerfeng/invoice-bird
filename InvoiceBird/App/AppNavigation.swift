@@ -3,8 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Where the app is: first-launch setup, or the tabs and which one is selected. Owned at the root so setup can
-/// hand over to Home ("Go to Home") and Home's tiles can open Invoices on a chip.
+/// Where the app is: setup, or the tabs and which is selected. Owned at the root so setup can hand over to Home and
+/// Home's tiles can open Invoices on a chip.
 @Observable
 @MainActor
 final class AppNavigation {
@@ -17,7 +17,7 @@ final class AppNavigation {
     enum Restore: Equatable {
         /// The App Store hasn't said yet whether this is Premium.
         case checkingPremium
-        /// "Restoring from iCloud…": Premium syncs, and iCloud's data is on its way.
+        /// Restoring from iCloud: Premium syncs and iCloud's data is on its way.
         case restoring
     }
 
@@ -25,11 +25,9 @@ final class AppNavigation {
     private(set) var restore: Restore?
     /// While restoring, sync is in trouble (it retries by itself): Set Up While Waiting is offered at once.
     private(set) var offersSetUpNow = false
-    /// A business whose setup finished before this was opened came from iCloud, not from this setup (by the
-    /// iPhones' clocks).
+    /// A business that finished setup before this opened came from iCloud (by the iPhones' clocks).
     private let openedAt: Date
-    /// "Your business arrived from iCloud": after Set Up While Waiting, iCloud's business replaced anything set up
-    /// here.
+    /// After setting up while waiting, iCloud's business replaced the one set up here: the user is told once.
     var showsBusinessArrived = false
     /// When Set Up While Waiting was chosen, kept across launches until iCloud's business arrives.
     private let defaults: UserDefaults
@@ -44,8 +42,8 @@ final class AppNavigation {
         restore = !alwaysShowSetup && step == .welcome ? .checkingPremium : nil
     }
 
-    /// What's known about Premium, sync and iCloud's data: decides between restoring, setup and the tabs. A
-    /// business arriving from iCloud ends setup at any step, so setup never saves over it.
+    /// Decides between restoring, setup and the tabs. A business arriving from iCloud ends setup at any step, so setup
+    /// never saves over it.
     func update(_ signals: RestoreSignals) {
         noticeReplacedBusiness(signals.businessFinishedAt)
         guard showsSetup, !alwaysShowSetup else { return }
@@ -64,15 +62,15 @@ final class AppNavigation {
         }
     }
 
-    /// "Set Up While Waiting" on Restoring from iCloud…: setup starts. If iCloud's business arrives later it
-    /// replaces the one set up here, and the user is told once.
+    /// Starts setup while restoring. If iCloud's business arrives later it replaces this one, and the user is told
+    /// once.
     func setUpWhileWaiting(now: Date = .now) {
         restore = nil
         defaults.set(now, forKey: Self.setUpWhileWaitingKey)
     }
 
-    /// A business that finished setup before Set Up While Waiting was chosen came from iCloud. This goes by the
-    /// iPhones' clocks, which iOS keeps to within a second or so.
+    /// A business that finished setup before the user chose to set up while waiting came from iCloud (iOS keeps the
+    /// clocks within a second or so).
     private func noticeReplacedBusiness(_ finishedAt: Date?) {
         guard
             let chosen = defaults.object(forKey: Self.setUpWhileWaitingKey) as? Date,
@@ -82,7 +80,7 @@ final class AppNavigation {
         showsBusinessArrived = true
     }
 
-    /// Set by "Create My First Invoice"; Home opens a new invoice once, then clears it.
+    /// Set by setup's last screen; Home opens a new invoice once, then clears it.
     private(set) var wantsNewInvoice = false
 
     /// Ends setup's screens and opens Home, with a new invoice on top if `creatingInvoice`.

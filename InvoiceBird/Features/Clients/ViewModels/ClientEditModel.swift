@@ -3,8 +3,7 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// The New Client and Edit Client sheet (board ClientEdit, ✕ / ✓): company, contact, email, phone, billing address
-/// and more. Only Company is required.
+/// The client sheet (board ClientEdit, ✕ / ✓). Only Company is required.
 @Observable
 @MainActor
 final class ClientEditModel {

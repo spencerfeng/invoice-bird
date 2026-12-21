@@ -2,8 +2,7 @@ import Foundation
 @testable import Invoice_Bird
 import Testing
 
-/// The note over the Premium screen when New invoice or Duplicate is past the free plan's cap (board
-/// PremiumLimit).
+/// The Premium screen's note when a new invoice or duplicate passes the free cap (board PremiumLimit).
 struct PremiumLimitNoteTests {
     private let australia = Locale(identifier: "en_AU")
 

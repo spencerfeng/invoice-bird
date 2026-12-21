@@ -4,8 +4,8 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// The free plan's counter (DESIGN.md, Free and Premium): this month's counted invoice ids in iCloud's key-value
-/// store and the Keychain, so a deleted invoice still counts and the count survives a reinstall.
+/// The free plan's counter (DESIGN.md, Free and Premium): this month's ids in iCloud and the Keychain, so a deleted
+/// invoice still counts and reinstalls keep the count.
 @MainActor
 struct FreeInvoiceCounterTests {
     private let today = day(2026, 12, 17)

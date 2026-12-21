@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The big value at the top of a settings sheet: a caption, the value large, and an optional line under it
-/// (Edit Rate's "GST · 10% · On $100.00: $10.00 tax"; Number format's next invoice).
+/// The big value atop a settings sheet: a caption, the value, and an optional line under it.
 struct HeadlineCard: View {
     let caption: String
     let value: String

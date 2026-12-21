@@ -1,8 +1,8 @@
 import Foundation
 import InvoiceKit
 
-/// The Invoices list (board Invoices): the rows for the chosen chip and search, newest first. Statuses are worked
-/// out for `today` when shown, with no background job.
+/// The Invoices list (board Invoices): rows for the chip and search, newest first, with statuses worked out for `today`
+/// when shown.
 struct InvoiceList {
     struct Row: Identifiable {
         let invoice: Invoice

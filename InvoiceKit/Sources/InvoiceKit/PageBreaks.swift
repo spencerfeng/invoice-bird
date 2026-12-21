@@ -1,12 +1,8 @@
-/// Where a long invoice's lines break across pages (DESIGN.md, PDF: multi-page when lines overflow). The app
-/// measures each line's height on the page; this decides which lines go on which page.
+/// Where a long invoice's lines break across pages (DESIGN.md, PDF). The app measures line heights; this assigns pages.
 public enum PageBreaks {
-    /// The line indexes on each page, in order. `firstPage` and `laterPages` are the heights left for lines
-    /// (the first page also carries the header); `totals` is the block that must follow the last line (the
-    /// totals, notes and payment details), always on the last page. Pages fill in order. If the totals don't
-    /// fit after the last line, that line moves over with them, so the totals never sit alone; when even that
-    /// won't fit (a lone line under the header, or a very tall totals block), the last page holds only the
-    /// totals and has no lines. A line taller than a page still gets a page of its own.
+    /// Line indexes per page. `firstPage` and `laterPages` are the heights left for lines; `totals` must follow the
+    /// last line on the last page. If it doesn't fit, the last line moves over with it so totals never sit alone; if
+    /// even that won't fit, the last page holds only totals. A line taller than a page gets its own.
     public static func split(lineHeights: [Double], firstPage: Double, laterPages: Double, totals: Double) -> [[Int]] {
         var pages: [[Int]] = [[]]
         var room = firstPage

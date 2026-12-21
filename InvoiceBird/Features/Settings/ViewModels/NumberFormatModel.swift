@@ -3,8 +3,8 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Number format (Settings › Invoices): the prefix and the next number, with the number the next invoice
-/// will get. A number already used is skipped, as when making an invoice, so the preview says so.
+/// The number format sheet: prefix and next number, previewing the next invoice's number. A used number is skipped, as
+/// when making an invoice, and the preview says so.
 @Observable
 @MainActor
 final class NumberFormatModel {
@@ -29,7 +29,7 @@ final class NumberFormatModel {
         InvoiceNumbering(prefix: prefix, nextNumber: nextNumber)
     }
 
-    /// What the next invoice gets, e.g. "INV-0042"; the typed number while it isn't digits.
+    /// The next invoice's number; the typed text while it isn't digits.
     var preview: String {
         Self.preview(prefix: prefix, nextNumber: nextNumber, in: context)
     }
@@ -45,7 +45,7 @@ final class NumberFormatModel {
         return numbering.numberForNewInvoice(existing: existing)
     }
 
-    /// Says why the preview skips ahead: "FD-1042 is already used, so the next invoice is FD-1043."
+    /// Why the preview skips ahead: the typed number is already used.
     var note: String? {
         guard numbering != nil else { return nil }
         let typed = prefix + nextNumber

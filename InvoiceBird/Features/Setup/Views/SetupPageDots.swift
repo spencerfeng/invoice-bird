@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The three-step page dots in a setup step's bar (board Onboarding). The current step's dot is a 22 pt pill;
-/// dots up to it are the accent, the rest the line grey.
+/// Setup's page dots (board Onboarding): the current one a 22 pt pill; dots up to it in the accent, the rest grey.
 struct SetupPageDots: View {
     /// 0 for Welcome, 1 for Your business, 2 for Tax.
     let page: Int

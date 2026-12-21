@@ -4,9 +4,8 @@ import PDFKit
 import Testing
 import UIKit
 
-/// Reference images for the PDF's look (BUILD_PLAN, Phase 9): a page is drawn to a PNG and compared with the one
-/// recorded in `__Snapshots__` beside this file. A missing reference is recorded and the test fails once, so it's
-/// reviewed before it counts; set `RECORD_SNAPSHOTS=1` to re-record on purpose after a design change.
+/// PDF reference images (BUILD_PLAN, Phase 9): a page drawn to PNG is compared with `__Snapshots__`. A missing
+/// reference is recorded and fails once, so it's reviewed; `RECORD_SNAPSHOTS=1` re-records after a design change.
 @MainActor
 enum PDFSnapshot {
     /// How much may differ before it counts as a change: rendering noise, not design.
@@ -46,8 +45,7 @@ enum PDFSnapshot {
         )
     }
 
-    /// The share of pixels that differ noticeably (more than 16 of 255 in any channel), or nil if the images
-    /// can't be compared (different sizes, unreadable).
+    /// The share of pixels differing by more than 16 of 255 in any channel, or nil if the images can't be compared.
     static func changedShare(_ first: Data, _ second: Data) -> Double? {
         guard
             let one = pixels(first), let two = pixels(second), one.count == two.count,

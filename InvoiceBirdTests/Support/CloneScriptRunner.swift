@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
 
-/// Runs `ci_scripts/ci_post_clone.sh` against a temp copy of the files it writes, so version tests do not
-/// touch the real `Configuration/Base.xcconfig` or call Homebrew.
+/// Runs `ci_scripts/ci_post_clone.sh` on a temp copy of the files it writes, so tests don't touch
+/// `Configuration/Base.xcconfig` or call Homebrew.
 enum CloneScriptRunner {
     struct Result {
         var status: Int32

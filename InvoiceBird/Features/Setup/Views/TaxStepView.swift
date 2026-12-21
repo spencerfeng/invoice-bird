@@ -1,15 +1,14 @@
 import InvoiceKit
 import SwiftUI
 
-/// Setup step 2 (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError).
-/// Finish Setup saves.
+/// Setup's tax step (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError).
 struct TaxStepView: View {
     @Bindable var model: TaxStepModel
     let onBack: () -> Void
     let onFinished: () -> Void
     /// The not-registered note's 14 pt (between footnote and subheadline), scaling with Dynamic Type.
     @ScaledMetric(relativeTo: .subheadline) private var noteSize: CGFloat = 14
-    /// The "Rate" header's column: the % box, its gap and the "%" sign (88 pt at the default text size).
+    /// The rate header's column: the % box, gap and sign (88 pt at default size).
     @ScaledMetric(relativeTo: .subheadline) private var rateColumnWidth: CGFloat = 88
     @State private var saveFailed = false
 
@@ -96,8 +95,7 @@ struct TaxStepView: View {
     }
 }
 
-/// One rate: name and %, an optional second part (Canada, India) and the combined line, each row ending in a
-/// full-width divider.
+/// One rate: name and %, an optional second part (Canada, India) and the combined line, each row ending in a divider.
 private struct RateRowEditor: View {
     let model: TaxStepModel
     @Binding var row: TaxStepModel.Row

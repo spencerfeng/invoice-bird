@@ -8,8 +8,7 @@ extension Invoice {
         case notAllowed(InvoiceAction)
     }
 
-    /// Marks the invoice sent on `date` and freezes what it was sent with: each line's tax parts, the client's
-    /// details, the template and the colour, so later edits never change an invoice the client already has.
+    /// Marks the invoice sent on `date` and freezes what it was sent with, so later edits never change it.
     @MainActor
     func markSent(at date: Date, settings: BusinessProfile, isPremium: Bool = Plan.isPremium) throws {
         try check(.markSent, at: date)
@@ -17,11 +16,9 @@ extension Invoice {
         freezeSentDetails(settings: settings, isPremium: isPremium)
     }
 
-    /// Freezes what the client has: the template, the colour, the client's details and each line's tax, as they
-    /// are now. Run on sending, and again when a sent invoice is edited (QuickBooks style), so the next PDF and
-    /// email show the edited version.
-    /// The template and colour frozen are the ones that print: on the free plan, Classic in the chosen colour,
-    /// whatever template was picked, so a later upgrade never changes what the client already has.
+    /// Freezes each line's tax, the client, the template and colour. Runs on sending and when a sent invoice is edited
+    /// (QuickBooks style), so the next PDF shows the edit. The look frozen is what prints (Classic on the free plan),
+    /// so upgrading never changes a sent invoice.
     @MainActor
     func freezeSentDetails(settings: BusinessProfile, isPremium: Bool = Plan.isPremium) {
         let look = draftLook(settings: settings, isPremium: isPremium)
@@ -35,8 +32,7 @@ extension Invoice {
         }
     }
 
-    /// Undoes Mark as Sent: the invoice is a draft again and follows its rates, client, template and colour
-    /// as they are now.
+    /// Back to a draft, which follows its rates, client, template and colour as they are now.
     func markNotSent() throws {
         try check(.markNotSent, at: .now)
         sentAt = nil
@@ -58,8 +54,8 @@ extension Invoice {
         paidAt = nil
     }
 
-    /// Deletes a draft for good. Sent invoices can't be deleted, only voided, so the record is kept. Saved at
-    /// once. Its number stays used (see ``makeNew(in:settings:today:calendar:)``).
+    /// Deletes a draft and saves. Sent invoices can only be voided. Its number stays used
+    /// (``makeNew(in:settings:today:calendar:)``).
     func delete(from context: ModelContext) throws {
         try check(.delete, at: .now)
         context.delete(self)
@@ -72,8 +68,8 @@ extension Invoice {
         voidedAt = date
     }
 
-    /// Throws unless the invoice's status on `date` allows `action`. The calendar only decides Sent vs Overdue,
-    /// which allow the same actions, so the device's own calendar is fine here.
+    /// Throws unless the status on `date` allows `action`. The calendar only splits Sent from Overdue, which allow the
+    /// same actions, so the device's is fine.
     private func check(_ action: InvoiceAction, at date: Date) throws {
         guard status(today: date, calendar: .current).allows(action) else { throw ActionError.notAllowed(action) }
     }

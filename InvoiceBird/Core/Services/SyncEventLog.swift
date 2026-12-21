@@ -2,8 +2,7 @@ import CoreData
 import Foundation
 import os
 
-/// Logs Core Data's iCloud sync events in Debug builds, so a device run shows whether setup, export and
-/// import succeeded. SwiftData syncs through `NSPersistentCloudKitContainer`, which posts these events.
+/// Logs Core Data's iCloud sync events in Debug, so a device run shows whether setup, export and import worked.
 enum SyncEventLog {
     /// The line to log for an event, or nil while it is still running.
     static func message(kind: SyncEvent.Kind, finished: Bool, succeeded: Bool, error: String?) -> String? {

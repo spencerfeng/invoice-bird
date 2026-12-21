@@ -2,22 +2,20 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// A client's screen (DESIGN.md, Clients): who they are, what they owe, New Invoice for This Client, and their
-/// invoices, newest first. Edit opens the client sheet. Whoever pushes it declares the `Invoice` destination its
-/// invoice rows link to, on the same navigation stack.
+/// A client's screen (DESIGN.md, Clients): details, what they owe, a new-invoice button and their invoices, newest
+/// first. Whoever pushes it declares the `Invoice` destination on the same stack.
 struct ClientDetailView: View {
     let client: Client
     let settings: BusinessProfile?
-    /// Deleting the client, asked for in Edit: called once the sheet has closed, so whoever pushed this screen can
-    /// close it before the client goes.
+    /// Delete from the edit sheet: called once the sheet closes, so whoever pushed this screen can close it before the
+    /// client goes.
     var onDelete: (Client) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
     @State private var editingClient = false
     @State private var deleteRequested = false
     @State private var editingInvoice: InvoiceEditorTarget?
-    /// Clients presents the editors, so folding the iPhone Duo doesn't close them; nil in previews, where this screen
-    /// presents them.
+    /// Clients presents the editors so folding the Duo doesn't close them; nil in previews, where this screen does.
     @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false

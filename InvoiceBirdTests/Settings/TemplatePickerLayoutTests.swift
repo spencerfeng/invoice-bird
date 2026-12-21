@@ -2,8 +2,7 @@
 import SwiftUI
 import Testing
 
-/// When Invoice Template puts the templates and colours in a column beside a large preview (board Templates, on the
-/// iPhone Duo's inner screen) and when it keeps the iPhone's single column.
+/// When the template screen puts templates and colours beside a large preview (board Templates, Duo's inner screen).
 struct TemplatePickerLayoutTests {
     @Test func `the Duo's inner screen puts the preview beside the templates`() {
         // 951 pt less the system's column of bar buttons and tabs, as measured on the simulator.

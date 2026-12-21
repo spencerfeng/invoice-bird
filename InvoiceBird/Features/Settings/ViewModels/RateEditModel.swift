@@ -3,10 +3,9 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// New Rate and Edit Rate (boards RateEdit, RateEditCA): a name and a %, or for a combined tax a name like
-/// "GST + PST" with a % for each part; a heading showing the tax on 100 as it's typed; and Archive (a used
-/// rate) or Delete (an unused one). The app never suggests a %; it only starts a second part with the
-/// country's usual name.
+/// The rate sheet (boards RateEdit, RateEditCA): a name and %, or a combined name with a % per part; a heading showing
+/// tax on 100 as typed; archive (used) or delete (unused). The app never suggests a %; a second part only starts with
+/// the country's usual name.
 @Observable
 @MainActor
 final class RateEditModel {
@@ -19,7 +18,7 @@ final class RateEditModel {
         case archive, delete
     }
 
-    /// The Name field: "Sales tax", or "GST + PST" for a two-part rate.
+    /// The Name field: one name, or "GST + PST" for two parts.
     var name: String
     var percent: String
     private(set) var hasSecondPart: Bool
@@ -49,21 +48,21 @@ final class RateEditModel {
         CountryTax(countryCode: settings.countryCode)
     }
 
-    /// The Name field's example: the country's tax word ("GST", "Sales tax"). Only wording, never a rate.
+    /// The Name field's example: the country's tax word, never a rate.
     var namePrompt: String {
         countryTax.suggestedRateName
     }
 
     // MARK: Parts
 
-    /// The parts' names from the Name field: "GST + PST" gives GST and PST.
+    /// The parts' names split from the Name field.
     private var partNames: [String] {
         guard hasSecondPart else { return [name.trimmingCharacters(in: .whitespaces)] }
         return name.split(separator: "+", omittingEmptySubsequences: false)
             .map { $0.trimmingCharacters(in: .whitespaces) }
     }
 
-    /// The rate rows' titles: "Rate" for a single rate, else each part's name.
+    /// The rate rows' titles: one generic title, or each part's name.
     var partTitles: [String] {
         guard hasSecondPart else { return [String(localized: "Rate")] }
         let names = partNames
@@ -73,14 +72,14 @@ final class RateEditModel {
         return [first, second]
     }
 
-    /// "+ Add a Second Part": the name becomes "GST + PST", the second part named as the country usually does.
+    /// Adds a second part: the name joins the country's usual second tax.
     func addSecondPart() {
         hasSecondPart = true
         let first = name.trimmingCharacters(in: .whitespaces).nilIfBlank ?? countryTax.suggestedRateName
         name = "\(first) + \(countryTax.suggestedSecondPartName ?? "")"
     }
 
-    /// "Use a Single Rate": back to the first part alone.
+    /// Back to the first part alone.
     func useSingleRate() {
         let first = partNames.first ?? ""
         hasSecondPart = false
@@ -128,7 +127,7 @@ final class RateEditModel {
 
     // MARK: Heading
 
-    /// "Sales tax", or "GST + PST".
+    /// The heading's name.
     var headingName: String {
         validation.parts?.displayName ?? name
     }
@@ -138,8 +137,7 @@ final class RateEditModel {
         TaxRateParts.percentText(validation.parts?.combinedPercent ?? 0)
     }
 
-    /// "On $100.00: $8.25 tax", or for two parts "On $100.00: GST $5.00 + PST $7.00 tax", in the business's
-    /// currency.
+    /// The tax on 100 in the business's currency, split by part for two parts.
     var headingExample: String? {
         guard let parts = validation.parts, let currency = Currency(code: settings.currencyCode) else { return nil }
         let hundred = Money(100, currency: currency).text(locale: locale)
@@ -165,7 +163,7 @@ final class RateEditModel {
         return (rate.lineItems ?? []).isEmpty ? .delete : .archive
     }
 
-    /// "Used on 14 invoices. Changing the % won't affect invoices you've already sent."
+    /// How many invoices use the rate, and that changing it won't affect sent ones.
     var usage: String? {
         let count = invoicesUsing
         guard count > 0 else { return nil }

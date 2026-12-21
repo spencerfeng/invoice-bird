@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Pushes Your business from a screen deeper in a tab, such as an invoice's "Add Address", on that tab's own stack.
+/// Pushes Your Business on the current tab's stack from deeper in it, such as an invoice's address hint.
 struct YourBusinessRoute: Hashable {}
 
 extension View {

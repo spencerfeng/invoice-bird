@@ -4,8 +4,8 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// Invoice Template (boards TemplatePicker, TemplatePickerPremium): the templates, the preview and the accent
-/// colour, on the free plan and on Premium.
+/// The template screen (boards TemplatePicker, TemplatePickerPremium): templates, preview and accent colour, on free
+/// and Premium.
 @MainActor
 struct TemplatePickerModelTests {
     private let australia = Locale(identifier: "en_AU")

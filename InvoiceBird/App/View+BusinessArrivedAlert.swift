@@ -1,9 +1,8 @@
 import SwiftUI
 
 extension View {
-    /// "Your business arrived from iCloud", on the iPhone that set up while waiting (``AppNavigation``). Put it at
-    /// the top of the window: the screens restart as the replaced business is tidied away, and an alert anywhere
-    /// in or around them is closed by that, which counts as seen.
+    /// Tells the iPhone that set up while waiting that iCloud's business arrived (``AppNavigation``). At the top of the
+    /// window: the screens restart as the old business is tidied, closing any alert inside them.
     func businessArrivedAlert(_ navigation: AppNavigation?) -> some View {
         modifier(BusinessArrivedAlert(navigation: navigation))
     }

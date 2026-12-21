@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Mark Paid's question (DESIGN.md, Invoice status): the date the money arrived, today by default, never
-/// before the invoice was sent.
+/// The paid date (DESIGN.md, Invoice status): today by default, never before it was sent.
 struct MarkPaidSheet: View {
     let sentAt: Date?
     /// Kept by whoever presents the sheet (``DetailSheets``), so folding the iPhone Duo doesn't lose it.

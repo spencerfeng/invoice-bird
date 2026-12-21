@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Confirms a client's Delete or Archive (DESIGN.md, Clients: red, confirmed, Archive naming the invoice count),
-/// then does it. The dialog shows the request's own words, taken when it opened.
+/// Confirms a client's delete or archive (DESIGN.md, Clients: red, confirmed, archive naming the invoice count), then
+/// does it, in the words taken when it opened.
 struct ClientActionConfirmation: ViewModifier {
     @Binding var request: ClientActionRequest?
     var onDone: () -> Void = {}

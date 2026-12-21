@@ -33,7 +33,7 @@ extension AccentColor {
     }
 }
 
-/// A small grey capital label ("BILL TO", "ISSUED").
+/// A small grey capital label on the PDF.
 struct PDFLabel: View {
     let text: String
 

@@ -1,7 +1,7 @@
-/// Wording for the setup's tax step (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg,
-/// OnboardTaxError), worded for the country.
+/// The setup tax step's wording for the country (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg,
+/// OnboardTaxError).
 public extension CountryTax {
-    /// "Set up the GST you charge. You can change it any time in Settings."
+    /// The step's subtitle, naming the tax.
     var setupSubtitle: String {
         String(
             localized: "Set up the \(taxWordInSentence) you charge. You can change it any time in Settings.",
@@ -39,7 +39,7 @@ public extension CountryTax {
         )
     }
 
-    /// The rates section's heading: "Your rate" for one, "Your rates" for more.
+    /// The rates heading, singular or plural.
     static func ratesHeading(count: Int) -> String {
         count == 1
             ? String(localized: "Your rate", bundle: .module, comment: "Setup's tax step, heading for one rate")
@@ -64,7 +64,7 @@ public extension CountryTax {
         )
     }
 
-    /// The Tax row on "You're All Set" when the business doesn't charge tax.
+    /// The tax row on setup's last screen when the business doesn't charge tax.
     var notRegisteredSummary: String {
         switch family {
         case .gst: String(localized: "Not registered for GST", bundle: .module, comment: "Setup's summary, the Tax row")

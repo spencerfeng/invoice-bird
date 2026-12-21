@@ -2,7 +2,7 @@ import Foundation
 @testable import InvoiceKit
 import Testing
 
-/// The Invoices "Collected" card (DESIGN.md › Invoices; board Invoices): money in, by the month it was paid.
+/// Money in by the month paid (DESIGN.md › Invoices; board Invoices).
 struct CollectedIncomeTests {
     private func income(_ payments: [CollectedIncome.Payment], today: String = "2026-12-15") -> CollectedIncome {
         CollectedIncome(payments: payments, currency: .aud, today: day(today), calendar: sydney)

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Shows an error under a field and announces it to VoiceOver when it appears. Drive `message` from
-/// ``FieldFeedback`` so it appears after leaving the field and clears once the value is valid.
+/// Shows an error under a field and announces it to VoiceOver. Drive `message` from ``FieldFeedback`` so it shows after
+/// leaving the field and clears once valid.
 struct FieldError: ViewModifier {
     let message: LocalizedStringResource?
     /// Space around the message, e.g. to line it up under a card row's field.
@@ -29,8 +29,8 @@ extension View {
         modifier(FieldError(message: message, insets: insets))
     }
 
-    /// Shows a view model's already-localized error text (nil shows nothing). Labelled `text:` so a string
-    /// literal still goes to the localized version above and reaches the string catalog.
+    /// Shows already-localized text (nil shows nothing). Labelled `text:` so a literal still goes to the localized
+    /// version above and into the catalog.
     func fieldError(text message: String?, insets: EdgeInsets = EdgeInsets()) -> some View {
         fieldError(message.map { LocalizedStringResource(stringLiteral: $0) }, insets: insets)
     }

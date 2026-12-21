@@ -2,14 +2,14 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-/// The rows on "You're All Set" (board OnboardDone): Business, Currency, First invoice and Tax.
+/// The last screen's rows (board OnboardDone): business, currency, first invoice and tax.
 struct SetupSummary {
     let business: String
     /// "AUD $".
     let currency: String
     /// The number the first invoice will get, e.g. "FD-1042".
     let firstInvoice: String
-    /// "GST 10%, GST free 0%", or "Not registered for GST" in the country's own words.
+    /// The rates, or the country's not-registered wording.
     let tax: String
 
     @MainActor
