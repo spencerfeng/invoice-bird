@@ -47,6 +47,12 @@ struct ProjectConfigurationTests {
         #expect(parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }, "\(version)")
     }
 
+    /// The app uses only the encryption built into iOS (HTTPS to iCloud and the App Store), which is exempt.
+    /// Saying so in the plist stops every upload waiting on App Store Connect's "Missing Compliance" question.
+    @Test func `the app declares it uses no non-exempt encryption`() {
+        #expect(Bundle.main.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption") as? Bool == false)
+    }
+
     /// Apple's privacy manifest: no tracking and no data collected (nothing leaves the iPhone but Apple's own iCloud
     /// and App Store), and the reason for the one required-reason API the app uses, UserDefaults (its own settings).
     @Test func `the privacy manifest says no tracking, no data collected, and why UserDefaults is used`() throws {

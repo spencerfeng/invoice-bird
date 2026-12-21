@@ -39,6 +39,8 @@ targets:
         # Without these the generated plist hard-codes 1.0 / 1 and ignores Configuration/Base.xcconfig.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only iOS's own encryption (exempt), so uploads skip App Store Connect's "Missing Compliance" question.
+        ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes:
           - remote-notification
     entitlements:

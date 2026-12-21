@@ -233,6 +233,8 @@ Done (2026-12-19): app icon. `InvoiceBird/Resources/AppIcon.icon` is the Icon Co
 
 Done (2026-12-21): privacy manifest. `InvoiceBird/Resources/PrivacyInfo.xcprivacy` says no tracking, no tracking domains and no data collected (the app has no server, analytics or third-party SDK; data stays on the iPhone and in the user's own iCloud), and gives CA92.1 for UserDefaults, the only required-reason API the app uses (its own settings: the sync switch, the Premium cache, the address hint). `ProjectConfigurationTests` checks it is in the app and says this. In App Store Connect the privacy label is then "Data Not Collected".
 
+Done (2026-12-21): export compliance. `project.yml` sets `ITSAppUsesNonExemptEncryption` to false (the app uses only iOS's own, exempt encryption), so uploads skip App Store Connect's "Missing Compliance" question; `ProjectConfigurationTests` checks it.
+
 The website is https://invoicebird.spencerfeng.com, with /support/ and /privacy/ (Spencer, 2026-12-21; contact invoicebird@spencerfeng.com). The rest of phase 13, in order, each its own commit:
 
 1. [x] Privacy manifest (above).
