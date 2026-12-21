@@ -235,6 +235,8 @@ Done (2026-12-21): privacy manifest. `InvoiceBird/Resources/PrivacyInfo.xcprivac
 
 Done (2026-12-21): export compliance. `project.yml` sets `ITSAppUsesNonExemptEncryption` to false (the app uses only iOS's own, exempt encryption), so uploads skip App Store Connect's "Missing Compliance" question; `ProjectConfigurationTests` checks it.
 
+Done (2026-12-22): CloudKit schema. Using the app left 11 optional fields out of the Development schema (CloudKit only adds a field when a record is uploaded with a value in it), so Production would have rejected them for good. A Debug build launched with `-InitializeCloudKitSchema YES` now writes every record type and field from the model (`NSPersistentCloudKitContainer.initializeCloudKitSchema()` on a throwaway store, in the background, so the launch watchdog doesn't kill it). Run it on the iPhone after any model change, check with `xcrun cktool export-schema --team-id 6XHT3APZP2 --container-id iCloud.com.spencerfeng.invoicebird --environment development`, then deploy to Production.
+
 The website is https://invoicebird.spencerfeng.com, with /support/ and /privacy/ (Spencer, 2026-12-21; contact invoicebird@spencerfeng.com). The rest of phase 13, in order, each its own commit:
 
 1. [x] Privacy manifest (above).

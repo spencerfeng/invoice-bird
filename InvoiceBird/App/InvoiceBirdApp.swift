@@ -11,6 +11,7 @@ struct InvoiceBirdApp: App {
     init() {
         #if DEBUG
             SyncEventLog.start()
+            AppModelContainer.initializeCloudKitSchemaIfAsked()
         #endif
         NavigationBarStyle.apply()
         let sync = ICloudSync.shared
