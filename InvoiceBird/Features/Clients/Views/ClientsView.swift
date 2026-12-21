@@ -28,6 +28,9 @@ struct ClientsView: View {
     @State private var columns = NavigationSplitViewVisibility.all
     /// Edit and New invoice for this client, presented here so folding or unfolding doesn't close them.
     @State private var sheets = DetailSheets()
+    /// Folding with the client's invoice open: it's pushed once the client's screen has appeared
+    /// (``SplitSelection/fold``), found again then, so one deleted meanwhile is simply not pushed.
+    @State private var pushesInvoiceAfterFold = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -39,10 +42,11 @@ struct ClientsView: View {
             }
         }
         // Folding: the phone's stack opens on the client (or Archived) that was beside the list, with the client's
-        // invoice on top if one was open. Unfolding keeps what the stack was showing, a client before Archived, and
-        // the client's invoice; anything else pushed is left behind.
+        // invoice pushed on top, once the client's screen shows, if one was open. Unfolding keeps what the stack was
+        // showing, a client before Archived, and the client's invoice; anything else pushed is left behind.
         .onChange(of: sizeClass) { _, newClass in
             if newClass == .regular {
+                pushesInvoiceAfterFold = false
                 if selection.id != nil {
                     showsArchived = false
                 }
@@ -50,12 +54,14 @@ struct ClientsView: View {
                 // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
                 columns = .all
             } else {
-                path = selection.stackPath(
+                let fold = selection.fold(
                     in: clients + archived,
                     otherwise: showsArchived ? ArchivedClientsRoute() : nil,
                     then: openInvoice,
                     in: selectedInvoices,
                 )
+                path = fold.path
+                pushesInvoiceAfterFold = fold.next != nil
             }
         }
         .sheet(item: $editing) { target in
@@ -72,6 +78,13 @@ struct ClientsView: View {
                     ClientDetailView(client: client, settings: business, onDelete: delete)
                         .onAppear {
                             selection.select(client)
+                            if pushesInvoiceAfterFold {
+                                pushesInvoiceAfterFold = false
+                                if let invoice = openInvoice.model(in: client.invoices ?? []) {
+                                    path.append(invoice)
+                                    return
+                                }
+                            }
                             // Back on the client's screen: no invoice of theirs is open.
                             openInvoice.clear()
                         }

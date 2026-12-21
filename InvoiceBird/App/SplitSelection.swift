@@ -42,18 +42,22 @@ struct SplitSelection<Model: PersistentModel>: Equatable {
         return path
     }
 
-    /// The same, with `top` (such as the client's invoice) pushed on the selected model when it's open there and
-    /// among `tops`; never on Archived.
-    func stackPath<Top: PersistentModel>(
+    /// The same, with `top` (such as the client's invoice) to push on the selected model when it's open there and
+    /// among `tops`; never on Archived. It goes on once the model's screen has appeared: pushed with it, as the stack
+    /// replaced the split, the top screen's ⋯ was sometimes left stuck as a blank button.
+    func fold<Top: PersistentModel>(
         in models: [Model],
         otherwise route: some Hashable?,
         then top: SplitSelection<Top>,
         in tops: [Top],
-    ) -> NavigationPath {
-        var path = stackPath(in: models, otherwise: route)
-        if model(in: models) != nil, let opened = top.model(in: tops) {
-            path.append(opened)
-        }
-        return path
+    ) -> Fold<Top> {
+        let next = model(in: models) == nil ? nil : top.model(in: tops)
+        return Fold(path: stackPath(in: models, otherwise: route), next: next)
     }
+}
+
+/// Folding the Duo: the phone's stack, and what to push on it once its top screen has appeared.
+struct Fold<Next> {
+    let path: NavigationPath
+    let next: Next?
 }

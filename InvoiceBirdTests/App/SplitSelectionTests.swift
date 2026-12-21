@@ -121,7 +121,9 @@ struct SplitSelectionTests {
         #expect(selection.stackPath(in: [client]).count == 1)
     }
 
-    @Test func `folding with a client's invoice open pushes the client, then the invoice on top`() throws {
+    /// Pushing both at once, as the stack replaced the split, sometimes left the invoice's ⋯ stuck as a blank button.
+    @Test func `folding with a client's invoice open pushes the client, and the invoice once the client's screen shows`(
+    ) throws {
         let store = try emptyStore()
         let client = Client(name: "Bondi Coffee Co")
         store.mainContext.insert(client)
@@ -134,7 +136,9 @@ struct SplitSelectionTests {
         open.select(invoice)
 
         let noRoute: ArchivedClientsRoute? = nil
-        #expect(selection.stackPath(in: [client], otherwise: noRoute, then: open, in: [invoice]).count == 2)
+        let fold = selection.fold(in: [client], otherwise: noRoute, then: open, in: [invoice])
+        #expect(fold.path.count == 1)
+        #expect(fold.next === invoice)
     }
 
     @Test func `a client's invoice deleted meanwhile leaves just the client on the phone's stack`() throws {
@@ -149,7 +153,9 @@ struct SplitSelectionTests {
         open.select(invoice)
 
         let noRoute: ArchivedClientsRoute? = nil
-        #expect(selection.stackPath(in: [client], otherwise: noRoute, then: open, in: []).count == 1)
+        let fold = selection.fold(in: [client], otherwise: noRoute, then: open, in: [])
+        #expect(fold.path.count == 1)
+        #expect(fold.next == nil)
     }
 
     @Test func `with Archived beside the list and no client selected, no invoice is pushed on it`() throws {
@@ -161,8 +167,9 @@ struct SplitSelectionTests {
         var open = SplitSelection<Invoice>()
         open.select(invoice)
 
-        let path = SplitSelection<Client>()
-            .stackPath(in: [client], otherwise: ArchivedClientsRoute(), then: open, in: [invoice])
-        #expect(path.count == 1)
+        let fold = SplitSelection<Client>()
+            .fold(in: [client], otherwise: ArchivedClientsRoute(), then: open, in: [invoice])
+        #expect(fold.path.count == 1)
+        #expect(fold.next == nil)
     }
 }
