@@ -9,6 +9,8 @@ import SwiftUI
 struct ClientsView: View {
     @Query(Client.active) private var clients: [Client]
     @Query(Client.archived) private var archived: [Client]
+    /// Every invoice, so a client's invoice pushed here shows only while it's still there.
+    @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
     @Environment(\.modelContext) private var context
     @State private var search = ""
@@ -55,6 +57,14 @@ struct ClientsView: View {
                 Task { followSizeClass() }
             }
         }
+        // The client or invoice open here deleted elsewhere, such as on another device: back to the list (beside
+        // it, the client's screen when only the invoice went). The pushed screens show nothing meanwhile, so none
+        // reads the deleted model.
+        .onChange(of: selection.isGone(from: clients + archived) || openInvoice.isGone(from: invoices)) { _, gone in
+            if gone {
+                closeDeleted()
+            }
+        }
         .sheet(item: $editing) { target in
             ClientEditView(target: target, context: context, businessCountry: businessCountry)
         }
@@ -90,21 +100,23 @@ struct ClientsView: View {
         NavigationStack(path: $path) {
             listScreen(splitting: false)
                 .navigationDestination(for: Client.self) { client in
-                    ClientDetailView(client: client, settings: business, onDelete: delete)
-                        .onAppear {
-                            selection.select(client)
-                            if pushesInvoiceAfterFold {
-                                pushesInvoiceAfterFold = false
-                                if let invoice = openInvoice.model(in: client.invoices ?? []) {
-                                    path.append(invoice)
-                                    return
+                    if (clients + archived).lists(client) {
+                        ClientDetailView(client: client, settings: business, onDelete: delete)
+                            .onAppear {
+                                selection.select(client)
+                                if pushesInvoiceAfterFold {
+                                    pushesInvoiceAfterFold = false
+                                    if let invoice = openInvoice.model(in: client.invoices ?? []) {
+                                        path.append(invoice)
+                                        return
+                                    }
                                 }
+                                // Back on the client's screen: no invoice of theirs is open.
+                                openInvoice.clear()
                             }
-                            // Back on the client's screen: no invoice of theirs is open.
-                            openInvoice.clear()
-                        }
+                    }
                 }
-                .detailDestinations(business, context: context) { openInvoice.select($0) }
+                .detailDestinations(business, listing: invoices, context: context) { openInvoice.select($0) }
                 .navigationDestination(for: ArchivedClientsRoute.self) { _ in
                     ArchivedClientsView(yourCurrency: yourCurrency) { path.append($0) }
                         .onAppear {
@@ -140,9 +152,11 @@ struct ClientsView: View {
                     }
                 }
                 .navigationDestination(for: Client.self) { client in
-                    ClientDetailView(client: client, settings: business, onDelete: delete)
+                    if (clients + archived).lists(client) {
+                        ClientDetailView(client: client, settings: business, onDelete: delete)
+                    }
                 }
-                .detailDestinations(business, context: context) { openInvoice.select($0) }
+                .detailDestinations(business, listing: invoices, context: context) { openInvoice.select($0) }
                 // Beside the list, the bar keeps Edit and ⋯ in place as the screen scrolls: minimized, it stayed
                 // minimized for the next selection, which then opened without them.
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
@@ -267,6 +281,15 @@ struct ClientsView: View {
         .selectedCard(splitting && showsArchived && selection.id == nil)
     }
 
+    private func closeDeleted() {
+        if selection.isGone(from: clients + archived) {
+            selection.clear()
+        }
+        openInvoice.clear()
+        path = NavigationPath()
+        detailPath = NavigationPath()
+    }
+
     /// Swiping Delete on the client open beside the list: as from its own screen, the screen goes first, without
     /// animation, and the client on the next turn.
     private func deleteSelected(_ client: Client) {
@@ -332,15 +355,16 @@ private struct DetailIdentity: Hashable {
 
 private extension View {
     /// Where a client's screen links: its invoices, and Your business from an invoice's Add address. `opened` is
-    /// told which invoice is showing.
+    /// told which invoice is showing; an invoice shows only while it's among `invoices`.
     func detailDestinations(
         _ business: BusinessProfile?,
+        listing invoices: [Invoice],
         context: ModelContext,
         opened: @escaping (Invoice) -> Void,
     ) -> some View {
         yourBusinessDestination(business, context: context)
             .navigationDestination(for: Invoice.self) { invoice in
-                if let business {
+                if let business, invoices.lists(invoice) {
                     InvoiceDetailView(invoice: invoice, settings: business, context: context)
                         .onAppear { opened(invoice) }
                 }

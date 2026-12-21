@@ -85,11 +85,19 @@ struct InvoicesView: View {
             listScreen(splitting: false)
                 .yourBusinessDestination(profiles.current, context: context)
                 .navigationDestination(for: Invoice.self) { invoice in
-                    if let settings = profiles.current {
+                    // Only while it's still there, so an invoice deleted elsewhere is never read.
+                    if let settings = profiles.current, invoices.lists(invoice) {
                         InvoiceDetailView(invoice: invoice, settings: settings, context: context)
                             .onAppear { selection.select(invoice) }
                     }
                 }
+        }
+        // The invoice open here deleted elsewhere, such as on another device: back to the list.
+        .onChange(of: selection.isGone(from: invoices)) { _, gone in
+            if gone {
+                path = NavigationPath()
+                selection.clear()
+            }
         }
         .onChange(of: path.isEmpty) { _, isEmpty in
             if isEmpty {

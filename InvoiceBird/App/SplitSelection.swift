@@ -26,6 +26,11 @@ struct SplitSelection<Model: PersistentModel>: Equatable {
         return models.first { $0.persistentModelID == id }
     }
 
+    /// Selected, but no longer among `models`: deleted, such as on another device.
+    func isGone(from models: [Model]) -> Bool {
+        id != nil && model(in: models) == nil
+    }
+
     /// Folding the Duo: the phone's stack, with the selected model pushed on the list, or just the list.
     func stackPath(in models: [Model]) -> NavigationPath {
         stackPath(in: models, otherwise: Never?.none)
@@ -60,4 +65,13 @@ struct SplitSelection<Model: PersistentModel>: Equatable {
 struct Fold<Next> {
     let path: NavigationPath
     let next: Next?
+}
+
+extension Array where Element: PersistentModel {
+    /// Whether `model` is still among these (a screen's query), by id alone: a screen pushed with a model shows it
+    /// only while this holds, so a model deleted elsewhere, such as on another device, is never read.
+    func lists(_ model: Element) -> Bool {
+        let id = model.persistentModelID
+        return contains { $0.persistentModelID == id }
+    }
 }

@@ -57,6 +57,41 @@ struct SplitSelectionTests {
         #expect(selection.stackPath(in: remaining).isEmpty)
     }
 
+    @Test func `a selection deleted elsewhere, such as on another device, is gone, so the phone's stack closes it`(
+    ) throws {
+        let store = try emptyStore()
+        let kept = sampleInvoice("INV-0001", in: store)
+        let deleted = sampleInvoice("INV-0002", in: store)
+        try store.mainContext.save()
+        var selection = SplitSelection<Invoice>()
+        #expect(!selection.isGone(from: [kept, deleted]))
+        selection.select(deleted)
+        #expect(!selection.isGone(from: [kept, deleted]))
+
+        store.mainContext.delete(deleted)
+        try store.mainContext.save()
+        let remaining = try store.mainContext.fetch(FetchDescriptor<Invoice>())
+
+        #expect(selection.isGone(from: remaining))
+        selection.select(kept)
+        #expect(!selection.isGone(from: remaining))
+    }
+
+    @Test func `a pushed screen shows its model only while it's still listed, so a deleted one is never read`() throws {
+        let store = try emptyStore()
+        let kept = sampleInvoice("INV-0001", in: store)
+        let deleted = sampleInvoice("INV-0002", in: store)
+        try store.mainContext.save()
+        #expect([kept, deleted].lists(deleted))
+
+        store.mainContext.delete(deleted)
+        try store.mainContext.save()
+        let remaining = try store.mainContext.fetch(FetchDescriptor<Invoice>())
+
+        #expect(remaining.lists(kept))
+        #expect(!remaining.lists(deleted))
+    }
+
     @Test func `a voided invoice stays selected, showing it as void`() throws {
         let store = try emptyStore()
         let invoice = sampleInvoice(in: store)
