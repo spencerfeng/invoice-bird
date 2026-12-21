@@ -56,6 +56,7 @@ private struct SettingsContent: View {
                 }
                 invoicesSection
                 pdfSection
+                helpSection
                 restoreButton
                 versionLine
             }
@@ -161,6 +162,18 @@ private struct SettingsContent: View {
         }
     }
 
+    /// The website's Support and Privacy pages, opened in Safari.
+    private var helpSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionCaption(text: String(localized: "Help"))
+            Card {
+                WebsiteRow(title: "Support", destination: Website.support)
+                CardDivider()
+                WebsiteRow(title: "Privacy Policy", destination: Website.privacy)
+            }
+        }
+    }
+
     private var pdfSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: String(localized: "PDF & sending"))
@@ -183,6 +196,28 @@ private struct SettingsContent: View {
                 }
             }
         }
+    }
+}
+
+/// A row that opens one of the website's pages, with ↗ for leaving the app.
+private struct WebsiteRow: View {
+    let title: LocalizedStringKey
+    let destination: URL
+
+    var body: some View {
+        Link(destination: destination) {
+            CardRow {
+                Text(title).foregroundStyle(.primary)
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens in Safari"))
     }
 }
 

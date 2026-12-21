@@ -637,6 +637,9 @@
     "Hello," : {
 
     },
+    "Help" : {
+
+    },
     "Hi %@ team," : {
 
     },
@@ -964,6 +967,9 @@
     "Open the full PDF" : {
 
     },
+    "Opens in Safari" : {
+
+    },
     "Opens the share sheet with the PDF and the message. The address is copied, ready to paste in To." : {
 
     },
@@ -1093,6 +1099,9 @@
 
     },
     "Printed on your invoices so clients know how to pay." : {
+
+    },
+    "Privacy Policy" : {
 
     },
     "Private, not on the PDF" : {
@@ -1280,6 +1289,9 @@
 
     },
     "Suburb or city" : {
+
+    },
+    "Support" : {
 
     },
     "Swipe left to unarchive. Their invoices are kept either way." : {
