@@ -77,12 +77,12 @@ The App Store Connect record for Invoice Bird (`com.spencerfeng.invoicebird`) ha
 1. Xcode → Report Navigator (⌘9) → Cloud tab → right-click the app → **Manage Workflows...**
 2. Create **Release QA**:
    - Start Condition: Branch Changes → Custom Branches → pattern `release/*`
-   - Environment: Xcode Version → **27.2** (matches `.xcode-version`)
+   - Environment: Xcode Version → **27.3** (matches `.xcode-version`)
    - Archive: scheme `InvoiceBird`, Deployment Preparation → TestFlight and App Store
    - Post-Action: TestFlight Internal Testing → QA group
 3. Create **App Store Tag**:
    - Start Condition: Tag Changes → pattern `v*`
-   - Environment: Xcode Version → **27.2**
+   - Environment: Xcode Version → **27.3**
    - General: enable **Restrict Editing**
    - Archive: scheme `InvoiceBird`, Deployment Preparation → TestFlight and App Store
    - Post-Action: notify release managers

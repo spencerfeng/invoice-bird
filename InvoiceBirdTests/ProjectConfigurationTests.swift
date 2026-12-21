@@ -87,8 +87,8 @@ struct ProjectConfigurationTests {
 
     /// `.xcode-version` records the Xcode the workflows should use. Xcode Cloud itself reads the version from
     /// each workflow's Environment dropdown, which `docs/RELEASE_PROCESS.md` sets to match this file.
-    @Test func `recorded Xcode version is 27.2`() throws {
+    @Test func `recorded Xcode version is 27.3`() throws {
         let version = try RepoFile.text(".xcode-version").trimmingCharacters(in: .whitespacesAndNewlines)
-        #expect(version == "27.2")
+        #expect(version == "27.3")
     }
 }
