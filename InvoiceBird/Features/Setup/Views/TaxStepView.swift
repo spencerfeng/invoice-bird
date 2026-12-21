@@ -2,7 +2,7 @@ import InvoiceKit
 import SwiftUI
 
 /// Setup step 2 (boards OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError).
-/// Finish setup saves.
+/// Finish Setup saves.
 struct TaxStepView: View {
     @Bindable var model: TaxStepModel
     let onBack: () -> Void
@@ -48,7 +48,7 @@ struct TaxStepView: View {
                 }
             }
         } footer: {
-            MainActionButton(title: "Finish setup", missing: model.missing) {
+            MainActionButton(title: "Finish Setup", missing: model.missing) {
                 do {
                     try model.finish()
                     if model.missing == nil {
@@ -81,7 +81,7 @@ struct TaxStepView: View {
                 }
                 Button { model.addRate() } label: {
                     CardRow {
-                        Label("Add another rate", systemImage: "plus")
+                        Label("Add Another Rate", systemImage: "plus")
                             .fontWeight(.semibold)
                             .foregroundStyle(Theme.accent)
                         Spacer()
@@ -103,7 +103,7 @@ private struct RateRowEditor: View {
     @Binding var row: TaxStepModel.Row
     @FocusState private var focused: Bool
     @ScaledMetric(relativeTo: .subheadline) private var percentWidth: CGFloat = 72
-    /// The "+ Add a second part" link's 14 pt.
+    /// The "+ Add a Second Part" link's 14 pt.
     @ScaledMetric(relativeTo: .subheadline) private var linkSize: CGFloat = 14
 
     private static let errorInsets = EdgeInsets(
@@ -122,7 +122,7 @@ private struct RateRowEditor: View {
                     .fieldBox(isInvalid: errors.name != nil)
                 percentField("Rate in percent", text: $row.input.percent, isInvalid: errors.percent != nil)
                 if model.canRemove(row) {
-                    removeButton("Remove rate") { model.remove(row) }
+                    removeButton("Remove Rate") { model.remove(row) }
                 }
             }
             .fieldError(text: errors.name ?? errors.percent, insets: Self.errorInsets)
@@ -134,7 +134,7 @@ private struct RateRowEditor: View {
                     percentField(
                         "Second part rate in percent", text: second.percent, isInvalid: errors.secondPercent != nil,
                     )
-                    removeButton("Remove second part") { model.removeSecondPart(from: row) }
+                    removeButton("Remove Second Part") { model.removeSecondPart(from: row) }
                 }
                 .padding(.leading, 16)
                 .fieldError(text: errors.secondName ?? errors.secondPercent, insets: Self.partInsets)
@@ -152,7 +152,7 @@ private struct RateRowEditor: View {
             } else if model.tax.offersSecondPart {
                 Button { model.addSecondPart(to: row) } label: {
                     CardRow(minHeight: 40) {
-                        Text("+ Add a second part (e.g. PST/SGST)")
+                        Text("+ Add a Second Part (e.g. PST/SGST)")
                             .font(.system(size: linkSize, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                         Spacer()

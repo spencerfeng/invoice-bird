@@ -5,7 +5,7 @@ import SwiftData
 
 /// Setup's Your business step (boards OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError): the name,
 /// an optional email, the country (from the iPhone's region, changeable) with its currency, and how invoice
-/// numbers start. No address in setup; the logo comes with the Adjust logo sheet in phase 10.
+/// numbers start. No address in setup; the logo comes with the Adjust Logo sheet in phase 10.
 @Observable
 @MainActor
 final class BusinessStepModel {
@@ -119,7 +119,7 @@ final class BusinessStepModel {
         let typed = nextNumber.trimmingCharacters(in: .whitespaces)
         guard !typed.isEmpty else { return nil }
         return InvoiceNumbering(prefix: prefix, nextNumber: typed) == nil ?
-            String(localized: "Use digits only, like 0001.") : nil
+            String(localized: "Use digits only, like 0042.") : nil
     }
 
     /// The error under Email, shown once the user leaves the field.

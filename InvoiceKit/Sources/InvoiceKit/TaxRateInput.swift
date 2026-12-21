@@ -1,6 +1,6 @@
 import Foundation
 
-/// A tax rate as the user is typing it, in setup or Settings > Tax: a name and a % as text, and for Canada
+/// A tax rate as the user is typing it, in setup or Settings › Tax: a name and a % as text, and for Canada
 /// and India an optional second part (GST + PST or QST, CGST + SGST) charged alongside it.
 public struct TaxRateInput: Hashable, Sendable {
     /// One name and % as typed.

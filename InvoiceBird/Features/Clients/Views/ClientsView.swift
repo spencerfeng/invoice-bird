@@ -28,7 +28,7 @@ struct ClientsView: View {
     /// The selected client's invoice open on top of their screen, so folding or unfolding keeps it open too.
     @State private var openInvoice = SplitSelection<Invoice>()
     @State private var columns = NavigationSplitViewVisibility.all
-    /// Edit and New invoice for this client, presented here so folding or unfolding doesn't close them.
+    /// Edit and New Invoice for This Client, presented here so folding or unfolding doesn't close them.
     @State private var sheets = DetailSheets()
     /// Folding with the client's invoice open: it's pushed once the client's screen has appeared
     /// (``SplitSelection/fold``), found again then, so one deleted meanwhile is simply not pushed.
@@ -189,7 +189,7 @@ struct ClientsView: View {
                 list(splitting: splitting)
             }
         }
-        .screenTitle("Clients", plusLabel: "New client", displayMode: splitting ? .inlineLarge : .large) {
+        .screenTitle("Clients", plusLabel: "New Client", displayMode: splitting ? .inlineLarge : .large) {
             editing = .new
         }
     }

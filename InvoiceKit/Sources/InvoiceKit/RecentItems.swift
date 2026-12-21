@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Add item sheet's chips (board ItemEdit): recent lines to fill in again, with no saved-items catalog.
+/// The Add Item sheet's chips (board ItemEdit): recent lines to fill in again, with no saved-items catalog.
 public enum RecentItems {
     /// The most recently used line for each description (ignoring case and surrounding spaces), newest first,
     /// at most `limit`. Lines with a blank description are skipped; ties keep the order given.

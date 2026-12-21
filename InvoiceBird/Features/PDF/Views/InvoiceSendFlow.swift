@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Send invoice, Send another way… and Share PDF (DESIGN.md › Send). `SendInvoiceModel` decides each step; this
+/// Send Invoice, Send Another Way… and Share PDF (DESIGN.md › Send). `SendInvoiceModel` decides each step; this
 /// presents them one at a time, opening the next only once the last has closed, so SwiftUI never drops a sheet or
 /// the "Did you send it?" question. Invoices and Clients run it (``DetailSheets``), above the iPhone Duo's switch
 /// between the list beside its detail and the phone's stack, so folding or unfolding doesn't close it.
@@ -56,20 +56,20 @@ struct InvoiceSendFlow: ViewModifier {
                 Text("Did you send \(current?.invoice.number ?? "")?"),
                 isPresented: $askingDidSend,
             ) {
-                Button("Yes, mark as sent") { answerDidSend(true) }
-                Button("Not yet", role: .cancel) {}
+                Button("Yes, Mark as Sent") { answerDidSend(true) }
+                Button("Not Yet", role: .cancel) {}
             } message: {
                 Text("""
                 The other app doesn't tell us whether the email went out.
                 """)
             }
-            .alert("Couldn't send", isPresented: $mailFailed) {
+            .alert("Couldn't Send", isPresented: $mailFailed) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Mail couldn't send the email. Please try again.")
             }
             // Folding or unfolding the iPhone Duo: an alert kept open across the switch stays on screen but its buttons
-            // do nothing, so it closes. "Did you send it?" then counts as Not yet; the invoice can still be marked
+            // do nothing, so it closes. "Did you send it?" then counts as Not Yet; the invoice can still be marked
             // sent from its ⋯.
             .onChange(of: sizeClass) {
                 askingDidSend = false

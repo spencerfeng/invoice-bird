@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Setup step 0 (board Onboarding): what the app does, then Get started.
+/// Setup step 0 (board Onboarding): what the app does, then Get Started.
 struct WelcomeView: View {
     let onGetStarted: () -> Void
     /// The perk number circles (36 pt at the default text size), growing with the number inside.
@@ -50,7 +50,7 @@ struct WelcomeView: View {
                 .padding(.top, 28)
             }
         } footer: {
-            MainActionButton(title: "Get started", action: onGetStarted)
+            MainActionButton(title: "Get Started", action: onGetStarted)
         }
     }
 }

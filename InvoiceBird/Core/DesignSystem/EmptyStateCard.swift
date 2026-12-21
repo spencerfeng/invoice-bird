@@ -86,7 +86,7 @@ extension EmptyStateCard where Link == EmptyView {
             title: "Add your address",
             message: "It isn't on your invoices yet.",
             onDismiss: {},
-            link: { Button("Add address") {} },
+            link: { Button("Add Address") {} },
         )
     }
     .padding()
@@ -101,7 +101,7 @@ extension EmptyStateCard where Link == EmptyView {
             title: "Add your address",
             message: "It isn't on your invoices yet.",
             onDismiss: {},
-            link: { Button("Add address") {} },
+            link: { Button("Add Address") {} },
         )
     }
     .padding()

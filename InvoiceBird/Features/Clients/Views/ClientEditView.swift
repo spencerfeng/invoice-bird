@@ -2,7 +2,7 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// New client / Edit client (board ClientEdit): a ✕ / ✓ sheet that saves only on ✓. Only Company is required.
+/// New Client / Edit Client (board ClientEdit): a ✕ / ✓ sheet that saves only on ✓. Only Company is required.
 /// Editing also offers Delete, Archive or Unarchive at the bottom.
 struct ClientEditView: View {
     @State private var model: ClientEditModel

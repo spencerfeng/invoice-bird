@@ -1,7 +1,7 @@
 import Observation
 import SwiftData
 
-/// First-launch setup: Welcome, Your business, Tax, then "You're all set". Not skippable; each step saves on its
+/// First-launch setup: Welcome, Your business, Tax, then "You're All Set". Not skippable; each step saves on its
 /// main button, so after a relaunch it resumes at the unfinished step.
 @Observable
 @MainActor

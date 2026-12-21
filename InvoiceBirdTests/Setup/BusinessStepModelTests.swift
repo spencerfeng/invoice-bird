@@ -78,7 +78,7 @@ struct BusinessStepModelTests {
         model.nextNumberEdited()
         #expect(model.missing == "Finish the next invoice number to continue.")
         model.leftNextNumber()
-        #expect(model.nextNumberError == "Use digits only, like 0001.")
+        #expect(model.nextNumberError == "Use digits only, like 0042.")
         #expect(model.missing == "Fix the next invoice number to continue.")
 
         model.nextNumber = ""

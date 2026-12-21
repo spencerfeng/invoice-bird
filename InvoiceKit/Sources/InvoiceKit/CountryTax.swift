@@ -22,7 +22,7 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// The name "+ Add a second part" starts with: PST in Canada (users in Quebec or HST provinces change it),
+    /// The name "+ Add a Second Part" starts with: PST in Canada (users in Quebec or HST provinces change it),
     /// SGST in India. Nil where setup offers no second part.
     public var suggestedSecondPartName: String? {
         switch code {
@@ -94,8 +94,8 @@ public struct CountryTax: Hashable, Sendable {
         }
     }
 
-    /// Whether setup offers "+ Add a second part (e.g. PST/SGST)": Canada (GST + PST or QST) and India
-    /// (CGST + SGST). Anyone can make a two-part rate later in Settings > Tax.
+    /// Whether setup offers "+ Add a Second Part (e.g. PST/SGST)": Canada (GST + PST or QST) and India
+    /// (CGST + SGST). Anyone can make a two-part rate later in Settings › Tax.
     public var offersSecondPart: Bool {
         suggestedSecondPartName != nil
     }

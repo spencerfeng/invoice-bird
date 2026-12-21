@@ -2,7 +2,7 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// New rate / Edit rate (boards RateEdit, RateEditCA): the heading shows the tax on 100 as it's typed; a used
+/// New Rate / Edit Rate (boards RateEdit, RateEditCA): the heading shows the tax on 100 as it's typed; a used
 /// rate can be archived, an unused one deleted, each confirmed. Saves only on ✓.
 struct RateEditView: View {
     @State private var model: RateEditModel
@@ -77,13 +77,13 @@ struct RateEditView: View {
                 if model.hasSecondPart {
                     percentRow(title: titles[1], text: $model.secondPercent, error: model.secondPercentError)
                     CardDivider()
-                    linkRow("Use a single rate") { model.useSingleRate() }
+                    linkRow("Use a Single Rate") { model.useSingleRate() }
                 } else {
-                    linkRow("+ Add a second part (e.g. PST)") { model.addSecondPart() }
+                    linkRow("+ Add a Second Part (e.g. PST)") { model.addSecondPart() }
                 }
             }
             Footnote(text: String(
-                localized: "Up to 3 decimal places, e.g. 8.875. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." // swiftlint:disable:this line_length
+                localized: "Up to 3 decimal places. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." // swiftlint:disable:this line_length
             ))
         }
     }
@@ -135,7 +135,7 @@ struct RateEditView: View {
     }
 
     private func removeSection(_ removal: RateEditModel.Removal) -> some View {
-        let title: LocalizedStringKey = removal == .archive ? "Archive this rate" : "Delete this rate"
+        let title: LocalizedStringKey = removal == .archive ? "Archive This Rate" : "Delete This Rate"
         return VStack(alignment: .leading, spacing: 8) {
             SecondaryActionButton(title: title, role: .destructive) { confirmingRemoval = true }
                 .confirmDestructive(

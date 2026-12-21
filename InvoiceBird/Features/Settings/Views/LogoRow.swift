@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The Logo row on Your business: "Shown at the top of every PDF". Add (from Photos or Files), or Adjust and
-/// Remove (asked first). A picked image opens Adjust logo.
+/// Remove (asked first). A picked image opens Adjust Logo.
 struct LogoRow: View {
     let settings: BusinessProfile
     @Environment(\.modelContext) private var context
@@ -13,7 +13,7 @@ struct LogoRow: View {
     @State private var pickingFile = false
     @State private var editor: LogoEditorModel?
     @State private var confirmingRemove = false
-    /// "Couldn't use that image": the picked or saved image can't be read.
+    /// "Couldn't Use That Image": the picked or saved image can't be read.
     @State private var imageFailed = false
     /// A picked image is being brought in: Add shows a spinner and can't be tapped twice.
     @State private var importing = false
@@ -38,7 +38,7 @@ struct LogoRow: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(Theme.danger)
                         .confirmDestructive(
-                            "Remove logo",
+                            "Remove Logo",
                             isPresented: $confirmingRemove,
                             message: "Your logo comes off every PDF. Your business name stays at the top.",
                         ) {
@@ -97,7 +97,7 @@ struct LogoRow: View {
             .tint(Theme.accent)
         }
         .saveFailedAlert(isPresented: $removeFailed)
-        .alert("Couldn't use that image", isPresented: $imageFailed) {
+        .alert("Couldn't Use That Image", isPresented: $imageFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Try another image, such as a PNG or a photo.")
@@ -110,7 +110,7 @@ struct LogoRow: View {
         }
     }
 
-    /// Brings the picked image in (at most 2400 pixels) and opens Adjust logo.
+    /// Brings the picked image in (at most 2400 pixels) and opens Adjust Logo.
     private func open(_ data: Data?) async {
         importing = true
         defer { importing = false }

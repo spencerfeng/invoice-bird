@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-/// The rows on "You're all set" (board OnboardDone): Business, Currency, First invoice and Tax.
+/// The rows on "You're All Set" (board OnboardDone): Business, Currency, First invoice and Tax.
 struct SetupSummary {
     let business: String
     /// "AUD $".

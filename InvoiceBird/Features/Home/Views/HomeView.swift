@@ -10,7 +10,7 @@ struct HomeView: View {
     @Query private var invoices: [Invoice]
     @Query private var profiles: [BusinessProfile]
     @Environment(\.modelContext) private var context
-    /// Nil in previews; set at the root, where setup's "Create my first invoice" asks for a new invoice and the tiles
+    /// Nil in previews; set at the root, where setup's "Create My First Invoice" asks for a new invoice and the tiles
     /// open Invoices.
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var creatingInvoice = false
@@ -29,7 +29,7 @@ struct HomeView: View {
                     content
                 }
             }
-            .screenTitle("Home", plusLabel: "New invoice", showsPlus: profiles.current != nil) {
+            .screenTitle("Home", plusLabel: "New Invoice", showsPlus: profiles.current != nil) {
                 creatingInvoice = true
             }
             .yourBusinessDestination(profiles.current, context: context)

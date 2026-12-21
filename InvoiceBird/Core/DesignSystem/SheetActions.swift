@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-    /// The ✕ / ✓ header of a sheet (New client, Edit rate, Add item, Adjust logo): 44 pt glass circles, ✕ to
+    /// The ✕ / ✓ header of a sheet (New Client, Edit Rate, Add Item, Adjust Logo): 44 pt glass circles, ✕ to
     /// discard, ✓ in the accent to save, greyed while `canConfirm` is false. The sheet saves only on ✓.
     func sheetActions(
         confirmTitle: LocalizedStringKey = "Save",

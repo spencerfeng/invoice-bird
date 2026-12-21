@@ -55,7 +55,7 @@ final class NumberFormatModel {
 
     /// Shown under the field: the next number must be digits.
     var error: String? {
-        numbering == nil ? String(localized: "Use digits only, e.g. 0042.") : nil
+        numbering == nil ? String(localized: "Use digits only, like 0042.") : nil
     }
 
     func save() throws {

@@ -25,7 +25,7 @@ struct RateEditModelTests {
         let store = try emptyStore()
         let model = RateEditModel(rate: nil, settings: profile(in: store), context: store.mainContext, locale: us)
 
-        #expect(model.title == "New rate")
+        #expect(model.title == "New Rate")
         #expect(model.name.isEmpty)
         #expect(model.percent.isEmpty)
         #expect(model.canSave == false)
@@ -115,7 +115,7 @@ struct RateEditModelTests {
         }
 
         let editUsed = RateEditModel(rate: used, settings: settings, context: store.mainContext, locale: us)
-        #expect(editUsed.title == "Edit rate")
+        #expect(editUsed.title == "Edit Rate")
         #expect(editUsed.percent == "8.25")
         #expect(editUsed.removal == .archive)
         #expect(editUsed.usage == "Used on 2 invoices. Changing the % won't affect invoices you've already sent.")
@@ -144,7 +144,7 @@ struct RateEditModelTests {
         )
         model.name = "GST"
         model.percent = "abc"
-        #expect(model.percentError == "Enter a number, like 10.")
+        #expect(model.percentError == "Enter the rate as a number, without the % sign.")
         #expect(model.headingExample == nil)
 
         model.percent = "5"

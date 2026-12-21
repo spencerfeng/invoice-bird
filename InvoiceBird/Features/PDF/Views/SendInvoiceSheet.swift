@@ -39,7 +39,7 @@ struct SendInvoiceSheet: View {
                         .foregroundStyle(Theme.secondaryText)
                 }
                 .toggleStyle(CheckboxToggleStyle(boxFirst: true))
-                MainActionButton(title: model.method == .appleMail ? "Open in Mail" : "Choose app") {
+                MainActionButton(title: model.method == .appleMail ? "Open in Mail" : "Choose App") {
                     onSend(model.method)
                 }
                 Text(model.method == .appleMail ?

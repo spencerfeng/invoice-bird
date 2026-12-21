@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Bill to's client picker: the active clients (archived ones never appear), searchable, with New client at the
+/// Bill to's client picker: the active clients (archived ones never appear), searchable, with New Client at the
 /// top so a client can be added without leaving the invoice.
 struct InvoiceClientPicker: View {
     @Binding var selection: Client?
@@ -19,7 +19,7 @@ struct InvoiceClientPicker: View {
                 Button { addingClient = true } label: {
                     Card {
                         CardRow {
-                            Label("New client", systemImage: "plus")
+                            Label("New Client", systemImage: "plus")
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Theme.accent)
                             Spacer()
@@ -68,7 +68,7 @@ struct InvoiceClientPicker: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Text("Search name or email"),
             )
-            .navigationTitle("Bill to")
+            .navigationTitle("Bill To")
             .navigationBarTitleDisplayMode(.inline)
             .closeButtonInBar()
         }

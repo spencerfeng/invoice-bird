@@ -8,7 +8,7 @@
       "comment" : "Setup's tax step, under the rates"
     },
     "Add the rate for %@." : {
-      "comment" : "Under Finish setup; a rate's name, such as GST"
+      "comment" : "Under Finish Setup; a rate's name, such as GST"
     },
     "Blue" : {
       "comment" : "An accent colour's name, read by VoiceOver"
@@ -16,23 +16,23 @@
     "EIN" : {
       "comment" : "The US Employer Identification Number, the tax ID label"
     },
-    "Enter a number, like 10." : {
-      "comment" : "Under a rate's % field"
-    },
     "Enter a rate from 0 to 100%." : {
       "comment" : "Under a rate's % field"
     },
     "Enter a rate, or turn on “%@”." : {
-      "comment" : "Under Finish setup; the switch's label, such as I'm not registered for GST"
+      "comment" : "Under Finish Setup; the switch's label, such as I'm not registered for GST"
+    },
+    "Enter the rate as a number, without the % sign." : {
+      "comment" : "Under a rate's % field"
     },
     "Enter the rate you charge. %@ Not sure? Check with your tax office or accountant." : {
       "comment" : "Setup's tax step, under the rates; the middle is a sentence about adding more rates"
     },
     "Fill in or remove the empty rate." : {
-      "comment" : "Under Finish setup"
+      "comment" : "Under Finish Setup"
     },
     "Fix the rate above to continue." : {
-      "comment" : "Under Finish setup"
+      "comment" : "Under Finish Setup"
     },
     "Give this rate a name, like %@." : {
       "comment" : "Under a rate with a % but no name; a rate name, such as GST"
@@ -73,10 +73,10 @@
     "Invoice" : {
       "comment" : "The PDF's title"
     },
-    "Invoices won't show %@. If you register later, turn this off in Settings > Tax and add your rate." : {
+    "Invoices won't show %@. If you register later, turn this off in Settings › Tax and add your rate." : {
       "comment" : "Setup's tax step, when the business isn't registered; the tax's name, such as GST"
     },
-    "Invoices won't show %@. If you start charging it, turn this off in Settings > Tax and add your rate." : {
+    "Invoices won't show %@. If you start charging it, turn this off in Settings › Tax and add your rate." : {
       "comment" : "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax"
     },
     "Name, e.g. %@" : {

@@ -90,7 +90,7 @@ final class InvoiceDetailModel {
         return String(localized: "Due \(date) · Net \(terms)")
     }
 
-    /// The third button beside Share PDF and Duplicate: Mark as sent on a draft, Mark paid once sent, Mark
+    /// The third button beside Share PDF and Duplicate: Mark as Sent on a draft, Mark Paid once sent, Mark
     /// unpaid once paid, and none on a void invoice.
     var mainStatusAction: InvoiceAction? {
         switch status {
@@ -101,8 +101,8 @@ final class InvoiceDetailModel {
         }
     }
 
-    /// The ⋯ menu: Mark as sent and Delete for a draft; Mark as not sent and Void for a sent one; nothing once
-    /// paid (Mark unpaid first) or void.
+    /// The ⋯ menu: Mark as Sent and Delete for a draft; Mark as Not Sent and Void for a sent one; nothing once
+    /// paid (Mark Unpaid first) or void.
     var menuActions: [InvoiceAction] {
         switch status {
         case .draft: [.markSent, .delete]
@@ -111,7 +111,7 @@ final class InvoiceDetailModel {
         }
     }
 
-    /// Drafts and sent invoices can be edited (a sent one stays sent); paid ones need Mark unpaid first, and
+    /// Drafts and sent invoices can be edited (a sent one stays sent); paid ones need Mark Unpaid first, and
     /// void ones never change.
     var canEdit: Bool {
         status == .draft || status == .sent || status == .overdue
@@ -179,7 +179,7 @@ final class InvoiceDetailModel {
     // MARK: Actions
 
     /// Does `action` (already confirmed where it needs to be) and saves. `date` is when it happened: today for
-    /// Mark as sent and Void, the date picked for Mark paid.
+    /// Mark as Sent and Void, the date picked for Mark Paid.
     func perform(_ action: InvoiceAction, at date: Date) throws {
         switch action {
         case .markSent: try invoice.markSent(at: date, settings: settings)

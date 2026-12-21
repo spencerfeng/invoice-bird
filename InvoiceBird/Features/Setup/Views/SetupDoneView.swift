@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "You're all set" (board OnboardDone): Create my first invoice, or Go to Home.
+/// "You're All Set" (board OnboardDone): Create My First Invoice, or Go to Home.
 struct SetupDoneView: View {
     let summary: SetupSummary
     let onGoToHome: () -> Void
@@ -15,7 +15,7 @@ struct SetupDoneView: View {
                     .frame(width: 72, height: 72)
                     .background(Theme.accent, in: .circle)
                     .accessibilityHidden(true)
-                Text("You're all set")
+                Text("You're All Set")
                     .font(.largeTitle.weight(.heavy))
                     .fontDesign(.rounded)
                     .accessibilityAddTraits(.isHeader)
@@ -38,7 +38,7 @@ struct SetupDoneView: View {
             }
         } footer: {
             VStack(spacing: 10) {
-                MainActionButton(title: "Create my first invoice", action: onCreateFirstInvoice)
+                MainActionButton(title: "Create My First Invoice", action: onCreateFirstInvoice)
                 SecondaryActionButton(title: "Go to Home", action: onGoToHome)
             }
         }

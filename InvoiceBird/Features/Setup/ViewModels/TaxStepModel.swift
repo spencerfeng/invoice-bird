@@ -41,7 +41,7 @@ final class TaxStepModel {
         rows = [Row(input: TaxRateInput(name: tax.suggestedRateName, percent: ""))]
     }
 
-    /// "Add another rate": a blank row, filled in by the user (never a preset).
+    /// "Add Another Rate": a blank row, filled in by the user (never a preset).
     func addRate() {
         rows.append(Row(input: TaxRateInput(name: "", percent: "")))
     }
@@ -56,7 +56,7 @@ final class TaxStepModel {
         rows.removeAll { $0.id == row.id }
     }
 
-    /// "+ Add a second part (e.g. PST/SGST)", only where the country offers it (Canada, India). Its name starts
+    /// "+ Add a Second Part (e.g. PST/SGST)", only where the country offers it (Canada, India). Its name starts
     /// as the country's usual second tax; its % starts empty.
     func addSecondPart(to row: Row) {
         guard let name = tax.suggestedSecondPartName, let index = index(of: row) else { return }
@@ -116,7 +116,7 @@ final class TaxStepModel {
         rows.firstIndex { $0.id == row.id }
     }
 
-    /// Finish setup: saves the tax choice and marks setup finished, so the app opens to its tabs from now on.
+    /// Finish Setup: saves the tax choice and marks setup finished, so the app opens to its tabs from now on.
     /// Does nothing while the line under the button says something is missing.
     func finish(now: Date = .now) throws {
         guard let result = validation.result else { return }
@@ -130,7 +130,7 @@ final class TaxStepModel {
         CountryTax.ratesHeading(count: rows.count)
     }
 
-    /// The grey line above Finish setup, or nil when it can be pressed. "Fix the rate above" waits until an
+    /// The grey line above Finish Setup, or nil when it can be pressed. "Fix the rate above" waits until an
     /// error is showing under a rate (after leaving it); while the rate is still being typed it says "Finish".
     var missing: String? {
         guard let missing = validation.missing else { return nil }

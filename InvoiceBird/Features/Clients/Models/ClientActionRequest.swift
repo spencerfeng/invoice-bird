@@ -24,12 +24,12 @@ struct ClientActionRequest: Identifiable {
 }
 
 extension Client.ListAction {
-    /// "Delete client", "Archive client" or "Unarchive client": the edit sheet's button and the dialog's title.
+    /// "Delete Client", "Archive Client" or "Unarchive Client": the edit sheet's button and the dialog's title.
     var title: String {
         switch self {
-        case .delete: String(localized: "Delete client")
-        case .archive: String(localized: "Archive client")
-        case .unarchive: String(localized: "Unarchive client")
+        case .delete: String(localized: "Delete Client")
+        case .archive: String(localized: "Archive Client")
+        case .unarchive: String(localized: "Unarchive Client")
         }
     }
 
@@ -61,7 +61,7 @@ extension Client.ListAction {
         case .delete:
             return String(localized: "Delete \(clientName)? This can't be undone.")
         case let .archive(invoiceCount):
-            let leaves = String(localized: "\(clientName) leaves your client list and the New invoice picker.")
+            let leaves = String(localized: "\(clientName) leaves your client list and the New Invoice picker.")
             let stay = String(localized: "Their \(invoiceCount) invoices stay.")
             return "\(leaves) \(stay)"
         case .unarchive:

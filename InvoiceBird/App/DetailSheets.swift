@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// The sheets opened from an invoice's or a client's screen: the editors (Edit, Duplicate, New invoice for this
-/// client), Mark paid's date, the full PDF and sending (Send invoice, Send another way…, Share PDF). On the iPhone
+/// client), Mark Paid's date, the full PDF and sending (Send Invoice, Send Another Way…, Share PDF). On the iPhone
 /// Duo, folding or unfolding swaps the list beside its detail for the phone's stack, which removes the screen the
 /// sheet was opened from and would close the sheet, losing what was typed or picked. Invoices and Clients present
 /// them instead (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
@@ -11,11 +11,11 @@ final class DetailSheets {
     var invoiceEditor: InvoiceEditorTarget?
     /// The client being edited from its own screen.
     var clientEditor: Client?
-    /// Mark paid's date sheet, with the date picked so far.
+    /// Mark Paid's date sheet, with the date picked so far.
     var markingPaid: MarkPaidRequest?
     /// The full PDF, from tapping the preview page.
     var viewingPDF: PDFViewerRequest?
-    /// Send invoice, Send another way… or Share PDF, for ``InvoiceSendFlow`` to start.
+    /// Send Invoice, Send Another Way… or Share PDF, for ``InvoiceSendFlow`` to start.
     var sending: SendRequest?
 
     /// Starts sending or sharing `invoice` as `request` says, with its PDF as it is now.
@@ -23,7 +23,7 @@ final class DetailSheets {
         sending = SendRequest(invoice: invoice, settings: settings, pdf: pdf, request: request)
     }
 
-    /// Opens Mark paid's date sheet for `invoice`, on `today`.
+    /// Opens Mark Paid's date sheet for `invoice`, on `today`.
     func markPaid(_ invoice: Invoice, today: Date = .now) {
         markingPaid = MarkPaidRequest(invoice: invoice, date: today)
     }
@@ -37,7 +37,7 @@ final class DetailSheets {
     }
 }
 
-/// Mark paid's date sheet: the invoice and the date picked, kept here so folding the iPhone Duo doesn't lose it.
+/// Mark Paid's date sheet: the invoice and the date picked, kept here so folding the iPhone Duo doesn't lose it.
 struct MarkPaidRequest: Identifiable {
     let id = UUID()
     let invoice: Invoice
@@ -78,7 +78,7 @@ private struct DetailSheetsModifier: ViewModifier {
     let onDeleteClient: (Client) -> Void
     @Environment(\.modelContext) private var context
     @State private var deleting: Client?
-    /// Mark paid or a sending step couldn't save.
+    /// Mark Paid or a sending step couldn't save.
     @State private var saveFailed = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -121,7 +121,7 @@ private struct DetailSheetsModifier: ViewModifier {
             .onChange(of: sizeClass) { saveFailed = false }
     }
 
-    /// The date picked in Mark paid's sheet; `otherwise` while the sheet closes.
+    /// The date picked in Mark Paid's sheet; `otherwise` while the sheet closes.
     private func paidDate(otherwise date: Date) -> Binding<Date> {
         Binding {
             sheets.markingPaid?.date ?? date

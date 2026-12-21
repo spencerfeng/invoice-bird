@@ -20,7 +20,7 @@ public struct TaxSetupInput: Hashable, Sendable {
         case rates([TaxRateParts], amountsAre: AmountsAre)
     }
 
-    /// Why Finish setup is greyed out, for the one line under it.
+    /// Why Finish Setup is greyed out, for the one line under it.
     public enum Missing: Hashable, Sendable {
         /// No rate typed anywhere: "Enter a rate, or turn on "I'm not registered for GST"."
         case rate
@@ -33,7 +33,7 @@ public struct TaxSetupInput: Hashable, Sendable {
     }
 
     public struct Validation: Hashable, Sendable {
-        /// What Finish setup saves, or nil while the step can't be finished.
+        /// What Finish Setup saves, or nil while the step can't be finished.
         public let result: Result?
         public let missing: Missing?
         /// Each row's own checks, in order, for the messages under its fields.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Mark paid's question (DESIGN.md, Invoice status): the date the money arrived, today by default, never
+/// Mark Paid's question (DESIGN.md, Invoice status): the date the money arrived, today by default, never
 /// before the invoice was sent.
 struct MarkPaidSheet: View {
     let sentAt: Date?
@@ -22,9 +22,9 @@ struct MarkPaidSheet: View {
             .padding(.horizontal)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.background)
-            .navigationTitle("Date paid")
+            .navigationTitle("Date Paid")
             .navigationBarTitleDisplayMode(.inline)
-            .sheetActions(confirmTitle: "Mark paid", canConfirm: true) {
+            .sheetActions(confirmTitle: "Mark Paid", canConfirm: true) {
                 dismiss()
             } onConfirm: {
                 onConfirm()

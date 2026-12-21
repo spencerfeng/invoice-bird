@@ -118,13 +118,13 @@ struct CountryTaxTests {
     }
 
     @Test(arguments: [
-        ("AU", "Invoices won't show GST. If you register later, turn this off in Settings > Tax and add your rate."),
-        ("GB", "Invoices won't show VAT. If you register later, turn this off in Settings > Tax and add your rate."),
+        ("AU", "Invoices won't show GST. If you register later, turn this off in Settings › Tax and add your rate."),
+        ("GB", "Invoices won't show VAT. If you register later, turn this off in Settings › Tax and add your rate."),
         (
             "US",
-            "Invoices won't show sales tax. If you start charging it, turn this off in Settings > Tax and add your rate.",
+            "Invoices won't show sales tax. If you start charging it, turn this off in Settings › Tax and add your rate.",
         ),
-        ("CA", "Invoices won't show tax. If you start charging it, turn this off in Settings > Tax and add your rate."),
+        ("CA", "Invoices won't show tax. If you start charging it, turn this off in Settings › Tax and add your rate."),
     ])
     func `the not-registered note says what happens and how to undo it`(country: String, note: String) {
         #expect(CountryTax(countryCode: country).notRegisteredNote == note)

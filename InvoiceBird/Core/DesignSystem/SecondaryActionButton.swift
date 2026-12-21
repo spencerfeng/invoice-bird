@@ -50,7 +50,7 @@ struct SecondaryActionButton: View {
         LightAndDark {
             SecondaryActionButton(title: "Go to Home") {}
             SecondaryActionButton(title: "Share PDF", systemImage: "square.and.arrow.up") {}
-            SecondaryActionButton(title: "Archive client", role: .destructive) {}
+            SecondaryActionButton(title: "Archive Client", role: .destructive) {}
         }
     }
 #endif

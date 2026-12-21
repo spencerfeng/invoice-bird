@@ -134,11 +134,12 @@ struct CollectedCard {
         income.thisMonth.map { Self.whole($0, locale: locale) } ?? ""
     }
 
-    /// Over the chart when the period has nothing in: "No payments yet" until anything is paid in this currency,
-    /// then "No payments in these months".
+    /// Over the chart when the period has nothing in: "Nothing marked paid yet" until anything is paid in this
+    /// currency, then "Nothing marked paid in these months".
     func emptyNote(for period: Period) -> String? {
         guard hasNoPayments(window(for: period)) else { return nil }
-        return everPaid ? String(localized: "No payments in these months") : String(localized: "No payments yet")
+        return everPaid ? String(localized: "Nothing marked paid in these months") :
+            String(localized: "Nothing marked paid yet")
     }
 
     /// By month: the period's months to date, newest first, its months with nothing in as "$0"; none when the period

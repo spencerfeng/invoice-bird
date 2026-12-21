@@ -32,7 +32,7 @@ public enum InvoiceAction: Hashable, Sendable, CaseIterable {
 }
 
 public extension InvoiceStatus {
-    /// Drafts can be sent or deleted, not paid: Mark paid comes after sending, so a paid invoice is always one
+    /// Drafts can be sent or deleted, not paid: Mark Paid comes after sending, so a paid invoice is always one
     /// whose details were frozen. Sent invoices can only be voided, so the record is kept; paid invoices must
     /// be marked unpaid before anything else; a void invoice is final.
     func allows(_ action: InvoiceAction) -> Bool {

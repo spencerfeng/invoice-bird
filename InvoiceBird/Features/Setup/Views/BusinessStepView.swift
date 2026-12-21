@@ -23,7 +23,7 @@ struct BusinessStepView: View {
         SetupPage(page: 1, onBack: onBack) {
             VStack(alignment: .leading, spacing: 16) {
                 StepTitle(
-                    title: String(localized: "Your business"),
+                    title: String(localized: "Your Business"),
                     subtitle: String(
                         localized: "This appears at the top of every invoice. You can change it later in Settings."
                     ),

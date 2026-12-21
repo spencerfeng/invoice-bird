@@ -18,9 +18,9 @@ struct ClientActionRequestTests {
         try request.confirm()
 
         #expect(client.isArchived)
-        #expect(request.title == "Archive client")
+        #expect(request.title == "Archive Client")
         #expect(request
-            .message == "Northwind Studio leaves your client list and the New invoice picker. Their 2 invoices stay.")
+            .message == "Northwind Studio leaves your client list and the New Invoice picker. Their 2 invoices stay.")
     }
 
     @Test func `the delete confirmation names the client`() throws {
@@ -30,7 +30,7 @@ struct ClientActionRequestTests {
 
         let request = ClientActionRequest(client: client) { _ in }
 
-        #expect(request.title == "Delete client")
+        #expect(request.title == "Delete Client")
         #expect(request.message == "Delete Lumen Coffee? This can't be undone.")
     }
 }

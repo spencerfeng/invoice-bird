@@ -3,7 +3,7 @@ import Observation
 import SwiftData
 import UIKit
 
-/// Adjust logo (board LogoCrop): the crop and the two switches over the original image, with the logo as it
+/// Adjust Logo (board LogoCrop): the crop and the two switches over the original image, with the logo as it
 /// will print. The work runs off the main thread and only the latest change is shown. ✓ keeps the original
 /// (already at most 2400 pixels) and the crop, so it can be adjusted again, and the processed logo. Remove
 /// background is Premium (decided with Spencer, 2026-12-19): the free plan starts with it off and can't turn it on,

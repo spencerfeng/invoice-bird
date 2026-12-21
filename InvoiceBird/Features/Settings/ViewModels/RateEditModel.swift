@@ -3,7 +3,7 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// New rate and Edit rate (boards RateEdit, RateEditCA): a name and a %, or for a combined tax a name like
+/// New Rate and Edit Rate (boards RateEdit, RateEditCA): a name and a %, or for a combined tax a name like
 /// "GST + PST" with a % for each part; a heading showing the tax on 100 as it's typed; and Archive (a used
 /// rate) or Delete (an unused one). The app never suggests a %; it only starts a second part with the
 /// country's usual name.
@@ -42,7 +42,7 @@ final class RateEditModel {
     }
 
     var title: String {
-        rate == nil ? String(localized: "New rate") : String(localized: "Edit rate")
+        rate == nil ? String(localized: "New Rate") : String(localized: "Edit Rate")
     }
 
     private var countryTax: CountryTax {
@@ -73,14 +73,14 @@ final class RateEditModel {
         return [first, second]
     }
 
-    /// "+ Add a second part": the name becomes "GST + PST", the second part named as the country usually does.
+    /// "+ Add a Second Part": the name becomes "GST + PST", the second part named as the country usually does.
     func addSecondPart() {
         hasSecondPart = true
         let first = name.trimmingCharacters(in: .whitespaces).nilIfBlank ?? countryTax.suggestedRateName
         name = "\(first) + \(countryTax.suggestedSecondPartName ?? "")"
     }
 
-    /// "Use a single rate": back to the first part alone.
+    /// "Use a Single Rate": back to the first part alone.
     func useSingleRate() {
         let first = partNames.first ?? ""
         hasSecondPart = false

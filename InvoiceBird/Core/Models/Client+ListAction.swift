@@ -2,7 +2,7 @@ import SwiftData
 
 extension Client {
     /// The one way a client leaves (or returns to) the list: the row's swipe action and the red button at the
-    /// bottom of Edit client. Each is confirmed first (DESIGN.md, Clients).
+    /// bottom of Edit Client. Each is confirmed first (DESIGN.md, Clients).
     enum ListAction: Equatable {
         /// No invoices: the client can be deleted.
         case delete

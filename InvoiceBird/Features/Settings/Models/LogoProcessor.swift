@@ -5,7 +5,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-/// How a logo is adjusted (DESIGN.md › Adjust logo): the crop as a share of the original image, so it can be
+/// How a logo is adjusted (DESIGN.md › Adjust Logo): the crop as a share of the original image, so it can be
 /// adjusted again later, and the two switches, both on to start.
 struct LogoEdit: Equatable {
     var crop: LogoCrop

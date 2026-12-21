@@ -61,7 +61,7 @@ struct TaxSettingsView: View {
             }
             Footnote(
                 text: String(
-                    localized: "Change it in Your business. It sets your currency. Your rates stay as they are."
+                    localized: "Change it in Your Business. It sets your currency. Your rates stay as they are."
                 )
             )
         }
@@ -108,7 +108,7 @@ struct TaxSettingsView: View {
                 }
                 Button { editing = .new } label: {
                     CardRow {
-                        Label("Add a rate", systemImage: "plus")
+                        Label("Add a Rate", systemImage: "plus")
                             .fontWeight(.semibold)
                             .foregroundStyle(Theme.accent)
                         Spacer()

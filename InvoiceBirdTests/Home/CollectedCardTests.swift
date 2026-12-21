@@ -145,7 +145,7 @@ struct CollectedCardTests {
         let store = try emptyStore()
         let collected = try card([paid(900, on: day(2026, 12, 3), currency: "GBP", in: store)])
         #expect(collected.months(for: .lastTwelveMonths).isEmpty)
-        #expect(collected.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
+        #expect(collected.emptyNote(for: .lastTwelveMonths) == "Nothing marked paid in these months")
     }
 
     @Test func `a year no longer offered shows the last 12 months instead`() throws {
@@ -201,14 +201,14 @@ struct CollectedCardTests {
     @Test func `an empty chart says whether nothing's been paid yet or just not in the months showing`() throws {
         let store = try emptyStore()
         let empty = try card([unpaid(in: store)])
-        #expect(empty.emptyNote(for: .lastTwelveMonths) == "No payments yet")
+        #expect(empty.emptyNote(for: .lastTwelveMonths) == "Nothing marked paid yet")
         #expect(empty.headline(for: .lastTwelveMonths) == "$0")
 
         let lastYearOnly = try card([paid(100, on: day(2025, 3, 2), in: store)])
-        #expect(lastYearOnly.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
+        #expect(lastYearOnly.emptyNote(for: .lastTwelveMonths) == "Nothing marked paid in these months")
         #expect(lastYearOnly.emptyNote(for: .year(2025)) == nil)
 
         let otherCurrencyOnly = try card([paid(100, on: day(2026, 12, 2), currency: "GBP", in: store)])
-        #expect(otherCurrencyOnly.emptyNote(for: .lastTwelveMonths) == "No payments in these months")
+        #expect(otherCurrencyOnly.emptyNote(for: .lastTwelveMonths) == "Nothing marked paid in these months")
     }
 }

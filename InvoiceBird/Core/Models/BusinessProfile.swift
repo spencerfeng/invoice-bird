@@ -23,7 +23,7 @@ extension SchemaV1 {
         @Attribute(.externalStorage) var logoOriginalData: Data?
         var logoCrop: LogoCrop?
         @Attribute(.externalStorage) var logoProcessedData: Data?
-        /// The Adjust logo sheet's two switches, both on by default, kept so it reopens as the user left it.
+        /// The Adjust Logo sheet's two switches, both on by default, kept so it reopens as the user left it.
         var logoRemovesBackground: Bool = true
         var logoAutoTrims: Bool = true
 
@@ -46,7 +46,7 @@ extension SchemaV1 {
         var defaultTermsDays: Int = 14
         /// "I'm not registered for GST": new invoices default to No tax and tax rows are hidden.
         var notRegistered: Bool = false
-        /// The rate new lines start with. Chosen only in Settings > Tax.
+        /// The rate new lines start with. Chosen only in Settings › Tax.
         var defaultTaxRate: TaxRate?
 
         // MARK: PDF and sending

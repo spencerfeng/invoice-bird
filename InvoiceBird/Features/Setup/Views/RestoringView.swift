@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// Restoring from iCloud… (DESIGN.md, iCloud sync): a new iPhone with Premium, before setup, while the business,
-/// invoices and clients come down from iCloud. Set up while waiting starts setup so invoices can go out meanwhile;
+/// invoices and clients come down from iCloud. Set Up While Waiting starts setup so invoices can go out meanwhile;
 /// it appears only after a while, so it isn't tapped a moment before the business arrives, and still gets the user
 /// out if iCloud never answers.
 struct RestoringView: View {
-    /// How long before Set up while waiting appears: a normal restore has finished by then.
+    /// How long before Set Up While Waiting appears: a normal restore has finished by then.
     var offerSetUpAfter: Duration = .seconds(15)
     /// Sync is in trouble: offered at once rather than after a while.
     var offersSetUpNow = false
@@ -44,7 +44,7 @@ struct RestoringView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
-                SecondaryActionButton(title: "Set up while waiting") { confirmsSetUp = true }
+                SecondaryActionButton(title: "Set Up While Waiting") { confirmsSetUp = true }
                     .disabled(!showsSetUp)
             }
             .opacity(showsSetUp ? 1 : 0)
@@ -56,7 +56,7 @@ struct RestoringView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
         // What setting up while waiting means, said before it's chosen.
-        .alert("Set up while waiting?", isPresented: $confirmsSetUp) {
+        .alert("Set Up While Waiting?", isPresented: $confirmsSetUp) {
             Button("Set Up", action: onSetUpWhileWaiting)
             Button("Keep Waiting", role: .cancel) {}
         } message: {

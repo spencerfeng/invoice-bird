@@ -7,7 +7,7 @@ struct MainActionButton: View {
     let title: Text
     /// What's still needed, shown above the button while it's disabled. Already localized by the view model.
     var missing: String?
-    /// An icon before the title, e.g. the envelope on Send invoice.
+    /// An icon before the title, e.g. the envelope on Send Invoice.
     var systemImage: String?
     let action: () -> Void
 
@@ -62,9 +62,9 @@ struct MainActionButton: View {
 #if DEBUG
     #Preview("Main action, light and dark", traits: .sizeThatFitsLayout) {
         LightAndDark {
-            MainActionButton(title: "Get started") {}
+            MainActionButton(title: "Get Started") {}
             MainActionButton(
-                title: "Finish setup",
+                title: "Finish Setup",
                 missing: "Enter a rate, or turn on “I'm not registered for GST”.",
             ) {}
         }

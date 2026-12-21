@@ -150,7 +150,7 @@ struct InvoicesView: View {
         }
         .screenTitle(
             "Invoices",
-            plusLabel: "New invoice",
+            plusLabel: "New Invoice",
             showsPlus: profiles.current != nil,
             displayMode: splitting ? .inlineLarge : .large,
         ) {
@@ -252,7 +252,7 @@ extension InvoiceFilter {
         switch self {
         case .all: "Tap + to make your first invoice."
         case .draft: "Invoices you haven't sent yet show here."
-        case .unpaid: "Sent invoices waiting to be paid show here."
+        case .unpaid: "Sent invoices you haven't marked paid show here."
         case .overdue: "Sent invoices past their due date show here."
         }
     }

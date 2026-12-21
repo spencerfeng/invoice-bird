@@ -35,7 +35,7 @@ extension Invoice {
         }
     }
 
-    /// Undoes Mark as sent: the invoice is a draft again and follows its rates, client, template and colour
+    /// Undoes Mark as Sent: the invoice is a draft again and follows its rates, client, template and colour
     /// as they are now.
     func markNotSent() throws {
         try check(.markNotSent, at: .now)
@@ -52,7 +52,7 @@ extension Invoice {
         paidAt = date
     }
 
-    /// Undoes Mark paid, e.g. after marking the wrong invoice.
+    /// Undoes Mark Paid, e.g. after marking the wrong invoice.
     func markUnpaid() throws {
         try check(.markUnpaid, at: .now)
         paidAt = nil

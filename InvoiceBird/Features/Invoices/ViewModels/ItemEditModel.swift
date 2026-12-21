@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import Observation
 
-/// The Add item / Edit item sheet (board ItemEdit, ✕ / ✓): description, quantity, rate and tax,
+/// The Add Item / Edit Item sheet (board ItemEdit, ✕ / ✓): description, quantity, rate and tax,
 /// with the line's amounts worked out as you type. Changes reach the invoice only on ✓.
 @Observable
 @MainActor

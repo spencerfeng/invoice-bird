@@ -74,7 +74,7 @@ final class InvoiceEditorModel {
     /// Every other invoice's number, for the duplicate warning.
     private let otherNumbers: [String]
 
-    /// A new invoice; `client` pre-fills Bill to (New invoice for this client).
+    /// A new invoice; `client` pre-fills Bill to (New Invoice for This Client).
     init(
         context: ModelContext,
         settings: BusinessProfile,
@@ -232,7 +232,7 @@ final class InvoiceEditorModel {
         return invoices.filter { $0 !== invoice }.map(\.number)
     }
 
-    /// The Add item sheet's ✓: replaces the line with the same id, or adds it at the end.
+    /// The Add Item sheet's ✓: replaces the line with the same id, or adds it at the end.
     func upsert(_ line: Line) {
         if let index = lines.firstIndex(where: { $0.id == line.id }) {
             lines[index] = line
@@ -247,7 +247,7 @@ final class InvoiceEditorModel {
         CountryTax(countryCode: settings.countryCode).taxWord
     }
 
-    /// The Add item sheet's rates: those not archived, in the order they were added.
+    /// The Add Item sheet's rates: those not archived, in the order they were added.
     var taxRates: [TaxRate] {
         let all = FetchDescriptor<TaxRate>(
             predicate: #Predicate { !$0.isArchived },
@@ -256,12 +256,12 @@ final class InvoiceEditorModel {
         return (try? context.fetch(all)) ?? []
     }
 
-    /// The rate a new item starts with (Settings > Tax's default), unless it was archived.
+    /// The rate a new item starts with (Settings › Tax's default), unless it was archived.
     var defaultTaxRate: TaxRate? {
         settings.defaultTaxRate.flatMap { $0.isArchived ? nil : $0 }
     }
 
-    /// The Add item sheet's chips: the latest line for each description on earlier invoices, newest first.
+    /// The Add Item sheet's chips: the latest line for each description on earlier invoices, newest first.
     func recentItems(limit: Int = 3) -> [Line] {
         // In each invoice's own line order, so lines from one invoice come out as they were arranged.
         let items = (try? context.fetch(FetchDescriptor<LineItem>(sortBy: [SortDescriptor(\.sortIndex)]))) ?? []
@@ -276,7 +276,7 @@ final class InvoiceEditorModel {
         .map(Line.init(item:))
     }
 
-    /// Edit item's Delete item.
+    /// Edit Item's Delete item.
     func deleteLine(id: Line.ID) {
         lines.removeAll { $0.id == id }
     }

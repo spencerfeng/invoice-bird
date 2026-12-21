@@ -53,6 +53,18 @@ or marked stale. Then:
   `swift Scripts/normalize-string-catalog.swift <catalog>`. The file passed must be named `Localizable.xcstrings`.
 - Write plurals by hand in the catalog (`variations.plural` with `one` and `other`).
 
+## Copy
+
+- Never imply the app knows or checks tax rates: no rate appears as an example or default ("Check with your tax
+  office or accountant"). Never imply payments are tracked automatically: the user marks an invoice paid.
+- Capitalisation follows Apple's title style for screen titles, buttons (including menu, alert and swipe actions,
+  but not a picker's choices) and alert titles that aren't sentences: "New Invoice", "Mark as Sent", "New Invoice for This Client",
+  "Couldn't Send". Lowercase articles, coordinating conjunctions and short prepositions (a, the, and, or, for, to,
+  as, in, on, from) unless first or last. Everything else is sentence case: section captions, row and field labels,
+  prompts, empty states, status lines, alert titles that are sentences, and accessibility labels.
+- Write the Settings path with ›: "Settings › Tax". In sentences give examples with "like"; "e.g." only in short
+  prompts and brackets.
+
 ## XcodeBuildMCP Integration
 **IMPORTANT**: This project uses XcodeBuildMCP for all Xcode operations.
 - Build: `mcp__xcodebuildmcp__build_sim` (or `build_run_sim` to launch it)

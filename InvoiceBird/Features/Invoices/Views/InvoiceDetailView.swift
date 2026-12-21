@@ -49,14 +49,14 @@ import SwiftUI
     }
 #endif
 
-/// An invoice's screen (board InvoiceDetail): its summary and status, the address hint, a preview, Send invoice,
+/// An invoice's screen (board InvoiceDetail): its summary and status, the address hint, a preview, Send Invoice,
 /// Share PDF, Duplicate and the status button, and Activity, in one column or, on the iPhone Duo's inner screen with
 /// the list hidden, two (board InvoiceWide). Edit and ⋯ sit in the bar.
 struct InvoiceDetailView: View {
     @State private var model: InvoiceDetailModel
     @State private var hint: AddressHint
     @State private var showsHint: Bool
-    /// Invoices and Clients (and the previews) present the editors, Mark paid's date and the full PDF, so folding the
+    /// Invoices and Clients (and the previews) present the editors, Mark Paid's date and the full PDF, so folding the
     /// iPhone Duo doesn't close them.
     @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
@@ -211,7 +211,7 @@ struct InvoiceDetailView: View {
                 hint.dismiss()
                 withAnimation { showsHint = false }
             },
-            link: { NavigationLink("Add address", value: YourBusinessRoute()) },
+            link: { NavigationLink("Add Address", value: YourBusinessRoute()) },
         )
     }
 
@@ -229,7 +229,7 @@ struct InvoiceDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if model.status != .void {
-                        Button("Send another way…") { request(.sendAnotherWay) }
+                        Button("Send Another Way…") { request(.sendAnotherWay) }
                             .disabled(model.pdf == nil)
                     }
                     ForEach(model.menuActions, id: \.self) { action in
@@ -264,7 +264,7 @@ struct InvoiceDetailView: View {
     private var actions: some View {
         VStack(spacing: 10) {
             MainActionButton(
-                title: "Send invoice",
+                title: "Send Invoice",
                 missing: model
                     .pdf == nil ? String(localized: "The PDF couldn't be made. Check the invoice's lines.") : nil,
                 systemImage: "envelope",
@@ -331,7 +331,7 @@ struct InvoiceDetailView: View {
         }
     }
 
-    /// Mark paid asks for the date; Delete and Void are confirmed; the rest happen at once.
+    /// Mark Paid asks for the date; Delete and Void are confirmed; the rest happen at once.
     private func start(_ action: InvoiceAction) {
         switch action {
         case .markPaid: presenter?.markPaid(model.invoice)
@@ -413,12 +413,12 @@ extension InvoiceAction {
     /// The ⋯ menu and confirmation titles.
     var menuTitle: String {
         switch self {
-        case .markSent: String(localized: "Mark as sent")
-        case .markNotSent: String(localized: "Mark as not sent")
-        case .markPaid: String(localized: "Mark paid")
-        case .markUnpaid: String(localized: "Mark unpaid")
-        case .delete: String(localized: "Delete invoice")
-        case .void: String(localized: "Void invoice")
+        case .markSent: String(localized: "Mark as Sent")
+        case .markNotSent: String(localized: "Mark as Not Sent")
+        case .markPaid: String(localized: "Mark Paid")
+        case .markUnpaid: String(localized: "Mark Unpaid")
+        case .delete: String(localized: "Delete Invoice")
+        case .void: String(localized: "Void Invoice")
         }
     }
 

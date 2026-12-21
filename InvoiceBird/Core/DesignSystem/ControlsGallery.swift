@@ -21,8 +21,8 @@
                         .pickerStyle(.menu)
                     }
                     Section("Row actions") {
-                        RowActionButton(title: "Add item", systemImage: "plus") {}
-                        RowActionButton(title: "Archive this rate", role: .destructive) {}
+                        RowActionButton(title: "Add Item", systemImage: "plus") {}
+                        RowActionButton(title: "Archive This Rate", role: .destructive) {}
                     }
                     Section("Field error") {
                         TextField("Rate", text: .constant("110"))
@@ -37,8 +37,8 @@
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("Mark as sent") {}
-                            Button("Void invoice", role: .destructive) { confirmingVoid = true }
+                            Button("Mark as Sent") {}
+                            Button("Void Invoice", role: .destructive) { confirmingVoid = true }
                         } label: {
                             Label("More actions", systemImage: "ellipsis")
                         }
@@ -46,14 +46,14 @@
                     }
                 }
                 .confirmDestructive(
-                    "Void invoice",
+                    "Void Invoice",
                     isPresented: $confirmingVoid,
                     message: "INV-0042 stays in your list, marked void, and is no longer counted as owed.",
                 ) {}
                 .sheet(isPresented: $showingSheet) {
                     NavigationStack {
                         Form { TextField("Company", text: .constant("")) }
-                            .navigationTitle("New client")
+                            .navigationTitle("New Client")
                             .navigationBarTitleDisplayMode(.inline)
                             .sheetActions(canConfirm: false, onCancel: { showingSheet = false }, onConfirm: {})
                     }

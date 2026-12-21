@@ -14,12 +14,12 @@ public extension CountryTax {
     var notRegisteredNote: String {
         isRegistrationBased
             ? String(
-                localized: "Invoices won't show \(taxWordInSentence). If you register later, turn this off in Settings > Tax and add your rate.", // swiftlint:disable:this line_length
+                localized: "Invoices won't show \(taxWordInSentence). If you register later, turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
                 bundle: .module,
                 comment: "Setup's tax step, when the business isn't registered; the tax's name, such as GST",
             )
             : String(
-                localized: "Invoices won't show \(taxWordInSentence). If you start charging it, turn this off in Settings > Tax and add your rate.", // swiftlint:disable:this line_length
+                localized: "Invoices won't show \(taxWordInSentence). If you start charging it, turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
                 bundle: .module,
                 comment: "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax",
             )
@@ -64,7 +64,7 @@ public extension CountryTax {
         )
     }
 
-    /// The Tax row on "You're all set" when the business doesn't charge tax.
+    /// The Tax row on "You're All Set" when the business doesn't charge tax.
     var notRegisteredSummary: String {
         switch family {
         case .gst: String(localized: "Not registered for GST", bundle: .module, comment: "Setup's summary, the Tax row")

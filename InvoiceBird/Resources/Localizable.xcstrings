@@ -55,7 +55,7 @@
         }
       }
     },
-    "%@ leaves your client list and the New invoice picker." : {
+    "%@ leaves your client list and the New Invoice picker." : {
 
     },
     "%@ on %@" : {
@@ -156,10 +156,10 @@
         }
       }
     },
-    "+ Add a second part (e.g. PST)" : {
+    "+ Add a Second Part (e.g. PST)" : {
 
     },
-    "+ Add a second part (e.g. PST/SGST)" : {
+    "+ Add a Second Part (e.g. PST/SGST)" : {
 
     },
     "A4" : {
@@ -177,22 +177,19 @@
     "Add" : {
 
     },
-    "Add a rate" : {
+    "Add a Rate" : {
 
     },
     "Add a rate first" : {
 
     },
-    "Add address" : {
+    "Add Address" : {
 
     },
     "Add an item." : {
 
     },
-    "Add another rate" : {
-
-    },
-    "Add item" : {
+    "Add Another Rate" : {
 
     },
     "Add Item" : {
@@ -216,7 +213,7 @@
     "Adjust" : {
 
     },
-    "Adjust logo" : {
+    "Adjust Logo" : {
 
     },
     "After sharing, you'll be asked whether you sent it." : {
@@ -270,10 +267,10 @@
     "Archive" : {
 
     },
-    "Archive client" : {
+    "Archive Client" : {
 
     },
-    "Archive this rate" : {
+    "Archive This Rate" : {
 
     },
     "Archived" : {
@@ -294,6 +291,9 @@
     "Bill to" : {
 
     },
+    "Bill To" : {
+
+    },
     "Billing address" : {
 
     },
@@ -306,13 +306,13 @@
     "By month" : {
 
     },
-    "Can't open your invoices" : {
+    "Can't Open Your Invoices" : {
 
     },
     "Cancel" : {
 
     },
-    "Change it in Your business. It sets your currency. Your rates stay as they are." : {
+    "Change it in Your Business. It sets your currency. Your rates stay as they are." : {
 
     },
     "Changing it also changes your currency for new invoices. Your rates stay as they are." : {
@@ -330,7 +330,7 @@
     "Choose a rate" : {
 
     },
-    "Choose app" : {
+    "Choose App" : {
 
     },
     "Choose country" : {
@@ -372,16 +372,16 @@
     "Controls" : {
 
     },
-    "Couldn't save" : {
+    "Couldn't Save" : {
 
     },
-    "Couldn't send" : {
+    "Couldn't Send" : {
 
     },
     "Couldn't sync just now · Trying again" : {
 
     },
-    "Couldn't use that image" : {
+    "Couldn't Use That Image" : {
 
     },
     "Country" : {
@@ -396,7 +396,7 @@
     "Create as many as you need. Free includes 2 new invoices a month." : {
 
     },
-    "Create my first invoice" : {
+    "Create My First Invoice" : {
 
     },
     "Created" : {
@@ -426,6 +426,9 @@
     "Date paid" : {
 
     },
+    "Date Paid" : {
+
+    },
     "Decrease quantity" : {
 
     },
@@ -444,16 +447,16 @@
     "Delete %@? This can't be undone." : {
 
     },
-    "Delete client" : {
+    "Delete Client" : {
 
     },
-    "Delete invoice" : {
+    "Delete Invoice" : {
 
     },
-    "Delete item" : {
+    "Delete Item" : {
 
     },
-    "Delete this rate" : {
+    "Delete This Rate" : {
 
     },
     "Deletes this rate. It isn't used on any invoice." : {
@@ -471,10 +474,10 @@
     "Did you send %@?" : {
 
     },
-    "Discard changes" : {
+    "Discard Changes" : {
 
     },
-    "Discard changes?" : {
+    "Discard Changes?" : {
 
     },
     "Dismiss" : {
@@ -532,7 +535,7 @@
     "Edit Item" : {
 
     },
-    "Edit rate" : {
+    "Edit Rate" : {
 
     },
     "Edited" : {
@@ -583,7 +586,7 @@
     "Filled in from your iPhone's region. Tap Country to change it. It sets your currency and the tax name." : {
 
     },
-    "Finish setup" : {
+    "Finish Setup" : {
 
     },
     "Finish the email address to continue." : {
@@ -622,7 +625,7 @@
     "Get Premium · %@" : {
 
     },
-    "Get started" : {
+    "Get Started" : {
 
     },
     "Give this rate a name, like %@." : {
@@ -764,16 +767,16 @@
     "Make a PDF invoice on your iPhone" : {
 
     },
-    "Mark as not sent" : {
+    "Mark as Not Sent" : {
 
     },
-    "Mark as sent" : {
+    "Mark as Sent" : {
 
     },
-    "Mark paid" : {
+    "Mark Paid" : {
 
     },
-    "Mark unpaid" : {
+    "Mark Unpaid" : {
 
     },
     "Marked as Sent automatically when Mail reports it was sent." : {
@@ -791,10 +794,10 @@
     "More actions" : {
 
     },
-    "Move down" : {
+    "Move Down" : {
 
     },
-    "Move up" : {
+    "Move Up" : {
 
     },
     "Name" : {
@@ -825,22 +828,16 @@
         }
       }
     },
-    "New client" : {
-
-    },
     "New Client" : {
-
-    },
-    "New invoice" : {
 
     },
     "New Invoice" : {
 
     },
-    "New invoice for this client" : {
+    "New Invoice for This Client" : {
 
     },
-    "New rate" : {
+    "New Rate" : {
 
     },
     "Next invoice" : {
@@ -882,12 +879,6 @@
     "No monthly limit any more." : {
 
     },
-    "No payments in these months" : {
-
-    },
-    "No payments yet" : {
-
-    },
     "No tax" : {
 
     },
@@ -906,13 +897,19 @@
     "Not signed in to iCloud · Saved on this iPhone" : {
 
     },
-    "Not yet" : {
+    "Not Yet" : {
 
     },
     "Notes" : {
 
     },
     "Nothing collected" : {
+
+    },
+    "Nothing marked paid in these months" : {
+
+    },
+    "Nothing marked paid yet" : {
 
     },
     "Nothing overdue" : {
@@ -928,6 +925,9 @@
 
     },
     "Number format" : {
+
+    },
+    "Number Format" : {
 
     },
     "Off · Saved on this iPhone" : {
@@ -1086,7 +1086,7 @@
     "Premium is yours to keep. It comes back on any iPhone signed in to the same Apple Account." : {
 
     },
-    "Premium restored" : {
+    "Premium Restored" : {
 
     },
     "Preview" : {
@@ -1131,13 +1131,13 @@
     "Remove background" : {
 
     },
-    "Remove logo" : {
+    "Remove Logo" : {
 
     },
-    "Remove rate" : {
+    "Remove Rate" : {
 
     },
-    "Remove second part" : {
+    "Remove Second Part" : {
 
     },
     "Required" : {
@@ -1200,10 +1200,10 @@
     "Send %@" : {
 
     },
-    "Send another way…" : {
+    "Send Another Way…" : {
 
     },
-    "Send invoice" : {
+    "Send Invoice" : {
 
     },
     "Send with" : {
@@ -1218,16 +1218,16 @@
     "Sent invoices past their due date show here." : {
 
     },
-    "Sent invoices waiting to be paid show here." : {
+    "Sent invoices you haven't marked paid show here." : {
 
     },
     "Set Up" : {
 
     },
-    "Set up while waiting" : {
+    "Set Up While Waiting" : {
 
     },
-    "Set up while waiting?" : {
+    "Set Up While Waiting?" : {
 
     },
     "Settings" : {
@@ -1431,7 +1431,7 @@
     "Unarchive" : {
 
     },
-    "Unarchive client" : {
+    "Unarchive Client" : {
 
     },
     "Unlimited invoices" : {
@@ -1446,19 +1446,16 @@
     "Unpaid" : {
 
     },
-    "Up to 3 decimal places, e.g. 8.875. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." : {
+    "Up to 3 decimal places. Two parts are for combined taxes like GST + PST; each part gets its own line on the PDF." : {
 
     },
     "Uploading your invoices and clients…" : {
 
     },
-    "Use a single rate" : {
+    "Use a Single Rate" : {
 
     },
-    "Use digits only, e.g. 0042." : {
-
-    },
-    "Use digits only, like 0001." : {
+    "Use digits only, like 0042." : {
 
     },
     "Use the actions to crop a side, or show the whole image." : {
@@ -1509,7 +1506,7 @@
     "VOID" : {
 
     },
-    "Void invoice" : {
+    "Void Invoice" : {
 
     },
     "Voided" : {
@@ -1533,7 +1530,7 @@
     "Where the client is. Their country is left off the PDF when it matches your own." : {
 
     },
-    "Yes, mark as sent" : {
+    "Yes, Mark as Sent" : {
 
     },
     "You can send invoices while you wait. When your business arrives from iCloud, it replaces the one you set up here. Invoices and clients from both are kept.\n\nTo avoid repeating a number, start from the number after your last invoice." : {
@@ -1542,7 +1539,7 @@
     "You can still change these on any invoice or item." : {
 
     },
-    "You're all set" : {
+    "You're All Set" : {
 
     },
     "You're Premium" : {
@@ -1557,9 +1554,6 @@
           }
         }
       }
-    },
-    "Your business" : {
-
     },
     "Your Business" : {
 

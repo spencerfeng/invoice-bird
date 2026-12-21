@@ -2,7 +2,7 @@ import InvoiceKit
 import SwiftData
 import SwiftUI
 
-/// A client's screen (DESIGN.md, Clients): who they are, what they owe, New invoice for this client, and their
+/// A client's screen (DESIGN.md, Clients): who they are, what they owe, New Invoice for This Client, and their
 /// invoices, newest first. Edit opens the client sheet. Whoever pushes it declares the `Invoice` destination its
 /// invoice rows link to, on the same navigation stack.
 struct ClientDetailView: View {
@@ -37,7 +37,7 @@ struct ClientDetailView: View {
                     .cardListRow(top: 4, bottom: 8)
             }
             if !client.isArchived, settings != nil {
-                MainActionButton(title: "New invoice for this client") {
+                MainActionButton(title: "New Invoice for This Client") {
                     if FreeInvoiceCounter.shared.allowsNewInvoice(in: context) {
                         if let sheets {
                             sheets.invoiceEditor = .newFor(client)

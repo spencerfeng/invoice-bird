@@ -6,7 +6,7 @@ struct StoreErrorView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Can't open your invoices", systemImage: "exclamationmark.triangle")
+            Label("Can't Open Your Invoices", systemImage: "exclamationmark.triangle")
         } description: {
             // One localized sentence; splitting it would break translation.
             Text(

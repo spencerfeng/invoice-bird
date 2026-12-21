@@ -259,7 +259,7 @@ private extension InvoiceEditorView {
                 }
                 Button { editingItem = .new } label: {
                     CardRow {
-                        Label("Add item", systemImage: "plus")
+                        Label("Add Item", systemImage: "plus")
                             .fontWeight(.semibold)
                             .foregroundStyle(Theme.accent)
                         Spacer()
@@ -296,10 +296,10 @@ private extension InvoiceEditorView {
         .buttonStyle(.plain)
         .contextMenu {
             if !isFirst {
-                Button("Move up", systemImage: "arrow.up") { move(index, by: -1) }
+                Button("Move Up", systemImage: "arrow.up") { move(index, by: -1) }
             }
             if !isLast {
-                Button("Move down", systemImage: "arrow.down") { move(index, by: 1) }
+                Button("Move Down", systemImage: "arrow.down") { move(index, by: 1) }
             }
             Button("Delete", systemImage: "trash", role: .destructive) { delete(index) }
         }
@@ -307,10 +307,10 @@ private extension InvoiceEditorView {
         .accessibilityActions {
             // Only the moves that can happen: none up from the first line, none down from the last.
             if !isFirst {
-                Button("Move up") { move(index, by: -1) }
+                Button("Move Up") { move(index, by: -1) }
             }
             if !isLast {
-                Button("Move down") { move(index, by: 1) }
+                Button("Move Down") { move(index, by: 1) }
             }
             Button("Delete") { delete(index) }
         }

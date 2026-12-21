@@ -3,7 +3,7 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// The New client and Edit client sheet (board ClientEdit, ✕ / ✓): company, contact, email, phone, billing address
+/// The New Client and Edit Client sheet (board ClientEdit, ✕ / ✓): company, contact, email, phone, billing address
 /// and more. Only Company is required.
 @Observable
 @MainActor
@@ -110,7 +110,7 @@ final class ClientEditModel {
         return target
     }
 
-    /// The red button at the bottom of Edit client: Delete, Archive or Unarchive. Nil for a new client.
+    /// The red button at the bottom of Edit Client: Delete, Archive or Unarchive. Nil for a new client.
     var removal: Client.ListAction? {
         client?.listAction
     }

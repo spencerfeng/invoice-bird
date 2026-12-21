@@ -1,7 +1,7 @@
 import InvoiceKit
 import SwiftUI
 
-/// Adjust logo (board LogoCrop): Reset above the image once something has changed and a crop frame drawn as in
+/// Adjust Logo (board LogoCrop): Reset above the image once something has changed and a crop frame drawn as in
 /// the Photos crop screen, the image on a checkerboard, the logo "On your invoice", and the
 /// Remove background and Auto trim switches. Remove background is Premium: on the free plan it shows ★ Premium and
 /// turning it on opens the Premium screen. ✕ / ✓; follows light and dark.
@@ -26,7 +26,7 @@ struct LogoCropView: View {
             }
             .padding(.horizontal, 16)
             .background(Theme.background)
-            .navigationTitle("Adjust logo")
+            .navigationTitle("Adjust Logo")
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.preview != nil && !saving, onCancel: { dismiss() }, onConfirm: save)
         }

@@ -18,7 +18,7 @@ struct TaxStepMessagesTests {
     @Test(arguments: [
         (TaxRateInput.PercentProblem.outOfRange, "Enter a rate from 0 to 100%."),
         (.tooManyDecimals, "Use up to 3 decimals."),
-        (.notANumber, "Enter a number, like 10."),
+        (.notANumber, "Enter the rate as a number, without the % sign."),
     ])
     func `a bad rate says how to fix it`(problem: TaxRateInput.PercentProblem, message: String) {
         #expect(problem.message == message)

@@ -45,11 +45,11 @@ struct BusinessProfileView: View {
                     Button("Back", systemImage: "chevron.left") { confirmingDiscard = true }
                         .barButtonColour()
                         .confirmationDialog(
-                            "Discard changes?",
+                            "Discard Changes?",
                             isPresented: $confirmingDiscard,
                             titleVisibility: .visible,
                         ) {
-                            Button("Discard changes", role: .destructive) { dismiss() }
+                            Button("Discard Changes", role: .destructive) { dismiss() }
                         } message: {
                             if model.settings.hasLogo {
                                 Text("Your changes to these details won't be saved. Your logo is already saved.")

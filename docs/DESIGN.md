@@ -20,7 +20,7 @@ The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, a
 | OnboardTaxCA | Tax step, Canada, GST + PST as one two-part rate |
 | OnboardTaxUnreg | Tax step, not registered |
 | OnboardTaxError | Rate over 100%, rate with no name |
-| OnboardDone | You're all set |
+| OnboardDone | You're All Set |
 | Invoices | Invoice list (its summary card and chart are Home's since 2026-12-20) |
 | InvoiceEditor | New invoice |
 | ItemEdit | Add item sheet |
@@ -31,8 +31,8 @@ The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, a
 | Settings | Settings, free user |
 | SettingsPremium | Settings, Premium user |
 | BusinessProfile | Your business |
-| LogoCrop | Adjust logo |
-| TaxSettings | Settings > Tax |
+| LogoCrop | Adjust Logo |
+| TaxSettings | Settings › Tax |
 | RateEdit | Edit tax rate |
 | RateEditCA | New rate with two parts |
 | TemplatePicker | Template and accent colour, free user (its Ink-only colour row predates colours being free, 2026-12-19) |
@@ -76,7 +76,7 @@ The screenshots that used to sit in `docs/design/` were removed on 2026-12-19, a
 
 - Nothing saves when a field loses focus.
 - Onboarding saves each step on its main button. If the app closes mid-setup it reopens at the unfinished step.
-- ✕ / ✓ sheets (New client, Edit rate, Add item, Adjust logo) save only on ✓; ✕ discards.
+- ✕ / ✓ sheets (New Client, Edit Rate, Add Item, Adjust Logo) save only on ✓; ✕ discards.
 - Settings toggles and menus save at once.
 - The invoice editor saves on ✓ like the other sheets; a new invoice exists only once ✓ has saved it.
 - Buttons enable and disable live as the user types. A screen's main button has one grey line above it saying what's missing (as on the boards); a sheet's ✓ just stays off, since its empty fields already say what's needed. Tapping a grey button does nothing.
@@ -92,7 +92,7 @@ Every property optional or defaulted, every relationship optional, no unique con
 - **Client:** name (company), contactName, email, phone, address (`PostalAddress`), taxID, notes, isArchived, createdAt, invoices (nullify).
 - **Invoice:** id (a UUID, stable across devices and reinstalls, for the free-plan counter; not unique-constrained), number, currencyCode, client, issueDate, dueDate, items (cascade), templateID (the invoice's own choice; nil = follow Settings), amountsAre (exclusive, inclusive, noTax), notes, sentAt, paidAt, voidedAt, sentWith (frozen on send: the template, the accent colour and a client snapshot of everything Bill to prints: name, contact, email, address, tax ID), createdAt, updatedAt. Status is derived, never stored. A new invoice takes the business's currency, Amounts are (No tax when not registered) and payment terms. Business details (name, address, tax ID, logo, payment details) are not frozen: a sent invoice's PDF shows the business as it is now, as QuickBooks does.
 - **LineItem:** itemDescription (SwiftData models can't use `description`), quantity (Decimal), unitPrice (Decimal; shown as Rate), taxRate (optional link), frozenTaxParts (InvoiceKit's `TaxRateParts`, the name and % of each part, so a GST + QST line keeps both), sortIndex. A draft's line follows its rate as it is now; on a sent invoice the line uses only its frozen parts (none = no tax), frozen when the invoice is sent, or when a line is added or its rate picked after that.
-- **TaxRate:** name, percent (Decimal), secondPart (optional, name + %), isArchived. Delete only when no line uses it; otherwise archive. Deleting or archiving the default rate clears the default, and Settings > Tax asks for a new one.
+- **TaxRate:** name, percent (Decimal), secondPart (optional, name + %), isArchived. Delete only when no line uses it; otherwise archive. Deleting or archiving the default rate clears the default, and Settings › Tax asks for a new one.
 - **PostalAddress** (Codable struct): street, street2, city, state, postcode, countryCode, all optional. Field labels follow the country (Suburb and Postcode in AU, City and ZIP code in US, Town and Postcode in UK). The PDF prints it in local order with `CNPostalAddressFormatter` and leaves out the client's country when it matches the business.
 - Money is `Decimal`, never `Double`. Tax is rounded per line.
 - Currency: each invoice keeps the currency it was made in; Settings sets the default for new invoices. Totals never mix currencies: screens that sum across invoices (Outstanding, Overdue, the chart) group by currency.
@@ -103,7 +103,7 @@ Every property optional or defaulted, every relationship optional, no unique con
 - Exclusive: tax = amount × r. Inclusive: tax = amount × r / (1 + r). Rounded per line.
 - The app never supplies, suggests or checks a rate. No presets. Country only pre-fills the wording, which the user can edit, and the % field always starts empty. The table (InvoiceKit's `CountryTax`) covers: GST for Australia, New Zealand, Singapore and India; VAT for the UK, Ireland, South Africa, the UAE and the 27 EU countries; "Sales tax" for the US; Canada is headed "Tax" with the first rate pre-filled "GST" and a second part pre-filled "PST" (users in Quebec or HST provinces change it); India's first rate is pre-filled "CGST" and its second part "SGST"; every other country gets "Tax". Not-registered wording: "I'm not registered for GST", "I'm not VAT registered", otherwise "I don't charge tax" ("sales tax" in the US). Tax ID labels: ABN (AU), GST number (NZ, SG), GSTIN (IN), VAT number (UK, IE, EU, ZA), TRN (AE), GST/HST number (CA), EIN (US), otherwise "Tax ID".
 - Country comes from the iPhone region (`Locale.current.region`) and currency from `Locale.current.currency`. No location permission. Changeable in setup and in Your business. A region that isn't a country (e.g. "World") leaves the country unset ("Choose country", wording falls back to "Tax"), with the currency from the iPhone's setting or USD. The country picked in setup also sets the paper size (Letter for US and CA, A4 elsewhere); changing the country later in Your business changes the currency (when the country has one) but not the paper size, which only changes in Settings, and existing rates stay.
-- Two-part rates (Canada GST + PST or QST, India CGST + SGST): one rate with two parts, both charged on the pre-tax price (not compounded), each printed on its own PDF line. In setup, "+ Add a second part (e.g. PST/SGST)" appears only for CA and IN (a flag in code). Anyone can make a two-part rate in Settings > Tax > New rate.
+- Two-part rates (Canada GST + PST or QST, India CGST + SGST): one rate with two parts, both charged on the pre-tax price (not compounded), each printed on its own PDF line. In setup, "+ Add a Second Part (e.g. PST/SGST)" appears only for CA and IN (a flag in code). Anyone can make a two-part rate in Settings › Tax › New Rate.
 - Not registered: new invoices default to No tax and tax rows are hidden.
 - Wording: never imply the app knows rates. Help text: "Not sure? Check with your tax office or accountant."
 
@@ -111,15 +111,15 @@ Every property optional or defaulted, every relationship optional, no unique con
 
 - Void: voidedAt (checked first, so a void invoice is never Overdue). Paid: paidAt. Overdue: sentAt, and the due date has passed: an invoice due 21 Dec turns Overdue on 22 Dec in the user's time zone (worked out when shown, no background job). Sent: sentAt. Draft: none of these.
 - Cancelling: a draft can be deleted. A sent or overdue invoice can't be deleted, only voided: it stays in the app greyed out with its number, its PDF is stamped VOID, and it leaves every money total and the chart (UK VAT rules expect cancelled invoices to be kept, and Xero does the same). A paid invoice can be neither: Mark unpaid first. A void invoice can't be un-voided, marked paid or marked not sent; Duplicate makes a corrected copy with a new number.
-- Apple Mail reporting `.sent` sets sentAt. After the share sheet the app asks "Did you send INV-0042?" (Yes, mark as sent / Not yet).
-- ⋯ menu: Mark as sent / Mark as not sent, Delete (drafts) or Void invoice (sent and overdue). Mark paid (sent and overdue invoices only, so a paid invoice was always sent first and its details frozen) asks for the date paid; Mark unpaid clears it. Mark as not sent makes it a draft again, following the current client, rates, template and colour.
+- Apple Mail reporting `.sent` sets sentAt. After the share sheet the app asks "Did you send INV-0042?" (Yes, Mark as Sent / Not Yet).
+- ⋯ menu: Mark as Sent / Mark as Not Sent, Delete (drafts) or Void Invoice (sent and overdue). Mark Paid (sent and overdue invoices only, so a paid invoice was always sent first and its details frozen) asks for the date paid; Mark Unpaid clears it. Mark as not sent makes it a draft again, following the current client, rates, template and colour.
 - Numbers QuickBooks style: assigned when the invoice is created (prefix + next number), editable, a warning on duplicates. Next number = the higher of the business's stored next number (set in setup, moved on by every invoice created) and the highest existing number with the same prefix + 1, so a hand-typed INV-0042 makes the next one INV-0043, and deleting or voiding never frees a number for reuse. Each prefix counts on its own.
 
 ## Free and Premium
 
 - **Premium:** one non-consumable purchase, StoreKit 2 directly (no RevenueCat), US$19.99 (A$29.99), no subscription, no Family Sharing. Restore Purchases in Settings and on the Premium screen. Always show StoreKit's `displayPrice`.
 - Premium unlocks unlimited invoices, the 5 extra templates, Remove background for the logo (decided with Spencer, 2026-12-19; it matters most on Modern and Bold, where the logo sits on the colour band), and iCloud sync and backup. Accent colours, custom ones included, are free on both plans (decided with Spencer, 2026-12-19; they were Premium). Templates are never sold one by one. UI says "Premium", never "Paid".
-- **Free:** Classic template in any colour, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting or voiding never gives the slot back. Editing, resending, PDFs and Mark paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
+- **Free:** Classic template in any colour, 2 new invoices per calendar month. An invoice counts when it's created (Duplicate counts too). Deleting or voiding never gives the slot back. Editing, resending, PDFs and Mark Paid are never blocked. The counter (this month's counted invoice IDs) lives in `NSUbiquitousKeyValueStore`, merged as a union, with a Keychain fallback, so it survives reinstall.
 - The Premium screen opens from Settings, the template picker, and New invoice past the limit (limit version with "You've used your 2 free invoices for December."). It is never shown during setup.
 - Premium state: `Transaction.currentEntitlements` at launch (with a cached flag for a fast start) plus `Transaction.updates`. It follows the user to a new iPhone and goes away on refund (switch to local-only and keep all data).
 - After purchase or restore: a one-time You're Premium screen. Afterwards Premium is quiet: no counter, no Premium badges, no upsells, no badge anywhere else.
@@ -127,7 +127,7 @@ Every property optional or defaulted, every relationship optional, no unique con
 ## iCloud sync
 
 - One `makeContainer(sync:)`: same schema and same store file, `cloudKitDatabase: .none` for free users and `.private(containerID)` for Premium. Switching never moves or loses data.
-- Premium on a new phone: check the entitlement before onboarding (a blank screen until the App Store answers). If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives, even if setup has started meanwhile. Restoring shows a cloud download icon, "Restoring from iCloud…" and "Your business, invoices and clients are on their way from iCloud." After 15 seconds, or at once if sync is in trouble (setting up or downloading failed; it retries by itself), it offers "Set up while waiting" under "This can take a while on a slow connection.". Tapping it asks first: "Set up while waiting?" "You can send invoices while you wait. When your business arrives from iCloud, it replaces the one you set up here. Invoices and clients from both are kept. To avoid repeating a number, start from the number after your last invoice." (Set Up / Keep Waiting). A restore that never finishes is never a dead end. The business from iCloud always wins (every iPhone keeps the same one), and setup never changes the rates that came with it. On the iPhone that set up while waiting, its arrival shows once: "Your business arrived from iCloud. It replaces anything you set up while waiting. Invoices and clients from both are kept; check the numbers of invoices made while waiting." (OK).
+- Premium on a new phone: check the entitlement before onboarding (a blank screen until the App Store answers). If iCloud has data, show "Restoring from iCloud…" and skip setup once the business profile arrives, even if setup has started meanwhile. Restoring shows a cloud download icon, "Restoring from iCloud…" and "Your business, invoices and clients are on their way from iCloud." After 15 seconds, or at once if sync is in trouble (setting up or downloading failed; it retries by itself), it offers "Set Up While Waiting" under "This can take a while on a slow connection.". Tapping it asks first: "Set Up While Waiting?" "You can send invoices while you wait. When your business arrives from iCloud, it replaces the one you set up here. Invoices and clients from both are kept. To avoid repeating a number, start from the number after your last invoice." (Set Up / Keep Waiting). A restore that never finishes is never a dead end. The business from iCloud always wins (every iPhone keeps the same one), and setup never changes the rates that came with it. On the iPhone that set up while waiting, its arrival shows once: "Your business arrived from iCloud. It replaces anything you set up while waiting. Invoices and clients from both are kept; check the numbers of invoices made while waiting." (OK).
 - Free reinstall: data only comes back from an iPhone backup; Settings says "Saved on this iPhone".
 - iCloud signed out (or restricted): stay local and show the reason in Settings. iCloud full: keep syncing (it retries by itself once there's room) and show the reason. iCloud that can't be reached for a moment doesn't turn sync off.
 - Two free phones that turn on Premium: merge, then de-duplicate the business profile (the one whose setup finished, then the earliest made) and identical tax rates (same name, percent and second part). The duplicate-number warning flags clashing invoice numbers.
@@ -138,10 +138,10 @@ Every property optional or defaulted, every relationship optional, no unique con
 
 Three steps with a page indicator, then a summary. No Skip. Only the business name and a tax choice are required.
 
-1. **Welcome** [Onboarding]: "Invoices done in a minute." Three perks: "Add your clients and items", "Make a PDF invoice on your iPhone", "Email it, then mark it paid when the money arrives". Main button Get started.
-2. **Your business** [OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError]: "This appears at the top of every invoice. You can change it later in Settings." Logo (optional, Add opens the Adjust logo sheet), Name (required), Email (optional), Country (from the iPhone region, tap to change [OnboardCountry]: "From your iPhone's region" first, then All countries with search), Currency (from the country). Invoice numbers: Prefix (default "INV-", can be blank) and Next number (default 0001, digits only, leading zeros kept) with a live preview, so people switching from another app can continue their sequence. No address in setup. Main button Continue saves.
-3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax in the system's segmented control (the board's drawn one replaced, see Buttons and controls). Your rates: Name (pre-filled tax word) and Rate % (empty), "Add another rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish setup saves.
-4. **You're all set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Currency, First invoice, Tax). Main button Create my first invoice (the editor, over Home); second button Go to Home.
+1. **Welcome** [Onboarding]: "Invoices done in a minute." Three perks: "Add your clients and items", "Make a PDF invoice on your iPhone", "Email it, then mark it paid when the money arrives". Main button Get Started.
+2. **Your Business** [OnboardBusiness, OnboardBusinessNumbers, OnboardBusinessError]: "This appears at the top of every invoice. You can change it later in Settings." Logo (optional, Add opens the Adjust logo sheet), Name (required), Email (optional), Country (from the iPhone region, tap to change [OnboardCountry]: "From your iPhone's region" first, then All countries with search), Currency (from the country). Invoice numbers: Prefix (default "INV-", can be blank) and Next number (default 0001, digits only, leading zeros kept) with a live preview, so people switching from another app can continue their sequence. No address in setup. Main button Continue saves.
+3. **Tax** [OnboardTax, OnboardTaxFilled, OnboardTaxCA, OnboardTaxUnreg, OnboardTaxError]: "I don't charge tax" checkbox (not registered: hides the rest). "Your prices are usually": Plus tax / Including tax in the system's segmented control (the board's drawn one replaced, see Buttons and controls). Your rates: Name (pre-filled tax word) and Rate % (empty), "Add Another Rate", remove buttons on extra rates. The first rate is the default. For CA and IN, "+ Add a second part" with a combined line ("Charged together as GST + PST 12%"). Help text ends "Not sure? Check with your tax office or accountant." Main button Finish Setup saves.
+4. **You're All Set** [OnboardDone]: "Your details are saved. You can change them any time in Settings." Summary rows (Business, Currency, First invoice, Tax). Main button Create My First Invoice (the editor, over Home); second button Go to Home.
 
 ### Home (decided with Spencer, 2026-12-20; mock-up https://claude.ai/artifact/M88mpx3J3U3iTJiAe9bQu8)
 
@@ -176,15 +176,15 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Invoice detail [InvoiceDetail]
 
-- Header: the system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons, with no title (the number is the page's first line) (decided with Spencer, 2026-12-18; the board has them in one capsule). ⋯ menu: Mark as sent / Mark as not sent; Delete for drafts or Void invoice for sent and overdue invoices (both destructive and confirmed; Void's confirmation says the invoice is kept, marked void and no longer counted as owed; on the free plan both say "It will still count as 1 of your 2 free invoices this month"). Paid invoices offer neither.
+- Header: the system bar, as in Mail: Back, then Edit and ⋯ as separate glass buttons, with no title (the number is the page's first line) (decided with Spencer, 2026-12-18; the board has them in one capsule). ⋯ menu: Mark as Sent / Mark as Not Sent; Delete for drafts or Void Invoice for sent and overdue invoices (both destructive and confirmed; Void's confirmation says the invoice is kept, marked void and no longer counted as owed; on the free plan both say "It will still count as 1 of your 2 free invoices this month"). Paid invoices offer neither.
 - Status beside the amount: a chip with the status word in its colour on a soft fill of the same colour, no outline (decided with Spencer, 2026-12-18; an outline of 1.5 pt fell between pixels and looked jagged).
 - Summary: "INV-0042 · Northwind Studio", total, "Due 21 Dec 2026 · Net 14".
-- Address hint while the business has no address (decided with Spencer, 2026-12-18): a card like the empty states, with a building icon in a soft accent circle, "Add your address", "It isn't on your invoices yet." and a teal Add address link that pushes Your business on the same tab. ✕ dismisses it for good; saving an address hides it too.
+- Address hint while the business has no address (decided with Spencer, 2026-12-18): a card like the empty states, with a building icon in a soft accent circle, "Add your address", "It isn't on your invoices yet." and a teal Add Address link that pushes Your business on the same tab. ✕ dismisses it for good; saving an address hides it too.
 - PDF preview card: "Tap to preview the full PDF · A4 · 1 page".
-- Main button Send invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
-- The third button follows the status: Mark as sent (draft), Mark paid (sent or overdue; asks for the date, never before it was sent), Mark unpaid (paid), none (void).
-- Edit works on drafts and on sent invoices (QuickBooks style: it stays sent with its number, and what was sent is re-frozen from the edited version; Activity adds Edited). Paid invoices need Mark unpaid first; void invoices can't be edited.
-- Activity: Created, Sent and Edited (changed after sending) with times; Paid with its date (Mark paid asks only for the day the money arrived); Voided.
+- Main button Send Invoice; second button Share PDF; Duplicate (a new draft with a new number; counts toward the free limit).
+- The third button follows the status: Mark as Sent (draft), Mark Paid (sent or overdue; asks for the date, never before it was sent), Mark Unpaid (paid), none (void).
+- Edit works on drafts and on sent invoices (QuickBooks style: it stays sent with its number, and what was sent is re-frozen from the edited version; Activity adds Edited). Paid invoices need Mark Unpaid first; void invoices can't be edited.
+- Activity: Created, Sent and Edited (changed after sending) with times; Paid with its date (Mark Paid asks only for the day the money arrived); Voided.
 
 ### Send [SendSheet]
 
@@ -194,12 +194,12 @@ Sheet with ✕ / ✓. Recent-item chips from past lines (no catalog). Descriptio
 
 ### Clients [Clients, ClientEdit]
 
-- List with + and search in the bar, as on Invoices (decided with Spencer, 2026-12-18). Tapping a client opens their screen: who they are, what they owe, New invoice for this client (not for archived clients) and their invoices; Edit in the bar opens the client sheet. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". 
+- List with + and search in the bar, as on Invoices (decided with Spencer, 2026-12-18). Tapping a client opens their screen: who they are, what they owe, New Invoice for This Client (not for archived clients) and their invoices; Edit in the bar opens the client sheet. Each row: initials, name, email, and on the right what the client owes (sent and overdue invoices; orange if any is overdue, grey when nothing is) over "N overdue", "N drafts" or "N invoices". 
 - New client sheet (✕ / ✓): Company, Contact, Email, Phone; Billing address (Street, line 2, Suburb/City, State, Postcode, Country ↕ starting as the business's country: "Country starts as yours. It is left off the PDF when it matches your own."); More: Tax ID, Notes.
-- Delete only for clients with no invoices. Clients with invoices get Archive client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived row at the bottom of Clients (a card row with the count in grey and a chevron, decided with Spencer, 2026-12-18), and can be unarchived. Their invoices stay in the list and the chart.
+- Delete only for clients with no invoices. Clients with invoices get Archive Client (red, confirmed, naming the invoice count). Archived clients leave the list and the picker, sit under an Archived row at the bottom of Clients (a card row with the count in grey and a chevron, decided with Spencer, 2026-12-18), and can be unarchived. Their invoices stay in the list and the chart.
 - Swipe left on a row: Delete (no invoices) or Archive, each confirmed. Edit client has the same red button at the bottom; for an archived client it is a plain (not red, not confirmed) Unarchive client button. The Archived list: swipe to Unarchive. (The archive confirmation and Archived list aren't drawn yet; they follow the button rules.)
 
-Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, its confirmation, the VOID stamp on the PDF) aren't drawn yet either; follow the rules under Invoice status and the button rules.
+Void invoices (a greyed "Void" row in the list, Void Invoice in the ⋯ menu, its confirmation, the VOID stamp on the PDF) aren't drawn yet either; follow the rules under Invoice status and the button rules.
 
 ### Settings [Settings, SettingsPremium]
 
@@ -216,18 +216,18 @@ Void invoices (a greyed "Void" row in the list, Void invoice in the ⋯ menu, it
 - Address: Street, line 2, Suburb, State, Postcode, Country ↕ (country change also changes currency and the tax word for new rates; existing rates stay).
 - Tax: tax ID with the country's label (ABN, VAT number, GST number, EIN).
 - Payment details: bank, account name, BSB / IBAN, account number (printed on the PDF).
-- Saves on ✓. With unsaved edits, Back asks "Discard changes?"; otherwise the system's back and swipe back work. The logo saves from its own sheet, at once.
+- Saves on ✓. With unsaved edits, Back asks "Discard Changes?"; otherwise the system's back and swipe back work. The logo saves from its own sheet, at once.
 
-### Adjust logo [LogoCrop]
+### Adjust Logo [LogoCrop]
 
 Sheet with ✕ / ✓, follows light and dark, Photos-style. The image large in the middle with a free-shape crop frame drawn as in the Photos crop screen (corner brackets, a thirds grid while dragging; drag a corner or an edge); a transparent background shows as a checkerboard. A "↺ Reset" capsule centred above the image, as in Photos, shown only once there's something to reset: a crop, or a switch moved from where Reset goes (both on with Premium; on the free plan Auto trim on and Remove background as the sheet opened, so a saved removal is never lost). "On your invoice" header preview below, with the business's own title and next number. Remove background and Auto trim are switch rows in a card at the bottom (both on by default on Premium). Remove background is Premium (decided with Spencer, 2026-12-19): on the free plan it shows ★ Premium and starts off, and turning it on opens the Premium screen (bought from there, it turns on); a logo saved with it on keeps it, and it can still be turned off. Remove background runs on the device: Vision `VNGenerateForegroundInstanceMaskRequest` for photos, colour-key for plain single-colour backgrounds. Auto trim removes plain or transparent margins. Keep the original image and crop rect so it can be adjusted again.
 
-### Settings > Tax [TaxSettings, RateEdit, RateEditCA]
+### Settings › Tax [TaxSettings, RateEdit, RateEditCA]
 
-- Country (read-only here: "Change it in Your business. It sets your currency. Your rates stay as they are.").
+- Country (read-only here: "Change it in Your Business. It sets your currency. Your rates stay as they are.").
 - "I'm not registered for GST" toggle.
 - Defaults for new invoices: Prices are menu, Default rate menu (the only place the default is chosen). "You can still change these on any invoice or item."
-- Your tax rates list, Add a rate, Archived section (with Restore).
+- Your tax rates list, Add a Rate, Archived section (with Restore).
 - Edit rate (✕ / ✓): Name ("Shown on invoices next to the tax amount."), Rate %, optional second part. A used rate shows "Used on 14 invoices. Changing the % won't affect invoices you've already sent." and Archive this rate (red, confirmed). An unused rate can be deleted. If the rate was the default, the Default rate menu then shows "Choose a rate".
 
 ### Template and colour [TemplatePicker, TemplatePickerPremium]

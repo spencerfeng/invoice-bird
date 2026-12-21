@@ -72,7 +72,7 @@ struct PremiumThanksView: View {
                 .frame(width: 84, height: 84)
                 .background(Theme.accent, in: .circle)
                 .accessibilityHidden(true)
-            Text(welcome == .restored ? "Premium restored" : "You're Premium")
+            Text(welcome == .restored ? "Premium Restored" : "You're Premium")
                 .font(.title.bold())
                 .fontDesign(.rounded)
                 .accessibilityAddTraits(.isHeader)

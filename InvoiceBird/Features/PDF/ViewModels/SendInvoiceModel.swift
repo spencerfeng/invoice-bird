@@ -3,7 +3,7 @@ import InvoiceKit
 import Observation
 import SwiftData
 
-/// Send invoice (board SendSheet, DESIGN.md › Send): Apple Mail with the email pre-filled and the PDF attached,
+/// Send Invoice (board SendSheet, DESIGN.md › Send): Apple Mail with the email pre-filled and the PDF attached,
 /// or another email app through the share sheet. Mail says whether the email went out; other apps don't, so the
 /// app asks.
 @Observable
@@ -56,7 +56,7 @@ final class SendInvoiceModel {
 
     // MARK: The steps
 
-    /// Send invoice goes straight to the remembered way; the first time, and Send another way…, ask. A remembered
+    /// Send Invoice goes straight to the remembered way; the first time, and Send Another Way…, ask. A remembered
     /// Apple Mail that isn't set up asks too, so the sheet says what another app needs (the address is copied).
     func firstStep(askingAgain: Bool) -> Step {
         let rememberedMailMissing = settings.sendMethod == .appleMail && !canSendMail
@@ -161,7 +161,7 @@ final class SendInvoiceModel {
         }
     }
 
-    /// "Remember my choice": the next Send invoice skips the choice.
+    /// "Remember my choice": the next Send Invoice skips the choice.
     func rememberChoice() throws {
         if remembersChoice {
             settings.sendMethod = method

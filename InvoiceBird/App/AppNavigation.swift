@@ -23,15 +23,15 @@ final class AppNavigation {
 
     /// Nil once setup or the tabs are showing; only a new install, with nothing saved yet, starts here.
     private(set) var restore: Restore?
-    /// While restoring, sync is in trouble (it retries by itself): Set up while waiting is offered at once.
+    /// While restoring, sync is in trouble (it retries by itself): Set Up While Waiting is offered at once.
     private(set) var offersSetUpNow = false
     /// A business whose setup finished before this was opened came from iCloud, not from this setup (by the
     /// iPhones' clocks).
     private let openedAt: Date
-    /// "Your business arrived from iCloud": after Set up while waiting, iCloud's business replaced anything set up
+    /// "Your business arrived from iCloud": after Set Up While Waiting, iCloud's business replaced anything set up
     /// here.
     var showsBusinessArrived = false
-    /// When Set up while waiting was chosen, kept across launches until iCloud's business arrives.
+    /// When Set Up While Waiting was chosen, kept across launches until iCloud's business arrives.
     private let defaults: UserDefaults
     static let setUpWhileWaitingKey = "SetUpWhileWaitingChosenAt"
 
@@ -64,14 +64,14 @@ final class AppNavigation {
         }
     }
 
-    /// "Set up while waiting" on Restoring from iCloud…: setup starts. If iCloud's business arrives later it
+    /// "Set Up While Waiting" on Restoring from iCloud…: setup starts. If iCloud's business arrives later it
     /// replaces the one set up here, and the user is told once.
     func setUpWhileWaiting(now: Date = .now) {
         restore = nil
         defaults.set(now, forKey: Self.setUpWhileWaitingKey)
     }
 
-    /// A business that finished setup before Set up while waiting was chosen came from iCloud. This goes by the
+    /// A business that finished setup before Set Up While Waiting was chosen came from iCloud. This goes by the
     /// iPhones' clocks, which iOS keeps to within a second or so.
     private func noticeReplacedBusiness(_ finishedAt: Date?) {
         guard
@@ -82,7 +82,7 @@ final class AppNavigation {
         showsBusinessArrived = true
     }
 
-    /// Set by "Create my first invoice"; Home opens a new invoice once, then clears it.
+    /// Set by "Create My First Invoice"; Home opens a new invoice once, then clears it.
     private(set) var wantsNewInvoice = false
 
     /// Ends setup's screens and opens Home, with a new invoice on top if `creatingInvoice`.

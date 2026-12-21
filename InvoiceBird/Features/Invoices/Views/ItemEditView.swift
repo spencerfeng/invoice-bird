@@ -1,7 +1,7 @@
 import InvoiceKit
 import SwiftUI
 
-/// Add item / Edit item (board ItemEdit, with QuickBooks' wording): a ✕ / ✓ sheet. Recent items to start from,
+/// Add Item / Edit Item (board ItemEdit, with QuickBooks' wording): a ✕ / ✓ sheet. Recent items to start from,
 /// the description, quantity, rate (the price of one) and tax, and the line's amounts as you type. Editing adds a
 /// Delete item button.
 struct ItemEditView: View {
@@ -62,7 +62,7 @@ struct ItemEditView: View {
                     }
                     amounts
                     if let lineID {
-                        SecondaryActionButton(title: "Delete item", role: .destructive) {
+                        SecondaryActionButton(title: "Delete Item", role: .destructive) {
                             editor.deleteLine(id: lineID)
                             dismiss()
                         }

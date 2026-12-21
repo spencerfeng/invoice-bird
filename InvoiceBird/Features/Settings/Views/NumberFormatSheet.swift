@@ -49,7 +49,7 @@ struct NumberFormatSheet: View {
                 .padding(.top, 4)
             }
             .background(Theme.background)
-            .navigationTitle("Number format")
+            .navigationTitle("Number Format")
             .navigationBarTitleDisplayMode(.inline)
             .sheetActions(canConfirm: model.error == nil, onCancel: { dismiss() }, onConfirm: save)
             .holdsStore()

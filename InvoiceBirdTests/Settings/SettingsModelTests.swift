@@ -125,7 +125,7 @@ struct SettingsModelTests {
         #expect(format.note == "FD-1042 is already used, so the next invoice is FD-1043.")
 
         format.nextNumber = "10a"
-        #expect(format.error == "Use digits only, e.g. 0042.")
+        #expect(format.error == "Use digits only, like 0042.")
         #expect(throws: NumberFormatModel.FormatError.notDigits) { try format.save() }
 
         format.nextNumber = "0100"
