@@ -9,6 +9,7 @@ struct RootView: View {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab(value: tab) {
                     screen(for: tab)
+                        .environment(\.tabIsShowing, tab == selection)
                 } label: {
                     Label {
                         Text(tab.title)

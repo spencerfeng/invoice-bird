@@ -22,6 +22,9 @@ struct InvoicesView: View {
     /// Edit and Duplicate, presented here so folding or unfolding doesn't close them.
     @State private var sheets = DetailSheets()
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.tabIsShowing) private var tabIsShowing
+    /// Folding or unfolding while this tab is in the background waits until it shows.
+    @State private var backgroundFold = BackgroundFold()
     @State private var creatingInvoice = false
     @State private var filter = InvoiceFilter.all
     @State private var search = ""
@@ -37,15 +40,15 @@ struct InvoicesView: View {
                 stack
             }
         }
-        // Folding: the phone's stack opens on the invoice that was beside the list. Unfolding keeps the selection
-        // the stack was following; anything pushed on top of it is left behind.
-        .onChange(of: sizeClass) { _, newClass in
-            if newClass == .regular {
-                detailPath = NavigationPath()
-                // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
-                columns = .all
-            } else {
-                path = selection.stackPath(in: invoices)
+        .onChange(of: sizeClass) {
+            if backgroundFold.sizeClassChanged(tabShowing: tabIsShowing) {
+                followSizeClass()
+            }
+        }
+        .onChange(of: tabIsShowing) { _, showing in
+            if showing, backgroundFold.tabShown() {
+                // On the next turn: a stack rebuilt in the same update as the tab shows lost the invoice's back and ⋯.
+                Task { followSizeClass() }
             }
         }
         // A Home tile: back to the list, on its chip, with the search closed and nothing open.
@@ -62,6 +65,18 @@ struct InvoicesView: View {
         .keepsCurrentDay($today)
         .newInvoiceFlow(isRequested: $creatingInvoice)
         .detailSheets(sheets, settings: profiles.current)
+    }
+
+    /// Folding: the phone's stack opens on the invoice that was beside the list. Unfolding keeps the selection the
+    /// stack was following; anything pushed on top of it is left behind.
+    private func followSizeClass() {
+        if sizeClass == .regular {
+            detailPath = NavigationPath()
+            // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
+            columns = .all
+        } else {
+            path = selection.stackPath(in: invoices)
+        }
     }
 
     /// The iPhone, and the iPhone Duo folded: the list, with an invoice pushed on top.

@@ -32,6 +32,9 @@ struct ClientsView: View {
     /// (``SplitSelection/fold``), found again then, so one deleted meanwhile is simply not pushed.
     @State private var pushesInvoiceAfterFold = false
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.tabIsShowing) private var tabIsShowing
+    /// Folding or unfolding while this tab is in the background waits until it shows.
+    @State private var backgroundFold = BackgroundFold()
 
     var body: some View {
         Group {
@@ -41,33 +44,45 @@ struct ClientsView: View {
                 stack
             }
         }
-        // Folding: the phone's stack opens on the client (or Archived) that was beside the list, with the client's
-        // invoice pushed on top, once the client's screen shows, if one was open. Unfolding keeps what the stack was
-        // showing, a client before Archived, and the client's invoice; anything else pushed is left behind.
-        .onChange(of: sizeClass) { _, newClass in
-            if newClass == .regular {
-                pushesInvoiceAfterFold = false
-                if selection.id != nil {
-                    showsArchived = false
-                }
-                detailPath = selection.id == nil ? NavigationPath() : openInvoice.stackPath(in: selectedInvoices)
-                // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
-                columns = .all
-            } else {
-                let fold = selection.fold(
-                    in: clients + archived,
-                    otherwise: showsArchived ? ArchivedClientsRoute() : nil,
-                    then: openInvoice,
-                    in: selectedInvoices,
-                )
-                path = fold.path
-                pushesInvoiceAfterFold = fold.next != nil
+        .onChange(of: sizeClass) {
+            if backgroundFold.sizeClassChanged(tabShowing: tabIsShowing) {
+                followSizeClass()
+            }
+        }
+        .onChange(of: tabIsShowing) { _, showing in
+            if showing, backgroundFold.tabShown() {
+                // On the next turn: a stack rebuilt in the same update as the tab shows lost the invoice's back and ⋯.
+                Task { followSizeClass() }
             }
         }
         .sheet(item: $editing) { target in
             ClientEditView(target: target, context: context, businessCountry: businessCountry)
         }
         .detailSheets(sheets, settings: business, onDeleteClient: delete)
+    }
+
+    /// Folding: the phone's stack opens on the client (or Archived) that was beside the list, with the client's
+    /// invoice pushed on top, once the client's screen shows, if one was open. Unfolding keeps what the stack was
+    /// showing, a client before Archived, and the client's invoice; anything else pushed is left behind.
+    private func followSizeClass() {
+        if sizeClass == .regular {
+            pushesInvoiceAfterFold = false
+            if selection.id != nil {
+                showsArchived = false
+            }
+            detailPath = selection.id == nil ? NavigationPath() : openInvoice.stackPath(in: selectedInvoices)
+            // The split view sets this to the detail alone as it goes away on folding; unfolded, the list shows.
+            columns = .all
+        } else {
+            let fold = selection.fold(
+                in: clients + archived,
+                otherwise: showsArchived ? ArchivedClientsRoute() : nil,
+                then: openInvoice,
+                in: selectedInvoices,
+            )
+            path = fold.path
+            pushesInvoiceAfterFold = fold.next != nil
+        }
     }
 
     /// The iPhone, and the iPhone Duo folded: the list, with a client pushed on top.
