@@ -151,6 +151,14 @@ xcodebuild -project InvoiceBird.xcodeproj -scheme InvoiceBird -configuration Rel
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+## Comments
+
+- Comment only what the code can't say: why it works this way, a decision made with Spencer (with its date), the
+  design board or DESIGN.md section it follows, or a trap. Don't restate what the code does.
+- Keep each comment short: one or two lines, no repeated detail from DESIGN.md.
+- Don't quote on-screen wording; name the screen or action by its role ("the send button", "the tax settings
+  screen"). The strings live in the code and the catalogs, and quoted copy goes stale when wording changes.
+
 ## Code Style (SwiftFormat + SwiftLint)
 
 Install via Homebrew: `brew install swiftformat swiftlint`
