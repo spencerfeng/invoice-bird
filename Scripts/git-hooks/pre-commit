@@ -17,18 +17,24 @@ staged_files() {
   git diff --cached --name-only -z --diff-filter=ACMR -- "$@"
 }
 
-catalog="InvoiceBird/Resources/Localizable.xcstrings"
+# The app's catalog and the InvoiceKit package's.
+catalogs=(
+  "InvoiceBird/Resources/Localizable.xcstrings"
+  "InvoiceKit/Sources/InvoiceKit/Resources/Localizable.xcstrings"
+)
 
-# The catalog is stored in Xcode's collation. `xcstringstool sync` writes a different one, so a
+# Each catalog is stored in Xcode's collation. `xcstringstool sync` writes a different one, so a
 # hand-sync would otherwise commit the whole file reordered. Normalizing here means either writer
 # can touch it and the diff still shows only what changed. See "Localized strings" in AGENTS.md.
-if [[ -n "$(staged_files "$catalog" | tr -d '\0')" && -f "$catalog" ]]; then
-  require_command swift "Install the Xcode command line tools: xcode-select --install"
+for catalog in "${catalogs[@]}"; do
+  if [[ -n "$(staged_files "$catalog" | tr -d '\0')" && -f "$catalog" ]]; then
+    require_command swift "Install the Xcode command line tools: xcode-select --install"
 
-  echo "pre-commit: normalizing the string catalog..."
-  swift Scripts/normalize-string-catalog.swift "$catalog"
-  git add -- "$catalog"
-fi
+    echo "pre-commit: normalizing $catalog..."
+    swift Scripts/normalize-string-catalog.swift "$catalog"
+    git add -- "$catalog"
+  fi
+done
 
 # SwiftFormat and SwiftLint cover the app, its tests and the InvoiceKit package. See "Code Style" in AGENTS.md.
 swift_files=()

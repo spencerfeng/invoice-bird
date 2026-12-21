@@ -110,6 +110,8 @@ schemes:
       # Where the app target's extracted strings (.stringsdata) land, for LocalizationCatalogTests.
       environmentVariables:
         LOCALIZATION_STRINGSDATA_DIR: $(TARGET_TEMP_DIR)
+        # The same for the InvoiceKit package, whose targets build under the intermediates folder.
+        INVOICEKIT_STRINGSDATA_DIR: $(OBJROOT)/InvoiceKit.build
         # The test host never reaches the App Store and is never Premium (PremiumAccess.shared).
         INVOICE_BIRD_TESTS: "1"
       coverageTargets:

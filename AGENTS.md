@@ -36,17 +36,21 @@ template sets it; XcodeGen does not. Without it the compiler emits no `.stringsd
 would see no extracted keys and silently mark every string stale. `ProjectConfigurationTests` fails if the
 setting goes.
 
-There is no `Localizable.xcstrings` yet. The phase that adds the first real UI strings adds the catalog
-(`InvoiceBird/Resources/Localizable.xcstrings`) and a test that fails when a key used in source is missing
-from it or marked stale. Then:
+There are two catalogs: the app's (`InvoiceBird/Resources/Localizable.xcstrings`) and the InvoiceKit
+package's (`InvoiceKit/Sources/InvoiceKit/Resources/Localizable.xcstrings`), for the wording the package returns
+(the tax step, rate errors, tax ID and not-registered labels, the PDF's title, colour names). In InvoiceKit write
+`String(localized: "…", bundle: .module, comment: "…")`; without `bundle: .module` the lookup goes to the app's
+catalog. `LocalizationCatalogTests` fails when a key used in either target's source is missing from its catalog
+or marked stale. Then:
 
-- Store the catalog as Xcode writes it (Xcode's key order, no trailing newline). The pre-commit hook runs
-  `Scripts/normalize-string-catalog.swift` when the catalog is staged, so a reorder-only diff is expected and
+- Store each catalog as Xcode writes it (Xcode's key order, no trailing newline). The pre-commit hook runs
+  `Scripts/normalize-string-catalog.swift` on each staged catalog, so a reorder-only diff is expected and
   should be reviewed by keys and values, not line order.
-- Xcode updates the catalog on IDE builds only. After a CLI-only change, sync it by hand with
-  `xcstringstool sync InvoiceBird/Resources/Localizable.xcstrings --stringsdata <file>…`, passing the app
-  target's `.stringsdata` files from the build's `Intermediates.noindex`. The file passed must be named
-  `Localizable.xcstrings`.
+- Xcode updates the catalogs on IDE builds only. After a CLI-only change, sync one by hand with
+  `xcstringstool sync <catalog> --stringsdata <file>…`, passing that target's `.stringsdata` files from the
+  build's `Intermediates.noindex` (`InvoiceBird.build/…/InvoiceBird.build` for the app,
+  `InvoiceKit.build/…/InvoiceKit-t.build` for the package), then normalize it with
+  `swift Scripts/normalize-string-catalog.swift <catalog>`. The file passed must be named `Localizable.xcstrings`.
 - Write plurals by hand in the catalog (`variations.plural` with `one` and `other`).
 
 ## XcodeBuildMCP Integration

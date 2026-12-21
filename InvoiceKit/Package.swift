@@ -3,6 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "InvoiceKit",
+    // The wording InvoiceKit returns (tax step, rate errors, labels) is in its own string catalog, in English.
+    defaultLocalization: "en",
     platforms: [
         .iOS("27.0"),
         .macOS(.v15),

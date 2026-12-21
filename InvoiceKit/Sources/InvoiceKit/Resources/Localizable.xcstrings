@@ -1,0 +1,147 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ABN" : {
+      "comment" : "Australian Business Number, the tax ID label"
+    },
+    "Add more if some items use a different rate, like 0%." : {
+      "comment" : "Setup's tax step, under the rates"
+    },
+    "Add the rate for %@." : {
+      "comment" : "Under Finish setup; a rate's name, such as GST"
+    },
+    "Blue" : {
+      "comment" : "An accent colour's name, read by VoiceOver"
+    },
+    "EIN" : {
+      "comment" : "The US Employer Identification Number, the tax ID label"
+    },
+    "Enter a number, like 10." : {
+      "comment" : "Under a rate's % field"
+    },
+    "Enter a rate from 0 to 100%." : {
+      "comment" : "Under a rate's % field"
+    },
+    "Enter a rate, or turn on “%@”." : {
+      "comment" : "Under Finish setup; the switch's label, such as I'm not registered for GST"
+    },
+    "Enter the rate you charge. %@ Not sure? Check with your tax office or accountant." : {
+      "comment" : "Setup's tax step, under the rates; the middle is a sentence about adding more rates"
+    },
+    "Fill in or remove the empty rate." : {
+      "comment" : "Under Finish setup"
+    },
+    "Fix the rate above to continue." : {
+      "comment" : "Under Finish setup"
+    },
+    "Give this rate a name, like %@." : {
+      "comment" : "Under a rate with a % but no name; a rate name, such as GST"
+    },
+    "GST" : {
+      "comment" : "The tax's name in GST countries, as a heading"
+    },
+    "GST number" : {
+      "comment" : "The tax ID label in a GST country"
+    },
+    "GST/HST number" : {
+      "comment" : "Canada's tax ID label"
+    },
+    "GSTIN" : {
+      "comment" : "India's GST number, the tax ID label"
+    },
+    "I don't charge %@" : {
+      "comment" : "Setup's tax step, a switch; the tax's name, such as sales tax"
+    },
+    "I'm not registered for GST" : {
+      "comment" : "Setup's tax step, a switch"
+    },
+    "I'm not VAT registered" : {
+      "comment" : "Setup's tax step, a switch"
+    },
+    "If you charge CGST plus SGST, add a second part so each shows as its own line on the invoice." : {
+      "comment" : "Setup's tax step, in India"
+    },
+    "If you charge GST plus PST or QST, add a second part so each shows as its own line on the invoice." : {
+      "comment" : "Setup's tax step, in Canada"
+    },
+    "Including %@" : {
+      "comment" : "How prices are usually written: with tax in; the tax's name, such as GST"
+    },
+    "Ink" : {
+      "comment" : "An accent colour's name, read by VoiceOver"
+    },
+    "Invoice" : {
+      "comment" : "The PDF's title"
+    },
+    "Invoices won't show %@. If you register later, turn this off in Settings > Tax and add your rate." : {
+      "comment" : "Setup's tax step, when the business isn't registered; the tax's name, such as GST"
+    },
+    "Invoices won't show %@. If you start charging it, turn this off in Settings > Tax and add your rate." : {
+      "comment" : "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax"
+    },
+    "Name, e.g. %@" : {
+      "comment" : "Placeholder in a rate's empty name field; a rate name, such as GST"
+    },
+    "No tax" : {
+      "comment" : "Setup's summary, the Tax row"
+    },
+    "Not registered for GST" : {
+      "comment" : "Setup's summary, the Tax row"
+    },
+    "Not VAT registered" : {
+      "comment" : "Setup's summary, the Tax row"
+    },
+    "Plum" : {
+      "comment" : "An accent colour's name, read by VoiceOver"
+    },
+    "Plus %@" : {
+      "comment" : "How prices are usually written: before tax; the tax's name, such as GST"
+    },
+    "Rust" : {
+      "comment" : "An accent colour's name, read by VoiceOver"
+    },
+    "sales tax" : {
+      "comment" : "The tax's name in the US, inside a sentence: Set up the sales tax you charge"
+    },
+    "Sales tax" : {
+      "comment" : "The tax's name in the US, as a heading"
+    },
+    "Set up the %@ you charge. You can change it any time in Settings." : {
+      "comment" : "Setup's tax step, under the heading; the tax's name, such as GST"
+    },
+    "tax" : {
+      "comment" : "The tax's name elsewhere, inside a sentence: Set up the tax you charge"
+    },
+    "Tax" : {
+      "comment" : "The tax's name elsewhere, as a heading"
+    },
+    "Tax ID" : {
+      "comment" : "The tax ID label elsewhere"
+    },
+    "Tax Invoice" : {
+      "comment" : "The PDF's title where the law asks for it"
+    },
+    "Teal" : {
+      "comment" : "An accent colour's name, read by VoiceOver"
+    },
+    "TRN" : {
+      "comment" : "The UAE's Tax Registration Number, the tax ID label"
+    },
+    "Use up to 3 decimals." : {
+      "comment" : "Under a rate's % field"
+    },
+    "VAT" : {
+      "comment" : "The tax's name in VAT countries, as a heading"
+    },
+    "VAT number" : {
+      "comment" : "The tax ID label in a VAT country"
+    },
+    "Your rate" : {
+      "comment" : "Setup's tax step, heading for one rate"
+    },
+    "Your rates" : {
+      "comment" : "Setup's tax step, heading for more rates"
+    }
+  },
+  "version" : "1.0"
+}

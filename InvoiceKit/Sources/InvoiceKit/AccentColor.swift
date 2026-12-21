@@ -10,13 +10,38 @@ public struct AccentColor: Hashable, Sendable {
     /// "Ink", "Blue"…; nil for a custom colour.
     public let name: String?
 
-    public static let ink = AccentColor(name: "Ink", red: 0x14, green: 0x17, blue: 0x1F)
+    public static let ink = AccentColor(
+        name: String(localized: "Ink", bundle: .module, comment: "An accent colour's name, read by VoiceOver"),
+        red: 0x14,
+        green: 0x17,
+        blue: 0x1F,
+    )
     public static let presets: [AccentColor] = [
         .ink,
-        AccentColor(name: "Blue", red: 0x24, green: 0x57, blue: 0xD6),
-        AccentColor(name: "Teal", red: 0x0F, green: 0x76, blue: 0x6E),
-        AccentColor(name: "Plum", red: 0x7E, green: 0x22, blue: 0xCE),
-        AccentColor(name: "Rust", red: 0xB4, green: 0x41, blue: 0x0C),
+        AccentColor(
+            name: String(localized: "Blue", bundle: .module, comment: "An accent colour's name, read by VoiceOver"),
+            red: 0x24,
+            green: 0x57,
+            blue: 0xD6,
+        ),
+        AccentColor(
+            name: String(localized: "Teal", bundle: .module, comment: "An accent colour's name, read by VoiceOver"),
+            red: 0x0F,
+            green: 0x76,
+            blue: 0x6E,
+        ),
+        AccentColor(
+            name: String(localized: "Plum", bundle: .module, comment: "An accent colour's name, read by VoiceOver"),
+            red: 0x7E,
+            green: 0x22,
+            blue: 0xCE,
+        ),
+        AccentColor(
+            name: String(localized: "Rust", bundle: .module, comment: "An accent colour's name, read by VoiceOver"),
+            red: 0xB4,
+            green: 0x41,
+            blue: 0x0C,
+        ),
     ]
 
     /// The colour a "#RRGGBB" (or "RRGGBB") string names, matched to a preset's name when it is one.
