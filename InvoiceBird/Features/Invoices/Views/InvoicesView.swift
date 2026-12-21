@@ -112,6 +112,9 @@ struct InvoicesView: View {
             .id(selection.id)
         }
         .navigationSplitViewStyle(.balanced)
+        // The stack from before unfolding is stale: folding again would show it, and its invoice's screen would
+        // select that invoice before the stack is built from the selection.
+        .onAppear { path = NavigationPath() }
     }
 
     private func listScreen(splitting: Bool) -> some View {

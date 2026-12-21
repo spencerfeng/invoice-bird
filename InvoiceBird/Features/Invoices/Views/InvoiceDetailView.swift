@@ -61,13 +61,13 @@ struct InvoiceDetailView: View {
     @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
+    /// Delete or Void's question. It stays on this screen, so folding or unfolding the iPhone Duo closes it unanswered
+    /// (kept open above the switch, it stayed on screen but its buttons did nothing).
     @State private var confirming: InvoiceAction?
     @State private var showsConfirmation = false
     @State private var actionFailed = false
     /// Delete waits until the screen has gone: reading a deleted invoice while the screen closes crashes.
     @State private var deletesOnClose = false
-    /// Send invoice or Share PDF, handled by `InvoiceSendFlow`.
-    @State private var sendRequest: InvoiceSendFlow.Request?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     private let settings: BusinessProfile
@@ -146,13 +146,6 @@ struct InvoiceDetailView: View {
         // Back from another screen or tab, the client or the business may have changed.
         .onAppear { redrawPDF() }
         .onChange(of: displayScale) { redrawPDF() }
-        .modifier(InvoiceSendFlow(
-            invoice: model.invoice,
-            settings: settings,
-            pdf: model.pdf,
-            request: $sendRequest,
-            failed: $actionFailed,
-        ))
         .onDisappear {
             // The confirmed Delete, now that nothing on screen reads the invoice. A draft's delete only fails if
             // the store can't save, which has nowhere left to report; the draft then simply stays.
@@ -333,8 +326,8 @@ struct InvoiceDetailView: View {
     /// Sends or shares the PDF as it is now.
     private func request(_ request: InvoiceSendFlow.Request) {
         model.redrawPDF()
-        if model.pdf != nil {
-            sendRequest = request
+        if let pdf = model.pdf {
+            presenter?.send(request, invoice: model.invoice, settings: settings, pdf: pdf)
         }
     }
 

@@ -130,6 +130,9 @@ struct ClientsView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        // The stack from before unfolding is stale: folding again would show it, and its screens would select their
+        // client and invoice before the stack is built from the selection.
+        .onAppear { path = NavigationPath() }
     }
 
     private func listScreen(splitting: Bool) -> some View {

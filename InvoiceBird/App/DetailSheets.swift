@@ -2,10 +2,10 @@ import SwiftData
 import SwiftUI
 
 /// The sheets opened from an invoice's or a client's screen: the editors (Edit, Duplicate, New invoice for this
-/// client), Mark paid's date and the full PDF. On the iPhone Duo, folding or unfolding swaps the list beside its
-/// detail for the phone's stack, which removes the screen the sheet was opened from and would close the sheet,
-/// losing what was typed or picked. Invoices and Clients present them instead
-/// (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
+/// client), Mark paid's date, the full PDF and sending (Send invoice, Send another way…, Share PDF). On the iPhone
+/// Duo, folding or unfolding swaps the list beside its detail for the phone's stack, which removes the screen the
+/// sheet was opened from and would close the sheet, losing what was typed or picked. Invoices and Clients present
+/// them instead (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
 @MainActor @Observable
 final class DetailSheets {
     var invoiceEditor: InvoiceEditorTarget?
@@ -15,6 +15,13 @@ final class DetailSheets {
     var markingPaid: MarkPaidRequest?
     /// The full PDF, from tapping the preview page.
     var viewingPDF: PDFViewerRequest?
+    /// Send invoice, Send another way… or Share PDF, for ``InvoiceSendFlow`` to start.
+    var sending: SendRequest?
+
+    /// Starts sending or sharing `invoice` as `request` says, with its PDF as it is now.
+    func send(_ request: InvoiceSendFlow.Request, invoice: Invoice, settings: BusinessProfile, pdf: RenderedPDF?) {
+        sending = SendRequest(invoice: invoice, settings: settings, pdf: pdf, request: request)
+    }
 
     /// Opens Mark paid's date sheet for `invoice`, on `today`.
     func markPaid(_ invoice: Invoice, today: Date = .now) {
@@ -35,6 +42,15 @@ struct MarkPaidRequest: Identifiable {
     let id = UUID()
     let invoice: Invoice
     var date: Date
+}
+
+/// Sending or sharing one invoice: what ``InvoiceSendFlow`` needs, and how to send.
+struct SendRequest: Identifiable {
+    let id = UUID()
+    let invoice: Invoice
+    let settings: BusinessProfile
+    let pdf: RenderedPDF?
+    let request: InvoiceSendFlow.Request
 }
 
 /// The full PDF and the invoice's number for its title.
@@ -62,7 +78,9 @@ private struct DetailSheetsModifier: ViewModifier {
     let onDeleteClient: (Client) -> Void
     @Environment(\.modelContext) private var context
     @State private var deleting: Client?
-    @State private var markPaidFailed = false
+    /// Mark paid or a sending step couldn't save.
+    @State private var saveFailed = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
         content
@@ -87,7 +105,7 @@ private struct DetailSheetsModifier: ViewModifier {
                     do {
                         try sheets.confirmMarkPaid(in: context)
                     } catch {
-                        markPaidFailed = true
+                        saveFailed = true
                     }
                 }
                 .tint(Theme.accent)
@@ -96,7 +114,11 @@ private struct DetailSheetsModifier: ViewModifier {
                 PDFViewerSheet(pdf: request.pdf, title: request.title)
                     .tint(Theme.accent)
             }
-            .saveFailedAlert(isPresented: $markPaidFailed)
+            .modifier(InvoiceSendFlow(request: $sheets.sending, failed: $saveFailed))
+            .saveFailedAlert(isPresented: $saveFailed)
+            // Folding or unfolding the iPhone Duo: an alert kept open across the switch stays on screen but its buttons
+            // do nothing, so it closes. Sheets carry on.
+            .onChange(of: sizeClass) { saveFailed = false }
     }
 
     /// The date picked in Mark paid's sheet; `otherwise` while the sheet closes.

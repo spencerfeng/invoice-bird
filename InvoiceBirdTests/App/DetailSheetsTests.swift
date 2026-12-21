@@ -65,4 +65,19 @@ struct DetailSheetsTests {
         #expect(sheets.markingPaid?.date == day(2026, 12, 22), "not the date picked before")
         #expect(invoice.paidAt == nil)
     }
+
+    // MARK: Sending
+
+    @Test func `tapping Send invoice hands the flow the invoice, its business and how to send`() throws {
+        let store = try emptyStore()
+        let invoice = try sentInvoice(in: store)
+        let settings = try #require(try BusinessProfile.current(in: store.mainContext))
+        let sheets = DetailSheets()
+
+        sheets.send(.sendAnotherWay, invoice: invoice, settings: settings, pdf: nil)
+
+        #expect(sheets.sending?.invoice === invoice)
+        #expect(sheets.sending?.settings === settings)
+        #expect(sheets.sending?.request == .sendAnotherWay)
+    }
 }

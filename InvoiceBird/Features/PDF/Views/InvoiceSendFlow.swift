@@ -1,22 +1,24 @@
 import SwiftData
 import SwiftUI
 
-/// Send invoice, Send another way… and Share PDF for one invoice (DESIGN.md › Send). `SendInvoiceModel`
-/// decides each step; this presents them one at a time, opening the next only once the last has closed, so
-/// SwiftUI never drops a sheet or the "Did you send it?" question.
+/// Send invoice, Send another way… and Share PDF (DESIGN.md › Send). `SendInvoiceModel` decides each step; this
+/// presents them one at a time, opening the next only once the last has closed, so SwiftUI never drops a sheet or
+/// the "Did you send it?" question. Invoices and Clients run it (``DetailSheets``), above the iPhone Duo's switch
+/// between the list beside its detail and the phone's stack, so folding or unfolding doesn't close it.
 struct InvoiceSendFlow: ViewModifier {
     enum Request {
         case send, sendAnotherWay, share
     }
 
-    let invoice: Invoice
-    let settings: BusinessProfile
-    let pdf: RenderedPDF?
-    @Binding var request: Request?
+    /// A new request starts the flow; it's taken at once.
+    @Binding var request: SendRequest?
     /// Set when saving the result fails.
     @Binding var failed: Bool
 
     @Environment(\.modelContext) private var context
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The invoice being sent, its business and its PDF, from the request that started the flow.
+    @State private var current: SendRequest?
     @State private var send: SendInvoiceModel?
     @State private var presented: Presented?
     /// What opens once the current sheet has closed.
@@ -28,10 +30,12 @@ struct InvoiceSendFlow: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: request) { _, newValue in
-                guard let newValue else { return }
+            .onChange(of: request?.id) {
+                guard let newValue = request else { return }
                 request = nil
-                switch newValue {
+                current = newValue
+                send = nil
+                switch newValue.request {
                 case .send: open(sendModel().firstStep(askingAgain: false))
                 case .sendAnotherWay: open(sendModel().firstStep(askingAgain: true))
                 case .share: shareFile(asSending: false).map { presented = $0 }
@@ -48,7 +52,10 @@ struct InvoiceSendFlow: ViewModifier {
                     .presentationDetents([.medium, .large])
                 }
             }
-            .alert(Text("Did you send \(invoice.number)?"), isPresented: $askingDidSend) {
+            .alert(
+                Text("Did you send \(current?.invoice.number ?? "")?"),
+                isPresented: $askingDidSend,
+            ) {
                 Button("Yes, mark as sent") { answerDidSend(true) }
                 Button("Not yet", role: .cancel) {}
             } message: {
@@ -60,6 +67,13 @@ struct InvoiceSendFlow: ViewModifier {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Mail couldn't send the email. Please try again.")
+            }
+            // Folding or unfolding the iPhone Duo: an alert kept open across the switch stays on screen but its buttons
+            // do nothing, so it closes. "Did you send it?" then counts as Not yet; the invoice can still be marked
+            // sent from its ⋯.
+            .onChange(of: sizeClass) {
+                askingDidSend = false
+                mailFailed = false
             }
     }
 
@@ -106,13 +120,19 @@ struct InvoiceSendFlow: ViewModifier {
         }
     }
 
+    private var pdf: RenderedPDF? {
+        current?.pdf
+    }
+
+    /// The model for the invoice being sent, made once per request. Only called while there is one.
     private func sendModel() -> SendInvoiceModel {
         if let send {
             return send
         }
+        guard let current else { preconditionFailure("Sending starts with a request") }
         let made = SendInvoiceModel(
-            invoice: invoice,
-            settings: settings,
+            invoice: current.invoice,
+            settings: current.settings,
             context: context,
             canSendMail: MailComposer.canSendMail,
         )
