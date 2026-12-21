@@ -46,4 +46,23 @@ struct ProjectConfigurationTests {
         let parts = version.split(separator: ".", omittingEmptySubsequences: false)
         #expect(parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }, "\(version)")
     }
+
+    /// Apple's privacy manifest: no tracking and no data collected (nothing leaves the iPhone but Apple's own iCloud
+    /// and App Store), and the reason for the one required-reason API the app uses, UserDefaults (its own settings).
+    @Test func `the privacy manifest says no tracking, no data collected, and why UserDefaults is used`() throws {
+        let url = try #require(
+            Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"),
+            "InvoiceBird/Resources/PrivacyInfo.xcprivacy is missing from the app",
+        )
+        let manifest = try #require(NSDictionary(contentsOf: url) as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect((manifest["NSPrivacyTrackingDomains"] as? [String])?.isEmpty == true)
+        #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
+        let apis = manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []
+        let reasons = Dictionary(uniqueKeysWithValues: apis.compactMap { api in
+            (api["NSPrivacyAccessedAPIType"] as? String)
+                .map { ($0, api["NSPrivacyAccessedAPITypeReasons"] as? [String]) }
+        })
+        #expect(reasons == ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]])
+    }
 }
