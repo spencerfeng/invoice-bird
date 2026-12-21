@@ -1,4 +1,4 @@
 // Shared build settings for every target and configuration.
-// CI writes MARKETING_VERSION here; keep it out of project.yml.
-MARKETING_VERSION = 1.0
+// CI writes MARKETING_VERSION here, in three parts (1.0.0); keep it out of project.yml.
+MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1

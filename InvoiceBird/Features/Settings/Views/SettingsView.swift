@@ -57,6 +57,7 @@ private struct SettingsContent: View {
                 invoicesSection
                 pdfSection
                 restoreButton
+                versionLine
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -100,6 +101,14 @@ private struct SettingsContent: View {
     }
 
     /// Restore Purchases: on success the Premium sheet opens on "Premium restored"; otherwise it says why.
+    /// The app's version and build, as in Echo Fluent.
+    private var versionLine: some View {
+        Text(SettingsModel.versionLine(info: Bundle.main.infoDictionary))
+            .font(.footnote)
+            .foregroundStyle(Theme.secondaryText)
+            .frame(maxWidth: .infinity)
+    }
+
     private var restoreButton: some View {
         Button("Restore Purchases") {
             Task {

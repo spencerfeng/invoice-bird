@@ -207,4 +207,14 @@ struct SettingsModelTests {
         #expect(SettingsModel(settings: profile, context: store.mainContext, isPremium: false).template == "Classic")
         #expect(SettingsModel(settings: profile, context: store.mainContext, isPremium: true).template == "Modern")
     }
+
+    @Test func `the bottom line shows the app's version and build`() {
+        let info: [String: Any] = ["CFBundleShortVersionString": "1.2.3", "CFBundleVersion": "456"]
+        #expect(SettingsModel.versionLine(info: info) == "Version 1.2.3 (456)")
+    }
+
+    @Test func `a missing version or build shows a dash`() {
+        #expect(SettingsModel.versionLine(info: nil) == "Version – (–)")
+        #expect(SettingsModel.versionLine(info: ["CFBundleVersion": "7"]) == "Version – (7)")
+    }
 }

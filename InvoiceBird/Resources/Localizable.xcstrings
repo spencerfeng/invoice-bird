@@ -1477,6 +1477,17 @@
         }
       }
     },
+    "Version %@ (%@)" : {
+      "comment" : "Settings' last line: the app's version and build number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "Void" : {
 
     },

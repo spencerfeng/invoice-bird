@@ -40,4 +40,10 @@ struct ProjectConfigurationTests {
         #expect(info["CFBundleShortVersionString"] as? String == setting("MARKETING_VERSION"))
         #expect(info["CFBundleVersion"] as? String == setting("CURRENT_PROJECT_VERSION"))
     }
+
+    @Test func `the app's version has three parts, such as 1.0.0`() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let parts = version.split(separator: ".", omittingEmptySubsequences: false)
+        #expect(parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }, "\(version)")
+    }
 }
