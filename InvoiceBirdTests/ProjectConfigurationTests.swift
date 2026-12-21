@@ -71,4 +71,24 @@ struct ProjectConfigurationTests {
         })
         #expect(reasons == ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]])
     }
+
+    /// Xcode Cloud clones a repo with no generated project (XcodeGen outputs are gitignored), then runs this
+    /// script before it archives. See docs/RELEASE_PROCESS.md.
+    @Test func `clone script regenerates the project for Xcode Cloud`() throws {
+        let scriptURL = RepoFile.root.appending(path: "ci_scripts/ci_post_clone.sh")
+        #expect(
+            FileManager.default.isExecutableFile(atPath: scriptURL.path()),
+            "ci_scripts/ci_post_clone.sh must be executable so Xcode Cloud runs it",
+        )
+        let script = try RepoFile.text("ci_scripts/ci_post_clone.sh")
+        #expect(script.contains("xcodegen generate"))
+        #expect(script.contains("Configuration/Base.xcconfig"))
+    }
+
+    /// `.xcode-version` records the Xcode the workflows should use. Xcode Cloud itself reads the version from
+    /// each workflow's Environment dropdown, which `docs/RELEASE_PROCESS.md` sets to match this file.
+    @Test func `recorded Xcode version is 27.2`() throws {
+        let version = try RepoFile.text(".xcode-version").trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(version == "27.2")
+    }
 }

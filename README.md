@@ -44,7 +44,11 @@ swiftlint
 
 The pre-commit hook runs both on staged Swift files.
 
+## Release
+
+Shipping uses Xcode Cloud: a `release/1.0.0` branch builds TestFlight, and a `v1.0.0` tag seals the App Store archive. See `docs/RELEASE_PROCESS.md`. Day-to-day work stays on `main`.
+
 ## Conventions
 
 See `AGENTS.md` for project conventions, and use Conventional Commits.
-Work happens on `main` with no branches or pull requests. Agents never commit or push until Spencer says so.
+Work happens on `main` with no feature branches or pull requests. Agents never commit or push until Spencer says so.

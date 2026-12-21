@@ -102,7 +102,7 @@ private struct SettingsContent: View {
     }
 
     /// Restore Purchases: on success the Premium sheet opens on "Premium restored"; otherwise it says why.
-    /// The app's version and build, as in Echo Fluent.
+    /// The app's version and build.
     private var versionLine: some View {
         Text(SettingsModel.versionLine(info: Bundle.main.infoDictionary))
             .font(.footnote)

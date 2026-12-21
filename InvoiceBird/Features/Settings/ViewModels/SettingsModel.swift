@@ -191,7 +191,7 @@ final class SettingsModel {
         return formatter.currencySymbol ?? code
     }
 
-    /// The line at the bottom of Settings, as in Echo Fluent: "Version 1.2.3 (456)", from the app's Info.plist.
+    /// The line at the bottom of Settings: "Version 1.2.3 (456)", from the app's Info.plist.
     nonisolated static func versionLine(info: [String: Any]?) -> String {
         let version = info?["CFBundleShortVersionString"] as? String ?? "–"
         let build = info?["CFBundleVersion"] as? String ?? "–"
