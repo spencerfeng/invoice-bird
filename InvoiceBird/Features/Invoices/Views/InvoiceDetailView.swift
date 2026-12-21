@@ -3,40 +3,47 @@ import SwiftData
 import SwiftUI
 
 #if DEBUG
-    @MainActor @ViewBuilder private func previewDetail(_ number: String) -> some View {
-        let context = AppModelContainer.preview.mainContext
-        if
-            let settings = try? BusinessProfile.current(in: context),
-            let invoice = try? context.fetch(FetchDescriptor<Invoice>()).first(where: { $0.number == number })
-        {
-            NavigationStack {
-                InvoiceDetailView(invoice: invoice, settings: settings, context: context)
-                    .yourBusinessDestination(settings, context: context)
+    /// The invoice in a stack, its sheets presented above it as Invoices and Clients do.
+    private struct DetailPreview: View {
+        let number: String
+        @State private var sheets = DetailSheets()
+
+        var body: some View {
+            let context = AppModelContainer.preview.mainContext
+            if
+                let settings = try? BusinessProfile.current(in: context),
+                let invoice = try? context.fetch(FetchDescriptor<Invoice>()).first(where: { $0.number == number })
+            {
+                NavigationStack {
+                    InvoiceDetailView(invoice: invoice, settings: settings, context: context)
+                        .yourBusinessDestination(settings, context: context)
+                }
+                .detailSheets(sheets, settings: settings)
+                .modelContainer(AppModelContainer.preview)
             }
-            .modelContainer(AppModelContainer.preview)
         }
     }
 
     #Preview("Sent invoice") {
-        previewDetail("INV-0042")
+        DetailPreview(number: "INV-0042")
     }
 
     #Preview("Sent invoice, dark") {
-        previewDetail("INV-0042")
+        DetailPreview(number: "INV-0042")
             .preferredColorScheme(.dark)
     }
 
     #Preview("Draft") {
-        previewDetail("INV-0043")
+        DetailPreview(number: "INV-0043")
     }
 
     #Preview("Sent invoice, iPhone Duo unfolded", traits: .duoUnfolded) {
-        previewDetail("INV-0042")
+        DetailPreview(number: "INV-0042")
             .duoUnfoldedSizeClasses()
     }
 
     #Preview("Sent invoice, iPhone Duo unfolded, dark", traits: .duoUnfolded) {
-        previewDetail("INV-0042")
+        DetailPreview(number: "INV-0042")
             .duoUnfoldedSizeClasses()
             .preferredColorScheme(.dark)
     }
@@ -49,19 +56,16 @@ struct InvoiceDetailView: View {
     @State private var model: InvoiceDetailModel
     @State private var hint: AddressHint
     @State private var showsHint: Bool
-    @State private var editing: InvoiceEditorTarget?
-    /// Invoices and Clients present the editor, so folding the iPhone Duo doesn't close it; nil in previews, where
-    /// this screen presents it.
+    /// Invoices and Clients (and the previews) present the editors, Mark paid's date and the full PDF, so folding the
+    /// iPhone Duo doesn't close them.
     @Environment(DetailSheets.self) private var sheets: DetailSheets?
     /// Past the free plan's cap: the Premium screen's limit version instead of the editor.
     @State private var showingLimit = false
     @State private var confirming: InvoiceAction?
     @State private var showsConfirmation = false
-    @State private var pickingPaidDate = false
     @State private var actionFailed = false
     /// Delete waits until the screen has gone: reading a deleted invoice while the screen closes crashes.
     @State private var deletesOnClose = false
-    @State private var viewingPDF = false
     /// Send invoice or Share PDF, handled by `InvoiceSendFlow`.
     @State private var sendRequest: InvoiceSendFlow.Request?
     @Environment(\.modelContext) private var context
@@ -138,26 +142,10 @@ struct InvoiceDetailView: View {
         .toolbar(removing: .title)
         .toolbar { barItems }
         .premiumLimitSheet(isPresented: $showingLimit)
-        .sheet(item: $editing) { target in
-            InvoiceEditorView(target: target, context: context, settings: settings)
-                .tint(Theme.accent)
-        }
-        .sheet(isPresented: $pickingPaidDate) {
-            MarkPaidSheet(sentAt: model.invoice.sentAt) { date in
-                run(.markPaid, at: date)
-            }
-            .tint(Theme.accent)
-        }
         .saveFailedAlert(isPresented: $actionFailed)
         // Back from another screen or tab, the client or the business may have changed.
         .onAppear { redrawPDF() }
         .onChange(of: displayScale) { redrawPDF() }
-        .sheet(isPresented: $viewingPDF) {
-            if let pdf = model.pdf {
-                PDFViewerSheet(pdf: pdf, title: model.invoice.number)
-                    .tint(Theme.accent)
-            }
-        }
         .modifier(InvoiceSendFlow(
             invoice: model.invoice,
             settings: settings,
@@ -213,7 +201,9 @@ struct InvoiceDetailView: View {
     private func pdfCard(pageWidth: CGFloat) -> some View {
         PDFThumbnailCard(firstPage: model.pdf?.firstPage, caption: model.previewCaption, pageWidth: pageWidth) {
             model.redrawPDF()
-            viewingPDF = model.pdf != nil
+            if let pdf = model.pdf {
+                presenter?.viewingPDF = PDFViewerRequest(pdf: pdf, title: model.invoice.number)
+            }
         }
     }
 
@@ -351,7 +341,7 @@ struct InvoiceDetailView: View {
     /// Mark paid asks for the date; Delete and Void are confirmed; the rest happen at once.
     private func start(_ action: InvoiceAction) {
         switch action {
-        case .markPaid: pickingPaidDate = true
+        case .markPaid: presenter?.markPaid(model.invoice)
         case .delete, .void:
             confirming = action
             showsConfirmation = true
@@ -360,11 +350,14 @@ struct InvoiceDetailView: View {
     }
 
     private func openEditor(_ target: InvoiceEditorTarget) {
-        if let sheets {
-            sheets.invoiceEditor = target
-        } else {
-            editing = target
-        }
+        presenter?.invoiceEditor = target
+    }
+
+    /// Who presents this screen's sheets: Invoices or Clients, above the iPhone Duo's switch between the list beside
+    /// its detail and the phone's stack.
+    private var presenter: DetailSheets? {
+        assert(sheets != nil, "An invoice's screen needs Invoices or Clients (detailSheets) to present its sheets")
+        return sheets
     }
 
     private func run(_ action: InvoiceAction, at date: Date) {

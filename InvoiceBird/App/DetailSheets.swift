@@ -1,15 +1,47 @@
 import SwiftData
 import SwiftUI
 
-/// The editors opened from an invoice's or a client's screen (Edit, Duplicate, New invoice for this client). On the
-/// iPhone Duo, folding or unfolding swaps the list beside its detail for the phone's stack, which removes the screen
-/// the editor was opened from and would close the editor, losing what was typed. Invoices and Clients present them
-/// instead (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
+/// The sheets opened from an invoice's or a client's screen: the editors (Edit, Duplicate, New invoice for this
+/// client), Mark paid's date and the full PDF. On the iPhone Duo, folding or unfolding swaps the list beside its
+/// detail for the phone's stack, which removes the screen the sheet was opened from and would close the sheet,
+/// losing what was typed or picked. Invoices and Clients present them instead
+/// (``SwiftUICore/View/detailSheets(_:settings:onDeleteClient:)``), above that swap, so they stay open.
 @MainActor @Observable
 final class DetailSheets {
     var invoiceEditor: InvoiceEditorTarget?
     /// The client being edited from its own screen.
     var clientEditor: Client?
+    /// Mark paid's date sheet, with the date picked so far.
+    var markingPaid: MarkPaidRequest?
+    /// The full PDF, from tapping the preview page.
+    var viewingPDF: PDFViewerRequest?
+
+    /// Opens Mark paid's date sheet for `invoice`, on `today`.
+    func markPaid(_ invoice: Invoice, today: Date = .now) {
+        markingPaid = MarkPaidRequest(invoice: invoice, date: today)
+    }
+
+    /// Marks the invoice paid on the date picked and saves, closing the sheet.
+    func confirmMarkPaid(in context: ModelContext) throws {
+        guard let request = markingPaid else { return }
+        markingPaid = nil
+        try request.invoice.markPaid(on: request.date)
+        try context.save()
+    }
+}
+
+/// Mark paid's date sheet: the invoice and the date picked, kept here so folding the iPhone Duo doesn't lose it.
+struct MarkPaidRequest: Identifiable {
+    let id = UUID()
+    let invoice: Invoice
+    var date: Date
+}
+
+/// The full PDF and the invoice's number for its title.
+struct PDFViewerRequest: Identifiable {
+    let id = UUID()
+    let pdf: RenderedPDF
+    let title: String
 }
 
 extension View {
@@ -30,6 +62,7 @@ private struct DetailSheetsModifier: ViewModifier {
     let onDeleteClient: (Client) -> Void
     @Environment(\.modelContext) private var context
     @State private var deleting: Client?
+    @State private var markPaidFailed = false
 
     func body(content: Content) -> some View {
         content
@@ -49,6 +82,30 @@ private struct DetailSheetsModifier: ViewModifier {
                     onDelete: { deleting = client },
                 )
             }
+            .sheet(item: $sheets.markingPaid) { request in
+                MarkPaidSheet(sentAt: request.invoice.sentAt, date: paidDate(otherwise: request.date)) {
+                    do {
+                        try sheets.confirmMarkPaid(in: context)
+                    } catch {
+                        markPaidFailed = true
+                    }
+                }
+                .tint(Theme.accent)
+            }
+            .sheet(item: $sheets.viewingPDF) { request in
+                PDFViewerSheet(pdf: request.pdf, title: request.title)
+                    .tint(Theme.accent)
+            }
+            .saveFailedAlert(isPresented: $markPaidFailed)
+    }
+
+    /// The date picked in Mark paid's sheet; `otherwise` while the sheet closes.
+    private func paidDate(otherwise date: Date) -> Binding<Date> {
+        Binding {
+            sheets.markingPaid?.date ?? date
+        } set: {
+            sheets.markingPaid?.date = $0
+        }
     }
 
     private func deleteIfRequested() {

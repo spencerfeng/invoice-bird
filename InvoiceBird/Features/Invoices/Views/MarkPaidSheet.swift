@@ -4,8 +4,9 @@ import SwiftUI
 /// before the invoice was sent.
 struct MarkPaidSheet: View {
     let sentAt: Date?
-    let onConfirm: (Date) -> Void
-    @State private var date = Date.now
+    /// Kept by whoever presents the sheet (``DetailSheets``), so folding the iPhone Duo doesn't lose it.
+    @Binding var date: Date
+    let onConfirm: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -26,7 +27,7 @@ struct MarkPaidSheet: View {
             .sheetActions(confirmTitle: "Mark paid", canConfirm: true) {
                 dismiss()
             } onConfirm: {
-                onConfirm(date)
+                onConfirm()
                 dismiss()
             }
         }
@@ -36,11 +37,13 @@ struct MarkPaidSheet: View {
 
 #if DEBUG
     #Preview("Date paid") {
-        MarkPaidSheet(sentAt: .now.addingTimeInterval(-14 * 86400)) { _ in }
+        @Previewable @State var date = Date.now
+        MarkPaidSheet(sentAt: .now.addingTimeInterval(-14 * 86400), date: $date) {}
     }
 
     #Preview("Date paid, dark") {
-        MarkPaidSheet(sentAt: .now.addingTimeInterval(-14 * 86400)) { _ in }
+        @Previewable @State var date = Date.now
+        MarkPaidSheet(sentAt: .now.addingTimeInterval(-14 * 86400), date: $date) {}
             .preferredColorScheme(.dark)
     }
 #endif
