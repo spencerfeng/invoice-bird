@@ -154,6 +154,14 @@ struct PremiumView: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(Theme.accent)
             .disabled(model.isBusy)
+            // What App Review looks for beside a purchase: the licence and the privacy policy.
+            HStack(spacing: 6) {
+                Link("Terms of Use", destination: Website.termsOfUse)
+                Text(verbatim: "·").accessibilityHidden(true)
+                Link("Privacy Policy", destination: Website.privacy)
+            }
+            .font(.caption)
+            .foregroundStyle(Theme.secondaryText)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)

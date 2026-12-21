@@ -237,7 +237,7 @@ The website is https://invoicebird.spencerfeng.com, with /support/ and /privacy/
 
 1. [x] Privacy manifest (above).
 2. [x] Support and Privacy Policy in Settings, opening the website, above the version line (2026-12-21): a Help card of two rows with ↗ above Restore Purchases, opening Safari, with the hint "Opens in Safari" for VoiceOver; the addresses are in `Website` (tested). Checked on the Duo simulator unfolded and folded.
-3. [ ] On the Premium screen, under the buy button, Privacy Policy and Apple's standard Terms of Use (the App Store's EULA), as App Review expects beside a purchase.
+3. [x] On the Premium screen, under the buy button, Privacy Policy and Apple's standard Terms of Use (the App Store's EULA), as App Review expects beside a purchase (2026-12-21): a caption line under Restore Purchases, "Terms of Use · Privacy Policy", opening Safari; the Terms of Use are Apple's standard licence, as there is no licence of our own in App Store Connect (`Website.termsOfUse`, tested). Seen in light and dark renders of the screen; the simulator stays Premium (its App Store purchase), so the screen couldn't be opened there.
 4. [ ] Copy check against the two rules above, across the app's strings and the PDF.
 5. [ ] Accessibility: VoiceOver labels on every screen; Dynamic Type, starting with the Invoices chips that break their words at accessibility sizes.
 6. [ ] Empty and error states reviewed screen by screen.
