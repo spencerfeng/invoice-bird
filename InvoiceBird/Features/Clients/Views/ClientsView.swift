@@ -144,7 +144,11 @@ struct ClientsView: View {
                     } else if showsArchived {
                         ArchivedClientsView(yourCurrency: yourCurrency) { detailPath.append($0) }
                     } else {
-                        NothingSelectedView(title: "No client selected", systemImage: "person")
+                        NothingSelectedView(
+                            title: "No client selected",
+                            systemImage: "person",
+                            message: "Choose a client from the list.",
+                        )
                     }
                 }
                 .navigationDestination(for: Client.self) { client in

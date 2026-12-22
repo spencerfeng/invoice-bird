@@ -26,19 +26,33 @@ extension View {
 struct NothingSelectedView: View {
     let title: LocalizedStringKey
     let systemImage: String
+    /// What to do next.
+    let message: LocalizedStringKey
 
     var body: some View {
-        ContentUnavailableView(title, systemImage: systemImage)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.background)
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            Text(message)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background)
     }
 }
 
 #Preview("Nothing selected") {
-    NothingSelectedView(title: "No invoice selected", systemImage: "doc.text")
+    NothingSelectedView(
+        title: "No invoice selected",
+        systemImage: "doc.text",
+        message: "Choose an invoice from the list.",
+    )
 }
 
 #Preview("Nothing selected, dark") {
-    NothingSelectedView(title: "No client selected", systemImage: "person")
-        .preferredColorScheme(.dark)
+    NothingSelectedView(
+        title: "No client selected",
+        systemImage: "person",
+        message: "Choose a client from the list.",
+    )
+    .preferredColorScheme(.dark)
 }

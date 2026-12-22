@@ -259,12 +259,19 @@ struct InvoiceDetailView: View {
 
     // MARK: Actions
 
+    /// The PDF fails only when the invoice's currency is one this version doesn't know, like one added by a newer
+    /// version on another device.
+    private var pdfFailure: String {
+        String(
+            localized: "The PDF couldn't be made: this version of Invoice Bird doesn't support this invoice's currency. Update the app, or contact support." // swiftlint:disable:this line_length
+        )
+    }
+
     private var actions: some View {
         VStack(spacing: 10) {
             MainActionButton(
                 title: "Send Invoice",
-                missing: model
-                    .pdf == nil ? String(localized: "The PDF couldn't be made. Check the invoice's lines.") : nil,
+                missing: model.pdf == nil ? pdfFailure : nil,
                 systemImage: "envelope",
             ) { request(.send) }
             // One under another at accessibility sizes: side by side, their names broke mid-word.

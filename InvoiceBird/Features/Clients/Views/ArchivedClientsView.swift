@@ -34,7 +34,11 @@ struct ArchivedClientsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if archived.isEmpty {
-                ContentUnavailableView("No archived clients", systemImage: "archivebox")
+                ContentUnavailableView {
+                    Label("No archived clients", systemImage: "archivebox")
+                } description: {
+                    Text("Clients you archive show here. They stay on their past invoices.")
+                }
             }
         }
     }

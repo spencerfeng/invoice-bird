@@ -6,7 +6,7 @@ extension View {
         alert("Couldn't Save", isPresented: isPresented) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Your details weren't saved. Please try again.")
+            Text("That change wasn't saved. Try again.")
         }
     }
 }

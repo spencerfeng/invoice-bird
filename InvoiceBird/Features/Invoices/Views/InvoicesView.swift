@@ -121,7 +121,11 @@ struct InvoicesView: View {
                             withTransaction(closing) { selection.clear() }
                         }
                     } else {
-                        NothingSelectedView(title: "No invoice selected", systemImage: "doc.text")
+                        NothingSelectedView(
+                            title: "No invoice selected",
+                            systemImage: "doc.text",
+                            message: "Choose an invoice from the list.",
+                        )
                     }
                 }
                 .yourBusinessDestination(profiles.current, context: context)

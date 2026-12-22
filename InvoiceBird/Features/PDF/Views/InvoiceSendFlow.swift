@@ -65,7 +65,7 @@ struct InvoiceSendFlow: ViewModifier {
             .alert("Couldn't Send", isPresented: $mailFailed) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Mail couldn't send the email. Please try again.")
+                Text("Mail couldn't send it. Try again, or send it with another email app.")
             }
             // Folding the Duo: an alert kept open across it shows but does nothing, so close it. That counts as not yet
             // sent; the ⋯ menu can still mark it.

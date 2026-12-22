@@ -324,10 +324,16 @@
     "Choose a client" : {
 
     },
+    "Choose a client from the list." : {
+
+    },
     "Choose a File" : {
 
     },
     "Choose a rate" : {
+
+    },
+    "Choose an invoice from the list." : {
 
     },
     "Choose App" : {
@@ -354,6 +360,9 @@
     "Clients" : {
 
     },
+    "Clients you archive show here. They stay on their past invoices." : {
+
+    },
     "Collected" : {
 
     },
@@ -364,6 +373,9 @@
 
     },
     "Contact" : {
+
+    },
+    "Contact Support" : {
 
     },
     "Continue" : {
@@ -692,7 +704,7 @@
         }
       }
     },
-    "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone." : {
+    "Invoice Bird couldn't open its storage on this iPhone. Nothing has been deleted. Close the app and open it again; if this keeps happening, restart your iPhone. If it still happens, contact support." : {
 
     },
     "Invoice Bird Premium" : {
@@ -761,7 +773,7 @@
     "Mail composer preview" : {
 
     },
-    "Mail couldn't send the email. Please try again." : {
+    "Mail couldn't send it. Try again, or send it with another email app." : {
 
     },
     "Make a PDF invoice on your iPhone" : {
@@ -1358,6 +1370,9 @@
     "Thanks for your business. Payment by bank transfer." : {
 
     },
+    "That change wasn't saved. Try again." : {
+
+    },
     "The App Store couldn't finish. Check your connection and try again." : {
 
     },
@@ -1367,7 +1382,7 @@
     "The other app doesn't tell us whether the email went out." : {
 
     },
-    "The PDF couldn't be made. Check the invoice's lines." : {
+    "The PDF couldn't be made: this version of Invoice Bird doesn't support this invoice's currency. Update the app, or contact support." : {
 
     },
     "Their %lld invoices stay." : {
@@ -1574,9 +1589,6 @@
 
     },
     "Your details are saved. You can change them any time in Settings." : {
-
-    },
-    "Your details weren't saved. Please try again." : {
 
     },
     "Your first invoice will be %@%@." : {
