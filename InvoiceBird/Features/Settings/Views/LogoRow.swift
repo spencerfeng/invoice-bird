@@ -18,42 +18,26 @@ struct LogoRow: View {
     /// A picked image is being brought in: Add shows a spinner and can't be tapped twice.
     @State private var importing = false
     @State private var removeFailed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Card {
             CardRow(minHeight: 76) {
-                tile
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Logo").font(.subheadline.weight(.semibold))
-                    Text("Shown at the top of every PDF")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.secondaryText)
-                }
-                Spacer(minLength: 4)
-                if settings.hasLogo {
-                    Button("Adjust", action: adjust)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.accent)
-                    Button("Remove") { confirmingRemove = true }
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.danger)
-                        .confirmDestructive(
-                            "Remove Logo",
-                            isPresented: $confirmingRemove,
-                            message: "Your logo comes off every PDF. Your business name stays at the top.",
-                        ) {
-                            $removeFailed.attempt { try settings.removeLogo(in: context) }
-                        }
-                } else if importing {
-                    ProgressView()
-                        .accessibilityLabel(Text("Adding logo"))
-                } else {
-                    Menu {
-                        Button("Choose from Photos", systemImage: "photo") { pickingPhoto = true }
-                        Button("Choose a File", systemImage: "folder") { pickingFile = true }
-                    } label: {
-                        Text("Add").fontWeight(.semibold).foregroundStyle(Theme.accent)
+                if ListRowLayout(typeSize) == .stacked {
+                    // The buttons go under the tile and text at accessibility sizes, so no word breaks mid-word.
+                    VStack(alignment: .leading, spacing: 10) {
+                        tile
+                        caption
+                        HStack(spacing: 20) { actions }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 6)
+                } else {
+                    tile
+                    caption
+                    Spacer(minLength: 4)
+                    actions
                 }
             }
             .buttonStyle(.plain)
@@ -102,6 +86,52 @@ struct LogoRow: View {
         } message: {
             Text("Try another image, such as a PNG or a photo.")
         }
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Logo").font(.subheadline.weight(.semibold))
+            Text("Shown at the top of every PDF")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryText)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        if settings.hasLogo {
+            Button(action: adjust) {
+                actionLabel(Text("Adjust"), color: Theme.accent)
+            }
+            Button { confirmingRemove = true } label: {
+                actionLabel(Text("Remove"), color: Theme.danger)
+            }
+            .confirmDestructive(
+                "Remove Logo",
+                isPresented: $confirmingRemove,
+                message: "Your logo comes off every PDF. Your business name stays at the top.",
+            ) {
+                $removeFailed.attempt { try settings.removeLogo(in: context) }
+            }
+        } else if importing {
+            ProgressView()
+                .accessibilityLabel(Text("Adding logo"))
+        } else {
+            Menu {
+                Button("Choose from Photos", systemImage: "photo") { pickingPhoto = true }
+                Button("Choose a File", systemImage: "folder") { pickingFile = true }
+            } label: {
+                actionLabel(Text("Add"), color: Theme.accent)
+            }
+        }
+    }
+
+    /// At least 44 pt tall, so each action is easy to tap at every text size.
+    private func actionLabel(_ title: Text, color: Color) -> some View {
+        title
+            .fontWeight(.semibold)
+            .foregroundStyle(color)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
     }
 
     private var tile: some View {

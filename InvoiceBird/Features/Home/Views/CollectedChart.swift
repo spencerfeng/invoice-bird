@@ -10,11 +10,20 @@ struct CollectedChart: View {
     /// The bars' height at the default text size (`HomeLayout.chartHeight`).
     var chartHeight: CGFloat = HomeLayout.oneColumn.chartHeight
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 34
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The this-month marker goes under the period at accessibility sizes, so neither is cut.
+    private var periodRowLayout: AnyLayout {
+        switch ListRowLayout(typeSize) {
+        case .beside: AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        case .stacked: AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        }
+    }
 
     var body: some View {
         let shown = card.available(period)
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+            periodRowLayout {
                 Menu {
                     Picker("Period", selection: $period) {
                         ForEach(card.periods, id: \.self) { period in
@@ -24,6 +33,7 @@ struct CollectedChart: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(verbatim: card.name(of: shown))
+                            .multilineTextAlignment(.leading)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption.weight(.semibold))
                             .accessibilityHidden(true)
@@ -35,7 +45,9 @@ struct CollectedChart: View {
                 }
                 .accessibilityLabel(Text("Period"))
                 .accessibilityValue(Text(verbatim: card.name(of: shown)))
-                Spacer()
+                if ListRowLayout(typeSize) == .beside {
+                    Spacer()
+                }
                 if card.showsThisMonth(for: shown) {
                     HStack(spacing: 4) {
                         Text("This month").foregroundStyle(Theme.secondaryText)

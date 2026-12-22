@@ -9,6 +9,7 @@ struct PremiumCard: View {
     /// Premium's iCloud sync switch and status.
     @Bindable var sync: ICloudSync
     let onTap: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if isPremium {
@@ -30,15 +31,7 @@ struct PremiumCard: View {
     }
 
     private var premiumHeader: some View {
-        HStack(spacing: 12) {
-            star
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Invoice Bird Premium").font(.body.weight(.semibold))
-                Text("Unlimited invoices, all templates, iCloud sync")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryText)
-            }
-            Spacer(minLength: 0)
+        header(Text("Invoice Bird Premium")) {
             Text("Active")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(Theme.accent)
@@ -48,6 +41,37 @@ struct PremiumCard: View {
         }
         .padding(Theme.rowPadding)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The star, title and summary, with the badge or chevron at the end. At accessibility sizes the text goes under
+    /// the star and its trailing item, so the title has the card's full width and doesn't break mid-word.
+    private func header(_ title: Text, @ViewBuilder trailing: () -> some View) -> some View {
+        let text = VStack(alignment: .leading, spacing: 2) {
+            title.font(.body.weight(.semibold))
+            Text("Unlimited invoices, all templates, iCloud sync")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryText)
+        }
+        return Group {
+            if ListRowLayout(typeSize) == .stacked {
+                // The trailing item is an overlay so VoiceOver still reads it after the title, as side by side.
+                VStack(alignment: .leading, spacing: 8) {
+                    star
+                    text
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .topTrailing) {
+                    trailing().frame(minHeight: 40)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    star
+                    text
+                    Spacer(minLength: 0)
+                    trailing()
+                }
+            }
+        }
     }
 
     private var syncRow: some View {
@@ -66,6 +90,8 @@ struct PremiumCard: View {
     private var star: some View {
         Image(systemName: "star.fill")
             .font(.body)
+            // Capped so the symbol stays inside its fixed tile.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(Theme.onAccent)
             .frame(width: 40, height: 40)
             .background(Theme.accent, in: .rect(cornerRadius: 10))
@@ -76,15 +102,7 @@ struct PremiumCard: View {
         Button(action: onTap) {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        star
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Get Premium").font(.body.weight(.semibold))
-                            Text("Unlimited invoices, all templates, iCloud sync")
-                                .font(.footnote)
-                                .foregroundStyle(Theme.secondaryText)
-                        }
-                        Spacer(minLength: 0)
+                    header(Text("Get Premium")) {
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Theme.secondaryText)
