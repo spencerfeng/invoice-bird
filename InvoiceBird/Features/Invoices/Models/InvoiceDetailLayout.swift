@@ -14,9 +14,11 @@ enum InvoiceDetailLayout: Equatable {
     static let pageWidth: CGFloat = 210
     /// The preview page's width beside the summary.
     static let widePageWidth: CGFloat = 300
+    /// Between the preview page and its card's edges.
+    static let pagePadding: CGFloat = 18
     /// The narrowest the PDF's column gets: the larger page in its card.
     static var pdfMinWidth: CGFloat {
-        widePageWidth + 2 * PDFThumbnailCard.pagePadding
+        widePageWidth + 2 * pagePadding
     }
 
     /// The screen's side padding, both sides.
