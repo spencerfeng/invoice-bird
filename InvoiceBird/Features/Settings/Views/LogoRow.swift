@@ -105,12 +105,15 @@ struct LogoRow: View {
             Button { confirmingRemove = true } label: {
                 actionLabel(Text("Remove"), color: Theme.danger)
             }
-            .confirmDestructive(
-                "Remove Logo",
-                isPresented: $confirmingRemove,
-                message: "Your logo comes off every PDF. Your business name stays at the top.",
-            ) {
-                $removeFailed.attempt { try settings.removeLogo(in: context) }
+            // An alert, not the shared confirmation: that's a popover beside this small button, too narrow for its
+            // message at the largest text sizes.
+            .alert("Remove Logo", isPresented: $confirmingRemove) {
+                Button("Remove Logo", role: .destructive) {
+                    $removeFailed.attempt { try settings.removeLogo(in: context) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your logo comes off every PDF. Your business name stays at the top.")
             }
         } else if importing {
             ProgressView()

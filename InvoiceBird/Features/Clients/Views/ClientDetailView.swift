@@ -31,8 +31,12 @@ struct ClientDetailView: View {
         )
         List {
             if let row {
-                ClientRow(row: row, yourCurrency: settings.flatMap { Currency(code: $0.currencyCode) })
-                    .cardListRow(top: 4, bottom: 8)
+                ClientRow(
+                    row: row,
+                    yourCurrency: settings.flatMap { Currency(code: $0.currencyCode) },
+                    showsFullEmail: true,
+                )
+                .cardListRow(top: 4, bottom: 8)
             }
             if !client.isArchived, settings != nil {
                 MainActionButton(title: "New Invoice for This Client") {

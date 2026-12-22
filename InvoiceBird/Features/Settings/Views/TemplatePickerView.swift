@@ -111,7 +111,8 @@ struct TemplatePickerView: View {
 
     private var templates: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 10) {
+            // At accessibility sizes the names are wider than the thumbnails, so a wider gap keeps them apart.
+            HStack(alignment: .top, spacing: ListRowLayout(typeSize) == .stacked ? 28 : 10) {
                 ForEach(model.options) { option in
                     templateButton(option)
                 }

@@ -49,8 +49,13 @@ struct MainActionButton: View {
                 .labelStyle(.titleAndIcon)
                 .font(.body.bold())
                 .foregroundStyle(missing == nil ? Theme.onAccent : Theme.secondaryText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(missing == nil ? Theme.accent : Theme.line, in: .capsule)
+                // A capsule at 54 pt; when a large title wraps it stays a rounded rectangle, as a capsule's ends would
+                // cut into the text.
+                .background(missing == nil ? Theme.accent : Theme.line, in: .rect(cornerRadius: 27))
             }
             .buttonStyle(.plain)
             .disabled(missing != nil)
