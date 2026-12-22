@@ -17,12 +17,10 @@ struct SettingsRow: View {
     }
 
     var body: some View {
-        CardRow {
-            title.foregroundStyle(.primary)
-            Spacer(minLength: 8)
+        LabeledCardRow(title.foregroundStyle(.primary)) {
             Text(verbatim: value)
                 .foregroundStyle(Theme.secondaryText)
-                .multilineTextAlignment(.trailing)
+        } accessory: {
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -30,6 +28,8 @@ struct SettingsRow: View {
                     .accessibilityHidden(true)
             }
         }
+        // Read as one, like a row inside a link, also where it's plain text (the tax screen's country).
+        .accessibilityElement(children: .combine)
         .contentShape(.rect)
     }
 }
@@ -52,10 +52,8 @@ struct SettingsMenuRow<Choices: View>: View {
     @ViewBuilder let choices: Choices
 
     var body: some View {
-        CardRow {
-            // The menu carries the title for VoiceOver, so it isn't read twice.
-            Text(title).accessibilityHidden(true)
-            Spacer(minLength: 8)
+        // The menu carries the title for VoiceOver, so it isn't read twice.
+        LabeledCardRow(Text(title), hidesLabelFromVoiceOver: true) {
             Menu {
                 choices
             } label: {

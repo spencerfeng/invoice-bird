@@ -45,12 +45,9 @@ struct SetupDoneView: View {
     }
 
     private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
-        CardRow {
-            Text(label)
-            Spacer()
+        LabeledCardRow(Text(label)) {
             Text(verbatim: value)
                 .foregroundStyle(Theme.secondaryText)
-                .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }

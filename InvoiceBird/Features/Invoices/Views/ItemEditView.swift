@@ -48,6 +48,7 @@ struct ItemEditView: View {
                         axis: .vertical,
                     )
                     .lineLimit(2 ... 6)
+                    .accessibilityLabel(Text("Description"))
                     .font(.subheadline)
                     .padding(.vertical, 12)
                     .padding(.horizontal, Theme.rowPadding)
@@ -97,9 +98,7 @@ struct ItemEditView: View {
 
     private var numbers: some View {
         Card {
-            CardRow {
-                Text("Quantity")
-                Spacer()
+            LabeledCardRow(Text("Quantity"), hidesLabelFromVoiceOver: true) {
                 HStack(spacing: 4) {
                     stepButton("Decrease quantity", "minus", enabled: model.canDecrease) { model.decrease() }
                     TextField("Quantity", text: $model.quantity)
@@ -110,23 +109,24 @@ struct ItemEditView: View {
                         .fontDesign(.rounded)
                         .frame(minWidth: 40, maxWidth: quantityWidth)
                         .onChange(of: model.quantity) { model.quantityEdited() }
+                        .accessibilityLabel(Text("Quantity"))
                     stepButton("Increase quantity", "plus", enabled: true) { model.increase() }
                 }
             }
             .fieldError(text: model.quantityError, insets: Self.errorInsets)
             CardDivider()
-            CardRow {
-                Text("Rate")
-                Spacer()
-                Text(verbatim: model.currencySymbol)
-                    .foregroundStyle(Theme.secondaryText)
-                    .accessibilityHidden(true)
-                TextField("Rate", text: $model.unitPrice, prompt: Text(verbatim: "0.00"))
-                    .fixedSize()
-                    .focused($focus, equals: .price)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .onChange(of: model.unitPrice) { model.priceEdited() }
+            LabeledCardRow(Text("Rate"), hidesLabelFromVoiceOver: true) {
+                HStack(spacing: 8) {
+                    Text(verbatim: model.currencySymbol)
+                        .foregroundStyle(Theme.secondaryText)
+                        .accessibilityHidden(true)
+                    TextField("Rate", text: $model.unitPrice, prompt: Text(verbatim: "0.00"))
+                        .fixedSize()
+                        .focused($focus, equals: .price)
+                        .keyboardType(.decimalPad)
+                        .onChange(of: model.unitPrice) { model.priceEdited() }
+                        .accessibilityLabel(Text("Rate"))
+                }
             }
             .fieldError(text: model.priceError, insets: Self.errorInsets)
         }

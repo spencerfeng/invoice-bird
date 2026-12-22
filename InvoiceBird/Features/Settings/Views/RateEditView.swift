@@ -10,6 +10,7 @@ struct RateEditView: View {
     @State private var saveFailed = false
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .subheadline) private var percentWidth: CGFloat = 104
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Asked to archive or delete the rate; the Tax screen does it once this sheet has closed.
     private let onRemove: () -> Void
@@ -52,6 +53,7 @@ struct RateEditView: View {
         VStack(alignment: .leading, spacing: 6) {
             SectionCaption(text: String(localized: "Name")).padding(.bottom, -6)
             TextField("Name", text: $model.name, prompt: Text("e.g. \(model.namePrompt)"))
+                .accessibilityLabel(Text("Name"))
                 .font(.subheadline)
                 .padding(.horizontal, Theme.rowPadding)
                 .frame(minHeight: 46)
@@ -114,22 +116,28 @@ struct RateEditView: View {
 
     private func percentRow(title: String, text: Binding<String>, error: String?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardRow {
-                Text(verbatim: title)
-                Spacer()
-                TextField("Rate", text: text, prompt: Text(verbatim: "0"))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .frame(width: percentWidth)
-                    .fieldBox(isInvalid: error != nil)
-                Text(verbatim: "%").foregroundStyle(Theme.secondaryText)
+            LabeledCardRow(Text(verbatim: title), hidesLabelFromVoiceOver: true) {
+                HStack(spacing: Theme.rowSpacing) {
+                    TextField("Rate", text: text, prompt: Text(verbatim: "0"))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        // Capped so the % sign still fits beside it at the largest text sizes.
+                        .frame(width: min(percentWidth, 220))
+                        .fieldBox(isInvalid: error != nil)
+                        .accessibilityLabel(Text(verbatim: title))
+                    Text(verbatim: "%").foregroundStyle(Theme.secondaryText)
+                }
             }
             if let error {
                 errorText(error)
                     .padding(.horizontal, Theme.rowPadding)
                     .padding(.bottom, 10)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    // Under the field: at the row's end, or at its start once the label is above it.
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: LabeledRowArrangement(typeSize).isStacked ? .leading : .trailing,
+                    )
             }
         }
     }

@@ -12,6 +12,7 @@ struct ClientEditView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var emailFocused: Bool
     @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 96
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .subheadline) private var postcodeWidth: CGFloat = 118
     /// Told about the saved client, e.g. so a new invoice can bill a client added from its picker.
     private let onSaved: (Client) -> Void
@@ -99,7 +100,7 @@ struct ClientEditView: View {
                     .onChange(of: model.email) { model.emailEdited() }
                     .fieldError(text: model.emailError, insets: EdgeInsets(
                         top: 0,
-                        leading: Theme.rowPadding + labelWidth + Theme.rowSpacing,
+                        leading: Theme.rowPadding + arrangement.valueInset,
                         bottom: 12,
                         trailing: Theme.rowPadding,
                     ))
@@ -120,37 +121,24 @@ struct ClientEditView: View {
                     .textContentType(.streetAddressLine1)
                 CardDivider()
                 CardRow {
-                    Color.clear.frame(width: labelWidth, height: 1)
+                    if let width = arrangement.labelWidth {
+                        Color.clear.frame(width: width, height: 1)
+                    }
                     TextField("Address line 2", text: $model.street2, prompt: Text("Apt, suite, unit (optional)"))
                         .textContentType(.streetAddressLine2)
+                        .accessibilityLabel(Text("Address line 2"))
                 }
                 CardDivider()
                 field(labels.city.label, text: $model.city, prompt: Text(labels.city.prompt))
                     .textContentType(.addressCity)
                 CardDivider()
-                HStack(spacing: 0) {
-                    field(
-                        "State",
-                        text: $model.state,
-                        prompt: model.countryCode == "AU" ? Text(verbatim: "NSW") : Text("Optional"),
-                    )
-                    .textContentType(.addressState)
-                    Theme.line.frame(width: 1)
-                    TextField(labels.postcode.label, text: $model.postcode, prompt: Text(labels.postcode.label))
-                        .textContentType(.postalCode)
-                        .keyboardType(.numbersAndPunctuation)
-                        .font(.subheadline)
-                        .padding(.horizontal, Theme.rowPadding)
-                        .frame(width: postcodeWidth)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                stateAndPostcode(labels)
                 CardDivider()
                 Button { choosingCountry = true } label: {
-                    CardRow {
-                        Text("Country")
-                        Spacer()
+                    LabeledCardRow(Text("Country")) {
                         Text(verbatim: model.countryName ?? String(localized: "Choose"))
                             .foregroundStyle(Theme.secondaryText)
+                    } accessory: {
                         Image(systemName: "chevron.right")
                             .font(.footnote.bold())
                             .foregroundStyle(Theme.secondaryText)
@@ -187,9 +175,43 @@ struct ClientEditView: View {
     }
 
     private func field(_ label: LocalizedStringKey, text: Binding<String>, prompt: Text) -> some View {
-        CardRow {
-            Text(label).frame(width: labelWidth, alignment: .leading)
+        // The field carries the label for VoiceOver, so it isn't read twice.
+        LabeledCardRow(Text(label), labelColumn: labelWidth, hidesLabelFromVoiceOver: true) {
             TextField(label, text: text, prompt: prompt)
+                .accessibilityLabel(Text(label))
+        }
+    }
+
+    private var arrangement: LabeledRowArrangement {
+        LabeledRowArrangement(typeSize, labelColumn: labelWidth)
+    }
+
+    /// Side by side at standard sizes; at accessibility sizes the postcode gets a row and label of its own.
+    @ViewBuilder private func stateAndPostcode(_ labels: AddressLabels) -> some View {
+        let state = field(
+            "State",
+            text: $model.state,
+            prompt: model.countryCode == "AU" ? Text(verbatim: "NSW") : Text("Optional"),
+        )
+        .textContentType(.addressState)
+        if arrangement.isStacked {
+            state
+            CardDivider()
+            field(labels.postcode.label, text: $model.postcode, prompt: Text("Optional"))
+                .textContentType(.postalCode)
+                .keyboardType(.numbersAndPunctuation)
+        } else {
+            HStack(spacing: 0) {
+                state
+                Theme.line.frame(width: 1)
+                TextField(labels.postcode.label, text: $model.postcode, prompt: Text(labels.postcode.label))
+                    .textContentType(.postalCode)
+                    .keyboardType(.numbersAndPunctuation)
+                    .font(.subheadline)
+                    .padding(.horizontal, Theme.rowPadding)
+                    .frame(width: postcodeWidth)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

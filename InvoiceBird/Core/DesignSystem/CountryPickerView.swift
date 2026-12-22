@@ -66,14 +66,13 @@ struct CountryPickerView: View {
             selection = country.code
             dismiss()
         } label: {
-            CardRow {
-                Text(verbatim: CountryFlag.label(code: country.code, name: country.name))
-                Spacer()
+            LabeledCardRow(Text(verbatim: CountryFlag.label(code: country.code, name: country.name))) {
                 if showsCurrency {
                     Text(verbatim: country.currencyLabel)
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                 }
+            } accessory: {
                 if country.code == selection {
                     Image(systemName: "checkmark")
                         .font(.footnote.bold())

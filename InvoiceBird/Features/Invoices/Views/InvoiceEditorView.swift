@@ -118,14 +118,13 @@ struct InvoiceEditorView: View {
     private var details: some View {
         Card {
             VStack(alignment: .leading, spacing: 0) {
-                CardRow {
-                    Text("Number")
-                    Spacer()
+                // The field carries the label for VoiceOver: a field with no prompt has none of its own.
+                LabeledCardRow(Text("Number"), hidesLabelFromVoiceOver: true) {
                     TextField("Number", text: $model.number)
-                        .multilineTextAlignment(.trailing)
                         .foregroundStyle(Theme.accent)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
+                        .accessibilityLabel(Text("Number"))
                 }
                 if model.isDuplicateNumber {
                     Label("Another invoice already has this number.", systemImage: "exclamationmark.triangle")
@@ -164,9 +163,7 @@ struct InvoiceEditorView: View {
         Button {
             withAnimation { openDate = openDate == row ? nil : row }
         } label: {
-            CardRow {
-                Text(label)
-                Spacer()
+            LabeledCardRow(Text(label)) {
                 Text(verbatim: value).foregroundStyle(Theme.accent)
             }
             .contentShape(.rect)
@@ -202,11 +199,9 @@ struct InvoiceEditorView: View {
                 }
             }
         } label: {
-            CardRow {
-                Text("Template")
-                    .foregroundStyle(Color.primary)
-                Spacer()
+            LabeledCardRow(Text("Template").foregroundStyle(Color.primary)) {
                 Text(verbatim: model.templateLabel)
+            } accessory: {
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.footnote.weight(.semibold))
                     .accessibilityHidden(true)
@@ -226,6 +221,7 @@ struct InvoiceEditorView: View {
                 axis: .vertical,
             )
             .lineLimit(2 ... 8)
+            .accessibilityLabel(Text("Notes"))
             .font(.subheadline)
             .padding(.vertical, 12)
             .padding(.horizontal, Theme.rowPadding)
@@ -335,9 +331,7 @@ private extension InvoiceEditorView {
                     totalRow(row.label, row.amount)
                 }
                 CardDivider()
-                CardRow(minHeight: 52, font: .body.bold()) {
-                    Text("Total due")
-                    Spacer()
+                LabeledCardRow(Text("Total due"), minHeight: 52, font: .body.bold()) {
                     Text(verbatim: summary.total)
                         .fontDesign(.rounded)
                         .monospacedDigit()
@@ -348,9 +342,7 @@ private extension InvoiceEditorView {
     }
 
     func totalRow(_ label: String, _ amount: String) -> some View {
-        CardRow {
-            Text(verbatim: label)
-            Spacer()
+        LabeledCardRow(Text(verbatim: label)) {
             Text(verbatim: amount)
                 .fontDesign(.rounded)
                 .monospacedDigit()

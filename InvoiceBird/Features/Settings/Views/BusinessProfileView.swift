@@ -13,6 +13,7 @@ struct BusinessProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var emailFocused: Bool
     @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 96
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .subheadline) private var postcodeWidth: CGFloat = 118
 
     init(settings: BusinessProfile, context: ModelContext) {
@@ -119,36 +120,23 @@ struct BusinessProfileView: View {
                     .textContentType(.streetAddressLine1)
                 CardDivider()
                 CardRow {
-                    Color.clear.frame(width: labelWidth, height: 1)
+                    if let width = arrangement.labelWidth {
+                        Color.clear.frame(width: width, height: 1)
+                    }
                     TextField("Address line 2", text: $model.street2, prompt: Text("Apt, suite, unit (optional)"))
                         .textContentType(.streetAddressLine2)
+                        .accessibilityLabel(Text("Address line 2"))
                 }
                 CardDivider()
                 field(labels.city.label, text: $model.city, prompt: Text(labels.city.prompt))
                     .textContentType(.addressCity)
                 CardDivider()
-                HStack(spacing: 0) {
-                    field(
-                        "State",
-                        text: $model.state,
-                        prompt: model.countryCode == "AU" ? Text(verbatim: "NSW") : Text("Optional"),
-                    )
-                    .textContentType(.addressState)
-                    Theme.line.frame(width: 1)
-                    TextField(labels.postcode.label, text: $model.postcode, prompt: Text(labels.postcode.label))
-                        .textContentType(.postalCode)
-                        .keyboardType(.numbersAndPunctuation)
-                        .font(.subheadline)
-                        .padding(.horizontal, Theme.rowPadding)
-                        .frame(width: postcodeWidth)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                stateAndPostcode(labels)
                 CardDivider()
                 Button { choosingCountry = true } label: {
-                    CardRow {
-                        Text("Country")
-                        Spacer()
+                    LabeledCardRow(Text("Country")) {
                         Text(verbatim: model.countryName ?? String(localized: "Choose"))
+                    } accessory: {
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption.weight(.semibold))
                             .accessibilityHidden(true)
@@ -172,10 +160,14 @@ struct BusinessProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: String(localized: "Tax"))
             Card {
-                CardRow {
-                    Text(verbatim: model.taxIDLabel).frame(width: labelWidth, alignment: .leading)
+                LabeledCardRow(
+                    Text(verbatim: model.taxIDLabel),
+                    labelColumn: labelWidth,
+                    hidesLabelFromVoiceOver: true,
+                ) {
                     TextField(model.taxIDLabel, text: $model.taxID, prompt: Text("Optional"))
                         .autocorrectionDisabled()
+                        .accessibilityLabel(Text(verbatim: model.taxIDLabel))
                 }
             }
             Footnote(text: String(localized: "The label follows your region: ABN, VAT number, GST number, EIN."))
@@ -195,6 +187,7 @@ struct BusinessProfileView: View {
                     axis: .vertical,
                 )
                 .lineLimit(3 ... 6)
+                .accessibilityLabel(Text("Payment details"))
                 .font(.subheadline)
                 .padding(Theme.rowPadding)
             }
@@ -207,16 +200,50 @@ struct BusinessProfileView: View {
     private var errorInsets: EdgeInsets {
         EdgeInsets(
             top: 0,
-            leading: Theme.rowPadding + labelWidth + Theme.rowSpacing,
+            leading: Theme.rowPadding + arrangement.valueInset,
             bottom: 12,
             trailing: Theme.rowPadding,
         )
     }
 
     private func field(_ label: LocalizedStringKey, text: Binding<String>, prompt: Text) -> some View {
-        CardRow {
-            Text(label).frame(width: labelWidth, alignment: .leading)
+        // The field carries the label for VoiceOver, so it isn't read twice.
+        LabeledCardRow(Text(label), labelColumn: labelWidth, hidesLabelFromVoiceOver: true) {
             TextField(label, text: text, prompt: prompt)
+                .accessibilityLabel(Text(label))
+        }
+    }
+
+    private var arrangement: LabeledRowArrangement {
+        LabeledRowArrangement(typeSize, labelColumn: labelWidth)
+    }
+
+    /// Side by side at standard sizes; at accessibility sizes the postcode gets a row and label of its own.
+    @ViewBuilder private func stateAndPostcode(_ labels: AddressLabels) -> some View {
+        let state = field(
+            "State",
+            text: $model.state,
+            prompt: model.countryCode == "AU" ? Text(verbatim: "NSW") : Text("Optional"),
+        )
+        .textContentType(.addressState)
+        if arrangement.isStacked {
+            state
+            CardDivider()
+            field(labels.postcode.label, text: $model.postcode, prompt: Text("Optional"))
+                .textContentType(.postalCode)
+                .keyboardType(.numbersAndPunctuation)
+        } else {
+            HStack(spacing: 0) {
+                state
+                Theme.line.frame(width: 1)
+                TextField(labels.postcode.label, text: $model.postcode, prompt: Text(labels.postcode.label))
+                    .textContentType(.postalCode)
+                    .keyboardType(.numbersAndPunctuation)
+                    .font(.subheadline)
+                    .padding(.horizontal, Theme.rowPadding)
+                    .frame(width: postcodeWidth)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -127,15 +127,15 @@ struct TaxSettingsView: View {
             SectionCaption(text: String(localized: "Archived"))
             Card {
                 ForEach(archived) { rate in
-                    CardRow {
-                        Text(verbatim: rate.parts.displayName)
-                        Spacer()
-                        Text(verbatim: TaxRateParts.percentText(rate.parts.combinedPercent))
-                            .foregroundStyle(Theme.secondaryText)
-                        Text(verbatim: "·").foregroundStyle(Theme.secondaryText)
-                        Button("Restore") { $saveFailed.attempt { try model.restore(rate) } }
-                            .fontWeight(.semibold)
-                            .foregroundStyle(Theme.accent)
+                    LabeledCardRow(Text(verbatim: rate.parts.displayName)) {
+                        HStack(spacing: Theme.rowSpacing) {
+                            Text(verbatim: TaxRateParts.percentText(rate.parts.combinedPercent))
+                                .foregroundStyle(Theme.secondaryText)
+                            Text(verbatim: "·").foregroundStyle(Theme.secondaryText)
+                            Button("Restore") { $saveFailed.attempt { try model.restore(rate) } }
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Theme.accent)
+                        }
                     }
                     if rate != archived.last {
                         CardDivider()

@@ -13,10 +13,12 @@ struct BusinessStepView: View {
     @State private var saveFailed = false
     /// The Name and Email labels' column (96 pt at the default text size).
     @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 96
+    @Environment(\.dynamicTypeSize) private var typeSize
     private static let errorInsets = EdgeInsets(
         top: 0, leading: Theme.rowPadding, bottom: 12, trailing: Theme.rowPadding,
     )
-    /// The Prefix and Next number boxes (110 pt at the default text size).
+    /// The Prefix and Next number boxes (110 pt at the default text size), capped at 260 so they fit the row at the
+    /// largest text sizes.
     @ScaledMetric(relativeTo: .subheadline) private var numberBoxWidth: CGFloat = 110
 
     var body: some View {
@@ -69,15 +71,14 @@ struct BusinessStepView: View {
 
     private var nameAndEmail: some View {
         Card {
-            CardRow {
-                Text("Name").frame(width: labelWidth, alignment: .leading)
+            LabeledCardRow(Text("Name"), labelColumn: labelWidth, hidesLabelFromVoiceOver: true) {
                 TextField("Name", text: $model.name, prompt: Text("Required"))
                     .focused($focus, equals: .name)
                     .textContentType(.organizationName)
+                    .accessibilityLabel(Text("Name"))
             }
             CardDivider()
-            CardRow {
-                Text("Email").frame(width: labelWidth, alignment: .leading)
+            LabeledCardRow(Text("Email"), labelColumn: labelWidth, hidesLabelFromVoiceOver: true) {
                 TextField("Email", text: $model.email, prompt: Text("Optional, for client replies"))
                     .focused($focus, equals: .email)
                     .keyboardType(.emailAddress)
@@ -85,12 +86,14 @@ struct BusinessStepView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onChange(of: model.email) { model.emailEdited() }
+                    .accessibilityLabel(Text("Email"))
             }
             .fieldError(
                 text: model.emailError,
                 insets: EdgeInsets(
                     top: 0,
-                    leading: Theme.rowPadding + labelWidth + Theme.rowSpacing,
+                    leading: Theme.rowPadding
+                        + LabeledRowArrangement(typeSize, labelColumn: labelWidth).valueInset,
                     bottom: 12,
                     trailing: Theme.rowPadding,
                 ),
@@ -101,9 +104,7 @@ struct BusinessStepView: View {
     private var countryAndCurrency: some View {
         Card {
             Button { choosingCountry = true } label: {
-                CardRow {
-                    Text("Country")
-                    Spacer()
+                LabeledCardRow(Text("Country")) {
                     Group {
                         if let code = model.countryCode, let name = model.countryName {
                             Text(verbatim: CountryFlag.label(code: code, name: name))
@@ -112,6 +113,7 @@ struct BusinessStepView: View {
                         }
                     }
                     .foregroundStyle(Theme.accent)
+                } accessory: {
                     Image(systemName: "chevron.right")
                         .font(.footnote.bold())
                         .foregroundStyle(Theme.secondaryText)
@@ -121,9 +123,7 @@ struct BusinessStepView: View {
             }
             .buttonStyle(.plain)
             CardDivider()
-            CardRow {
-                Text("Currency")
-                Spacer()
+            LabeledCardRow(Text("Currency")) {
                 Text(verbatim: model.currencyLabel).foregroundStyle(Theme.secondaryText)
             }
             .accessibilityElement(children: .combine)
@@ -134,28 +134,26 @@ struct BusinessStepView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: String(localized: "Invoice numbers"))
             Card {
-                CardRow {
-                    Text("Prefix")
-                    Spacer()
+                LabeledCardRow(Text("Prefix"), hidesLabelFromVoiceOver: true) {
                     TextField("Prefix", text: $model.prefix, prompt: Text("None"))
                         .focused($focus, equals: .prefix)
+                        .accessibilityLabel(Text("Prefix"))
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .fieldBox()
-                        .frame(width: numberBoxWidth)
+                        .frame(width: min(numberBoxWidth, 260))
                 }
                 CardDivider()
-                CardRow {
-                    Text("Next number")
-                    Spacer()
+                LabeledCardRow(Text("Next number"), hidesLabelFromVoiceOver: true) {
                     TextField("Next number", text: $model.nextNumber, prompt: Text(verbatim: "0001"))
                         .focused($focus, equals: .nextNumber)
+                        .accessibilityLabel(Text("Next number"))
                         .multilineTextAlignment(.trailing)
                         .keyboardType(.numberPad)
                         .onChange(of: model.nextNumber) { model.nextNumberEdited() }
                         .fieldBox(isInvalid: model.nextNumberError != nil)
-                        .frame(width: numberBoxWidth)
+                        .frame(width: min(numberBoxWidth, 260))
                 }
                 .fieldError(text: model.nextNumberError, insets: Self.errorInsets)
             }

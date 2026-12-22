@@ -7,6 +7,7 @@ struct NumberFormatSheet: View {
     @State private var saveFailed = false
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 110
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(settings: BusinessProfile, context: ModelContext) {
         _model = State(initialValue: NumberFormatModel(settings: settings, context: context))
@@ -19,22 +20,27 @@ struct NumberFormatSheet: View {
                     HeadlineCard(caption: String(localized: "Next invoice"), value: model.preview, valueSize: 30)
                     VStack(alignment: .leading, spacing: 6) {
                         Card {
-                            CardRow {
-                                Text("Prefix").frame(width: labelWidth, alignment: .leading)
+                            LabeledCardRow(Text("Prefix"), labelColumn: labelWidth, hidesLabelFromVoiceOver: true) {
                                 TextField("Prefix", text: $model.prefix, prompt: Text(verbatim: "INV-"))
                                     .textInputAutocapitalization(.characters)
                                     .autocorrectionDisabled()
+                                    .accessibilityLabel(Text("Prefix"))
                             }
                             CardDivider()
-                            CardRow {
-                                Text("Next number").frame(width: labelWidth, alignment: .leading)
+                            LabeledCardRow(
+                                Text("Next number"),
+                                labelColumn: labelWidth,
+                                hidesLabelFromVoiceOver: true,
+                            ) {
                                 TextField("Next number", text: $model.nextNumber, prompt: Text(verbatim: "0001"))
                                     .keyboardType(.numberPad)
                                     .monospacedDigit()
+                                    .accessibilityLabel(Text("Next number"))
                             }
                             .fieldError(text: model.error, insets: EdgeInsets(
                                 top: 0,
-                                leading: Theme.rowPadding + labelWidth + Theme.rowSpacing,
+                                leading: Theme.rowPadding
+                                    + LabeledRowArrangement(typeSize, labelColumn: labelWidth).valueInset,
                                 bottom: 12,
                                 trailing: Theme.rowPadding,
                             ))
