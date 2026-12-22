@@ -53,6 +53,12 @@ struct ProjectConfigurationTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption") as? Bool == false)
     }
 
+    /// XcodeGen's iOS preset sets iPhone and iPad on the target, over the project's setting, so the first Xcode Cloud
+    /// builds declared iPad, which needs every orientation, and failed to reach App Store Connect (2026-12-22).
+    @Test func `the app is for iPhone only`() {
+        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1])
+    }
+
     /// Apple's privacy manifest: no tracking, no data collected (only Apple's iCloud and App Store), and the reason for
     /// the one required-reason API, UserDefaults.
     @Test func `the privacy manifest says no tracking, no data collected, and why UserDefaults is used`() throws {

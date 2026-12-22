@@ -18,7 +18,6 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     DEVELOPMENT_TEAM: 6XHT3APZP2
     CODE_SIGN_STYLE: Automatic
-    TARGETED_DEVICE_FAMILY: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
 packages:
@@ -58,6 +57,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Invoice Bird
+        # iPhone only. Set on the target: XcodeGen's iOS preset sets iPhone and iPad there, over the project's settings.
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Required: without it the compiler emits no .stringsdata and the string catalog goes stale.
         # See "Localized strings" in AGENTS.md.

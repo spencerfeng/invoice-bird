@@ -25,6 +25,7 @@ XcodeGen writes `project.pbxproj`, `InvoiceBird/Info.plist`, `InvoiceBird/Invoic
 - **Add a new file**: place the `.swift` file in the correct directory under `InvoiceBird/` or `InvoiceBirdTests/`, then run `xcodegen generate`
 - **Regenerate after pulling**: run `xcodegen generate` if the project fails to open or build after a pull that changed `project.yml`
 - **Info keys**: put nested or custom keys in `info.properties` (App Transport Security, fonts, background modes, and the version keys below). Put keys Xcode actually merges from build settings in `INFOPLIST_KEY_*`. Do not put `MARKETING_VERSION` or `CURRENT_PROJECT_VERSION` values in `project.yml`: they live in `Configuration/Base.xcconfig`, where CI writes `MARKETING_VERSION`. Because XcodeGen writes an explicit `Info.plist`, `info.properties` must map `CFBundleShortVersionString` to `$(MARKETING_VERSION)` and `CFBundleVersion` to `$(CURRENT_PROJECT_VERSION)`; otherwise the plist hard-codes 1.0 and CI's version is ignored. `ProjectConfigurationTests` checks this.
+- **Target settings win**: XcodeGen's platform presets set some build settings on each target (iOS sets `TARGETED_DEVICE_FAMILY: '1,2'`), which override the project-level `settings`. Put such a setting on the target, as the app's iPhone-only `TARGETED_DEVICE_FAMILY: "1"` is; `ProjectConfigurationTests` checks it.
 
 ## Localized strings
 
