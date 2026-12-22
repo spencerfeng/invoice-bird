@@ -74,10 +74,10 @@ struct DetailSheetsTests {
         let settings = try #require(try BusinessProfile.current(in: store.mainContext))
         let sheets = DetailSheets()
 
-        sheets.send(.sendAnotherWay, invoice: invoice, settings: settings, pdf: nil)
+        sheets.send(.send, invoice: invoice, settings: settings, pdf: nil)
 
         #expect(sheets.sending?.invoice === invoice)
         #expect(sheets.sending?.settings === settings)
-        #expect(sheets.sending?.request == .sendAnotherWay)
+        #expect(sheets.sending?.request == .send)
     }
 }

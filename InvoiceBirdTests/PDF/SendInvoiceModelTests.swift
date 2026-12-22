@@ -83,22 +83,21 @@ struct SendInvoiceModelTests {
         #expect(send.sharedBody.hasPrefix("Hello, please find invoice INV-0042"))
     }
 
-    @Test func `sending goes straight to the remembered way, and Send another way always asks`() throws {
+    @Test func `sending goes straight to the remembered way, and asks when there's none`() throws {
         let store = try emptyStore()
         let (invoice, profile) = fixtures.boardInvoice(in: store)
 
-        #expect(model(invoice, profile, in: store).firstStep(askingAgain: false) == .choose)
+        #expect(model(invoice, profile, in: store).firstStep() == .choose)
 
         profile.sendMethod = .appleMail
-        #expect(model(invoice, profile, in: store).firstStep(askingAgain: false) == .mail)
-        #expect(model(invoice, profile, in: store).firstStep(askingAgain: true) == .choose)
+        #expect(model(invoice, profile, in: store).firstStep() == .mail)
         #expect(
-            model(invoice, profile, in: store, mail: false).firstStep(askingAgain: false) == .choose,
+            model(invoice, profile, in: store, mail: false).firstStep() == .choose,
             "Mail isn't set up: ask, so the sheet says what another app needs (the address is copied)",
         )
 
         profile.sendMethod = .otherApp
-        #expect(model(invoice, profile, in: store).firstStep(askingAgain: false) == .share)
+        #expect(model(invoice, profile, in: store).firstStep() == .share)
         #expect(model(invoice, profile, in: store).step(for: .appleMail) == .mail)
     }
 

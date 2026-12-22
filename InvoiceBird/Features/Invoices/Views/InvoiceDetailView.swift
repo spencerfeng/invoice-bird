@@ -223,13 +223,9 @@ struct InvoiceDetailView: View {
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
-        if !model.menuActions.isEmpty || model.status != .void {
+        if !model.menuActions.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    if model.status != .void {
-                        Button("Send Another Way…") { request(.sendAnotherWay) }
-                            .disabled(model.pdf == nil)
-                    }
                     ForEach(model.menuActions, id: \.self) { action in
                         Button(role: action.isDestructive ? .destructive : nil) {
                             start(action)

@@ -6,7 +6,7 @@ import SwiftUI
 /// (``DetailSheets``) above the Duo's switch, so folding doesn't close it.
 struct InvoiceSendFlow: ViewModifier {
     enum Request {
-        case send, sendAnotherWay, share
+        case send, share
     }
 
     /// A new request starts the flow; it's taken at once.
@@ -35,8 +35,7 @@ struct InvoiceSendFlow: ViewModifier {
                 current = newValue
                 send = nil
                 switch newValue.request {
-                case .send: open(sendModel().firstStep(askingAgain: false))
-                case .sendAnotherWay: open(sendModel().firstStep(askingAgain: true))
+                case .send: open(sendModel().firstStep())
                 case .share: shareFile(asSending: false).map { presented = $0 }
                 }
             }

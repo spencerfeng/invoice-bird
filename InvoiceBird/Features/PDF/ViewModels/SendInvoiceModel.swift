@@ -55,11 +55,11 @@ final class SendInvoiceModel {
 
     // MARK: The steps
 
-    /// Sending uses the remembered way; the first time, or choosing another way, asks. A remembered Apple Mail that
+    /// Sending uses the remembered way (changed in Settings); the first time, it asks. A remembered Apple Mail that
     /// isn't set up asks too, so the sheet explains what another app needs.
-    func firstStep(askingAgain: Bool) -> Step {
+    func firstStep() -> Step {
         let rememberedMailMissing = settings.sendMethod == .appleMail && !canSendMail
-        return settings.sendMethod == nil || askingAgain || rememberedMailMissing ? .choose : step(for: method)
+        return settings.sendMethod == nil || rememberedMailMissing ? .choose : step(for: method)
     }
 
     /// Mail when it's chosen and set up, else the share sheet.

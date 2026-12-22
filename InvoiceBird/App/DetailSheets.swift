@@ -13,7 +13,7 @@ final class DetailSheets {
     var markingPaid: MarkPaidRequest?
     /// The full PDF, from tapping the preview page.
     var viewingPDF: PDFViewerRequest?
-    /// Send Invoice, Send Another Way… or Share PDF, for ``InvoiceSendFlow`` to start.
+    /// Sending the invoice or sharing its PDF, for ``InvoiceSendFlow`` to start.
     var sending: SendRequest?
 
     /// Starts sending or sharing `invoice` as `request` says, with its PDF as it is now.
