@@ -41,6 +41,14 @@ struct HomeLayoutTests {
         #expect(HomeLayout.columns(of: [1]).right.isEmpty)
     }
 
+    @Test func `fewer than 4 months stay in one column, so a short year doesn't leave the right half empty`() {
+        #expect(HomeLayout.twoColumns.byMonth(count: 1) == .oneColumn)
+        #expect(HomeLayout.twoColumns.byMonth(count: 3) == .oneColumn)
+        #expect(HomeLayout.twoColumns.byMonth(count: 4) == .twoColumns)
+        #expect(HomeLayout.twoColumns.byMonth(count: 12) == .twoColumns)
+        #expect(HomeLayout.oneColumn.byMonth(count: 12) == .oneColumn)
+    }
+
     @Test func `with the rows in two columns the chart is taller, as on the board`() {
         #expect(HomeLayout.twoColumns.chartHeight == 170)
         #expect(HomeLayout.oneColumn.chartHeight == 104)

@@ -24,7 +24,7 @@ struct CollectedSection: View {
                 VStack(spacing: 0) {
                     SectionCaption(text: String(localized: "By month"))
                     Card {
-                        switch layout {
+                        switch layout.byMonth(count: months.count) {
                         case .oneColumn:
                             column(of: months)
                         case .twoColumns:

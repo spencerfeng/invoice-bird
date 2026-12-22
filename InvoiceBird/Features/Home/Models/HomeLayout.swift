@@ -34,6 +34,12 @@ enum HomeLayout: Equatable {
         }
     }
 
+    /// By month's rows for `count` months: under 4 (this year, January to March) they stay in one column, as two left
+    /// the right half all but empty (decided with Spencer, 2026-12-22). The chart keeps this layout's height.
+    func byMonth(count: Int) -> HomeLayout {
+        count < 4 ? .oneColumn : self
+    }
+
     /// The rows split to read down the left column then the right; an odd one goes left.
     static func columns<Month>(of months: [Month]) -> (left: [Month], right: [Month]) {
         let split = (months.count + 1) / 2
