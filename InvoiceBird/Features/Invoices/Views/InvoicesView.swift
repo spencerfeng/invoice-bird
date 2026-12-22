@@ -213,22 +213,40 @@ private struct FilterChips: View {
     @Binding var selection: InvoiceFilter
 
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(InvoiceFilter.allCases, id: \.self) { filter in
-                let isOn = filter == selection
-                Button { selection = filter } label: {
-                    Text(filter.title)
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 32)
-                        .foregroundStyle(isOn ? Theme.background : Color.primary)
-                        .background(isOn ? Color(uiColor: .label) : Theme.card, in: .capsule)
-                        .overlay { Capsule().strokeBorder(isOn ? .clear : Theme.line, lineWidth: 1) }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+        // One line, scrolling when the chips don't fit (large text sizes), rather than breaking their words.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                chips
+                Spacer()
             }
-            Spacer()
+            ScrollViewReader { scroller in
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) { chips }
+                }
+                .scrollIndicators(.hidden)
+                // Keeps the chosen chip in view, such as Overdue when a Home tile opens it.
+                .onAppear { scroller.scrollTo(selection) }
+                .onChange(of: selection) { withAnimation { scroller.scrollTo(selection) } }
+            }
+        }
+    }
+
+    private var chips: some View {
+        ForEach(InvoiceFilter.allCases, id: \.self) { filter in
+            let isOn = filter == selection
+            Button { selection = filter } label: {
+                Text(filter.title)
+                    .font(.footnote.weight(.semibold))
+                    .fixedSize()
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 32)
+                    .foregroundStyle(isOn ? Theme.background : Color.primary)
+                    .background(isOn ? Color(uiColor: .label) : Theme.card, in: .capsule)
+                    .overlay { Capsule().strokeBorder(isOn ? .clear : Theme.line, lineWidth: 1) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            .id(filter)
         }
     }
 }

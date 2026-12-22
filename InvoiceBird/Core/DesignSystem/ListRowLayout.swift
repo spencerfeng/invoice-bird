@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// How a list card lays out: the amount beside the name at standard sizes, under it at accessibility sizes, so neither
-/// is cut or broken (as Home's tiles stack).
+/// Side by side at standard sizes, one under another at accessibility sizes, so neither part is cut or broken: a list
+/// card's name and amount, the invoice screen's action buttons (as Home's tiles stack).
 enum ListRowLayout: Equatable {
     case beside
     case stacked

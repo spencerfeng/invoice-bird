@@ -172,7 +172,8 @@ struct InvoiceDetailView: View {
             Spacer()
             Text(verbatim: StatusStyle.title(for: model.status))
                 .font(.caption.bold())
-                .foregroundStyle(StatusStyle.color(for: model.status))
+                // Void's light grey is for the bar only; as text it's too faint to read.
+                .foregroundStyle(model.status == .void ? Theme.secondaryText : StatusStyle.color(for: model.status))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 // A soft status-colour fill, no outline (decided with Spencer, 2026-12-18): a 1.5 pt outline fell
@@ -266,7 +267,8 @@ struct InvoiceDetailView: View {
                     .pdf == nil ? String(localized: "The PDF couldn't be made. Check the invoice's lines.") : nil,
                 systemImage: "envelope",
             ) { request(.send) }
-            HStack(spacing: 10) {
+            // One under another at accessibility sizes: side by side, their names broke mid-word.
+            tilesLayout {
                 ActionTile(title: "Share PDF", systemImage: "square.and.arrow.up", isEnabled: model.pdf?.file != nil) {
                     request(.share)
                 }
@@ -288,6 +290,13 @@ struct InvoiceDetailView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var tilesLayout: AnyLayout {
+        switch ListRowLayout(typeSize) {
+        case .beside: AnyLayout(HStackLayout(spacing: 10))
+        case .stacked: AnyLayout(VStackLayout(spacing: 10))
         }
     }
 
