@@ -241,6 +241,8 @@ Done (2026-12-22): Spencer deployed the CloudKit schema to Production; `cktool e
 
 Changed with Spencer (2026-12-22): ⋯ › Send Another Way… is gone. It stood in for changing the remembered way to send until Settings had Send With. Sending another way just once now means changing Settings' Send With (Ask each time suits someone who switches); Share PDF shares only the file, without the email's message, the copied address or the did-you-send question. Accepted as most people send one way. A paid invoice has no ⋯ any more, as nothing was left in it (DESIGN.md: paid invoices offer neither menu action).
 
+Fixed (2026-12-22): after sending through Gmail, "Did you send it?" never appeared. Gmail's share extension closes the share sheet before reporting the send, and the question only waited for a sheet still open. Now `ShareFinish` (tested) asks at once when the sheet has already closed, and not at all if another send or share has started since (counts as not yet). Each share sheet has its own id, so a late result never closes a newer one. Checked on a device with Gmail.
+
 The website is https://invoicebird.spencerfeng.com, with /support/ and /privacy/ (Spencer, 2026-12-21; contact invoicebird@spencerfeng.com). The rest of phase 13, in order, each its own commit:
 
 1. [x] Privacy manifest (above).

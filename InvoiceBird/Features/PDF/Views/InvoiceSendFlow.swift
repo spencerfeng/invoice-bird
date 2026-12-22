@@ -22,8 +22,10 @@ struct InvoiceSendFlow: ViewModifier {
     @State private var presented: Presented?
     /// What opens once the current sheet has closed.
     @State private var next: Presented?
-    /// The did-you-send question waits for the share sheet to close.
+    /// The did-you-send question waits for a share sheet that is still open to close.
     @State private var asksOnClose = false
+    /// The share sheet on screen, until its closing has finished; a late result can't then close a newer sheet.
+    @State private var openShare: UUID?
     @State private var askingDidSend = false
     @State private var mailFailed = false
 
@@ -44,10 +46,17 @@ struct InvoiceSendFlow: ViewModifier {
                 case .choose: chooseSheet
                 case .mail: mailSheet
                 case let .share(file): ShareSheet(file: file.url, email: file.isSending ? email : nil) { completed in
-                        asksOnClose = file.isSending && completed
-                        presented = nil
+                        switch ShareFinish(sending: file.isSending, completed: completed, sheet: whereIs(file)) {
+                        case .closeThenAsk:
+                            asksOnClose = true
+                            presented = nil
+                        case .close: presented = nil
+                        case .askNow: askingDidSend = true
+                        case .nothing: break
+                        }
                     }
                     .presentationDetents([.medium, .large])
+                    .onAppear { openShare = file.id }
                 }
             }
             .alert(
@@ -168,7 +177,15 @@ struct InvoiceSendFlow: ViewModifier {
         return .share(SharedFile(url: url, isSending: asSending))
     }
 
+    private func whereIs(_ file: SharedFile) -> ShareFinish.Sheet {
+        if openShare == file.id {
+            return .open
+        }
+        return presented == nil ? .closed : .replaced
+    }
+
     private func showNext() {
+        openShare = nil
         presented = next
         next = nil
         if asksOnClose {
@@ -194,13 +211,15 @@ private enum Presented: Identifiable {
         switch self {
         case .choose: "choose"
         case .mail: "mail"
-        case let .share(file): "share-\(file.url.path())"
+        case let .share(file): "share-\(file.id)"
         }
     }
 }
 
 /// A PDF for the share sheet; `isSending` asks whether it was sent afterwards.
 private struct SharedFile {
+    /// Each showing is its own, as sending and sharing one invoice use the same file.
+    let id = UUID()
     let url: URL
     let isSending: Bool
 }
