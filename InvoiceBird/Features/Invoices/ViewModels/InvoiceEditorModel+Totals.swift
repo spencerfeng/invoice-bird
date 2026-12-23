@@ -45,7 +45,7 @@ extension InvoiceEditorModel {
         let price = unitPrice?.priceText(locale: locale) ?? "\(line.unitPrice)"
         let amount = "\(line.quantity.formatted(.number.locale(locale))) × \(price)"
         guard amountsAre != .noTax else { return amount }
-        let rate = line.taxRate?.parts.lineLabel ?? String(localized: "No tax")
+        let rate = line.taxParts?.lineLabel ?? String(localized: "No tax")
         return "\(amount) · \(rate)"
     }
 
@@ -60,7 +60,7 @@ extension InvoiceEditorModel {
             LineInput(
                 quantity: $0.quantity,
                 unitPrice: Money($0.unitPrice, currency: currency),
-                taxRate: $0.taxRate?.parts,
+                taxRate: $0.taxParts,
             )
         }
         return try? InvoiceTotals(currency: currency, amountsAre: amountsAre, lines: inputs)

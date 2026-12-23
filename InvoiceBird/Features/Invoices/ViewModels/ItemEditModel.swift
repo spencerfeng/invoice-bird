@@ -24,6 +24,8 @@ final class ItemEditModel {
     private var pickedRate: TaxRate?
     /// The rate the sheet opened with or the user picked, never one a recent item set.
     private var ownRate: TaxRate?
+    private let sentTax: InvoiceEditorModel.Line.SentTax?
+    private var keepsSentTax = false
 
     let isNew: Bool
     private var quantityFeedback = FieldFeedback<String>()
@@ -52,7 +54,8 @@ final class ItemEditModel {
         locale: Locale = .current,
     ) {
         originalRate = line?.taxRate
-        listedRates = Self.listed(rates, keeping: [line?.taxRate])
+        sentTax = line?.sentTax
+        listedRates = Self.listed(rates, keeping: [line?.taxRate, line?.sentTax?.rate])
         self.amountsAre = amountsAre
         self.currency = currency
         self.locale = locale
@@ -67,13 +70,14 @@ final class ItemEditModel {
         convertedPrice = unitPrice
         pickedRate = line.taxRate
         ownRate = line.taxRate
+        keepsSentTax = line.keepsSentTax
         typedPrice = line.typedPrice
         typedPriceRate = line.taxRate
     }
 
     /// The typed price behind a converted one, while the line's tax is the one it was converted with.
     private var keptTypedPrice: InvoiceEditorModel.Line.TypedPrice? {
-        guard let typedPrice, taxRate === typedPriceRate, typedPrice.holds(for: taxRate) else { return nil }
+        guard let typedPrice, taxRate === typedPriceRate, typedPrice.holds(for: taxParts) else { return nil }
         return typedPrice
     }
 
@@ -83,7 +87,7 @@ final class ItemEditModel {
         guard
             let typedPrice = keptTypedPrice, validation.quantityProblem == nil,
             let count = typedQuantity else { return }
-        let price = typedPrice.converted(to: amountsAre, quantity: count, rate: taxRate, currency: currency)
+        let price = typedPrice.converted(to: amountsAre, quantity: count, tax: taxParts, currency: currency)
         convertedPrice = Self.text(price, locale: locale)
         unitPrice = convertedPrice
     }
@@ -92,20 +96,56 @@ final class ItemEditModel {
     var taxRate: TaxRate? {
         get { pickedRate.unlessGone }
         set {
-            pickedRate = newValue
-            ownRate = newValue
-            updateConvertedPrice()
+            // While the two are the same they share a row, and picking it keeps the sent tax if the rate changes later.
+            let isSentRate = newValue != nil && newValue === sentTax?.rate && sentTax?.isChanged == false
+            pick(newValue, keepingSentTax: isSentRate)
         }
     }
 
-    /// The rates to pick from: those not archived, then any archived one this line came with or has picked.
+    func pickSentTax() {
+        pick(sentTax?.rate, keepingSentTax: true)
+    }
+
+    private func pick(_ rate: TaxRate?, keepingSentTax: Bool) {
+        pickedRate = rate
+        ownRate = rate
+        keepsSentTax = keepingSentTax
+        updateConvertedPrice()
+    }
+
+    /// The tax the item charges: as sent, or the picked rate as it is now.
+    private var taxParts: TaxRateParts? {
+        keepsSentTax ? sentTax?.parts : taxRate?.parts
+    }
+
+    /// The row for the tax the item was sent with; nil when its rate still says the same.
+    var sentTaxLabel: String? {
+        guard let sentTax, sentTax.isChanged else { return nil }
+        return String(localized: "\(sentTax.parts.lineLabel) (as sent)")
+    }
+
+    var isSentTaxPicked: Bool {
+        keepsSentTax && sentTaxLabel != nil
+    }
+
+    /// Whether `rate`'s row (nil is no tax) has the tick.
+    func isPicked(_ rate: TaxRate?) -> Bool {
+        !isSentTaxPicked && taxRate === rate
+    }
+
+    /// The rates to pick from: those not archived, then any archived one this line came with or has picked. The sent
+    /// tax's row stands in for its own rate once that is both changed and archived, unless that rate is picked.
     var rates: [TaxRate] {
-        listedRates.filter { !$0.isGone }
+        listedRates.filter { rate in
+            guard !rate.isGone else { return false }
+            let isReplaced = rate.isArchived && rate === sentTax?.rate && sentTaxLabel != nil
+            return !isReplaced || isPicked(rate)
+        }
     }
 
     /// The tax settings closed: lists the rates as they are now. What was typed and picked stays.
     func refresh(rates: [TaxRate]) {
-        listedRates = Self.listed(rates, keeping: [originalRate, taxRate, ownRate])
+        listedRates = Self.listed(rates, keeping: [originalRate, sentTax?.rate, taxRate, ownRate])
         pickedRate = taxRate
     }
 
@@ -133,7 +173,7 @@ final class ItemEditModel {
 
     /// Says the amount is before tax, unless the item or invoice has none.
     var netLabel: String {
-        amountsAre == .noTax || taxRate == nil ? String(localized: "Amount") : String(localized: "Amount (excl. tax)")
+        amountsAre == .noTax || taxParts == nil ? String(localized: "Amount") : String(localized: "Amount (excl. tax)")
     }
 
     /// The symbol in front of the Rate field: "$" for Australian dollars on an Australian iPhone.
@@ -183,7 +223,7 @@ final class ItemEditModel {
     /// Nil until the quantity and price make sense.
     var amounts: Amounts? {
         guard let line = validation.numbers else { return nil }
-        let parts = amountsAre == .noTax ? nil : taxRate?.parts
+        let parts = amountsAre == .noTax ? nil : taxParts
         let calculation = LineCalculation(
             quantity: line.quantity,
             unitPrice: line.unitPrice,
@@ -251,8 +291,9 @@ final class ItemEditModel {
         quantity = Self.text(1, locale: locale)
         let isAvailable = recent.taxRate == nil || rates.contains { $0 === recent.taxRate }
         pickedRate = isAvailable ? recent.taxRate : ownRate
+        keepsSentTax = false
         let typed = recent.typedPrice(for: taxRate)
-        let price = typed.converted(to: amountsAre, quantity: 1, rate: taxRate, currency: currency)
+        let price = typed.converted(to: amountsAre, quantity: 1, tax: taxParts, currency: currency)
         convertedPrice = Self.text(price, locale: locale)
         unitPrice = convertedPrice
         typedPrice = typed.isShown(in: amountsAre) ? nil : typed
@@ -272,6 +313,8 @@ final class ItemEditModel {
             taxRate: taxRate,
         )
         edited.typedPrice = keptTypedPrice
+        edited.sentTax = sentTax
+        edited.keepsSentTax = keepsSentTax
         return edited
     }
 

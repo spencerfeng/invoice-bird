@@ -44,11 +44,6 @@ extension TaxRate {
         isDeleted || modelContext == nil
     }
 
-    /// What each part charges, to tell a changed rate from a renamed one.
-    var percents: [Decimal] {
-        parts.components.map(\.percent)
-    }
-
     /// A rate from InvoiceKit's parts: the first part is the rate, a second (PST, QST, SGST) its second part. Setup and
     /// Settings never make a third.
     convenience init(_ parts: TaxRateParts) {
@@ -78,6 +73,13 @@ extension TaxRate {
         }
         try context.save()
         return removal
+    }
+}
+
+extension TaxRateParts {
+    /// What each part charges, to tell a changed rate from a renamed one.
+    var percents: [Decimal] {
+        components.map(\.percent)
     }
 }
 

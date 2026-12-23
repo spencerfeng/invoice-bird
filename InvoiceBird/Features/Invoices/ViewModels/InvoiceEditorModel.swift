@@ -27,6 +27,16 @@ final class InvoiceEditorModel {
             set { pickedRate = newValue }
         }
 
+        /// What the item was sent with; nil on a draft, and for an item added since or sent without tax.
+        var sentTax: SentTax?
+        /// Whether the item still has it, until another tax is picked.
+        var keepsSentTax = false
+
+        /// The tax the line charges: as sent, or its rate as it is now.
+        var taxParts: TaxRateParts? {
+            keepsSentTax ? sentTax?.parts : taxRate?.parts
+        }
+
         init(id: UUID = UUID(), description: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
             self.id = id
             self.description = description
@@ -45,10 +55,23 @@ final class InvoiceEditorModel {
             )
         }
 
+        /// A stored line to edit, which on a sent invoice keeps its frozen tax (none is no tax, whatever its rate).
+        init(editing item: LineItem) {
+            self.init(item: item)
+            guard item.isFrozen else { return }
+            if let parts = item.frozenTaxParts {
+                sentTax = SentTax(rate: item.taxRate, parts: parts)
+                keepsSentTax = true
+            } else {
+                taxRate = nil
+            }
+        }
+
         /// Same values, and the very same rate. Not `typedPrice`, which is never saved.
         static func == (lhs: Line, rhs: Line) -> Bool {
             lhs.id == rhs.id && lhs.description == rhs.description && lhs.quantity == rhs.quantity
                 && lhs.unitPrice == rhs.unitPrice && lhs.taxRate === rhs.taxRate
+                && lhs.keepsSentTax == rhs.keepsSentTax
         }
     }
 
@@ -161,7 +184,7 @@ final class InvoiceEditorModel {
         amountsAre = invoice.amountsAre
         notes = invoice.notes
         template = invoice.templateID.map(InvoiceTemplate.init(id:))
-        lines = invoice.sortedItems.map(Line.init(item:))
+        lines = invoice.sortedItems.map(Line.init(editing:))
         opened = snapshot
     }
 
@@ -192,7 +215,7 @@ final class InvoiceEditorModel {
         target.updatedAt = now
         target.renumber(to: number.trimmingCharacters(in: .whitespaces), settings: settings)
         apply(to: target)
-        // A sent invoice stays sent; what was sent is now the edited version.
+        // A sent invoice stays sent; what was sent is now the edited version. `apply` did each line's tax.
         if target.sentAt != nil {
             target.freezeSentDetails(settings: settings)
         }
@@ -223,6 +246,9 @@ final class InvoiceEditorModel {
                 taxRate: line.taxRate,
             )
             invoice.addLine(item)
+            if line.keepsSentTax {
+                item.frozenTaxParts = line.taxParts
+            }
         }
     }
 

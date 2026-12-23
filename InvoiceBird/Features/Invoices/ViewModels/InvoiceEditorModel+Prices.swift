@@ -21,8 +21,8 @@ extension InvoiceEditorModel.Line {
         var replacedTax: TaxRateParts?
 
         /// Once the rate charges something else, the price on screen is the one to go by.
-        func holds(for rate: TaxRate?) -> Bool {
-            percents == rate?.percents ?? []
+        func holds(for tax: TaxRateParts?) -> Bool {
+            percents == tax?.percents ?? []
         }
 
         /// Whether an invoice with these amounts shows it as typed, so there's nothing to remember.
@@ -30,7 +30,7 @@ extension InvoiceEditorModel.Line {
             amountsAre == mode && replacedTax == nil
         }
 
-        func converted(to target: AmountsAre, quantity: Decimal, rate: TaxRate?, currency: Currency) -> Decimal {
+        func converted(to target: AmountsAre, quantity: Decimal, tax: TaxRateParts?, currency: Currency) -> Decimal {
             var price = Money(amount, currency: currency)
             var source = amountsAre
             if let replacedTax {
@@ -40,17 +40,28 @@ extension InvoiceEditorModel.Line {
                 source = .noTax
             }
             return PriceConversion.unitPrice(
-                price, quantity: quantity, taxRate: rate?.parts, from: source, to: target,
+                price, quantity: quantity, taxRate: tax, from: source, to: target,
             ).amount
+        }
+    }
+
+    /// The tax an item was sent with, and the rate it came from (nil once deleted).
+    struct SentTax {
+        let rate: TaxRate?
+        let parts: TaxRateParts
+
+        /// Whether the rate now has another name or %, so the two need telling apart.
+        var isChanged: Bool {
+            rate.unlessGone?.parts != parts
         }
     }
 
     /// A line whose rate was deleted after a switch keeps the price it shows.
     func converted(from old: AmountsAre, to new: AmountsAre, currency: Currency) -> Self {
         var line = self
-        let kept = typedPrice.flatMap { $0.holds(for: taxRate) ? $0 : nil }
-        let typed = kept ?? TypedPrice(amount: unitPrice, amountsAre: old, percents: taxRate?.percents ?? [])
-        line.unitPrice = typed.converted(to: new, quantity: quantity, rate: taxRate, currency: currency)
+        let kept = typedPrice.flatMap { $0.holds(for: taxParts) ? $0 : nil }
+        let typed = kept ?? TypedPrice(amount: unitPrice, amountsAre: old, percents: taxParts?.percents ?? [])
+        line.unitPrice = typed.converted(to: new, quantity: quantity, tax: taxParts, currency: currency)
         line.typedPrice = typed.isShown(in: new) ? nil : typed
         return line
     }

@@ -35,8 +35,8 @@ extension InvoiceEditorModel {
         /// The price a new item with `rate` converts from: its own when the tax is the same, else the one before tax.
         /// Tax inside the price comes out later, for the quantity, so a price under a cent isn't rounded away here.
         func typedPrice(for rate: TaxRate?) -> Line.TypedPrice {
-            let percents = rate?.percents ?? []
-            guard percents != taxParts?.components.map(\.percent) ?? [] else {
+            let percents = rate?.parts.percents ?? []
+            guard percents != taxParts?.percents ?? [] else {
                 return Line.TypedPrice(amount: unitPrice, amountsAre: amountsAre, percents: percents)
             }
             guard amountsAre == .inclusive, let taxParts else {

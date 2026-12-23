@@ -172,11 +172,17 @@ struct ItemEditView: View {
             // The country's tax word, as QuickBooks names its tax column; "Tax rate" would clash with the item's rate.
             SectionCaption(text: editor.taxWord)
             Card {
-                ForEach(model.rates) { rate in
-                    taxChoice(Text(verbatim: model.label(for: rate)), rate: rate)
+                if let label = model.sentTaxLabel {
+                    taxChoice(Text(verbatim: label), isPicked: model.isSentTaxPicked) { model.pickSentTax() }
                     CardDivider()
                 }
-                taxChoice(Text("No tax"), rate: nil)
+                ForEach(model.rates) { rate in
+                    taxChoice(Text(verbatim: model.label(for: rate)), isPicked: model.isPicked(rate)) {
+                        model.taxRate = rate
+                    }
+                    CardDivider()
+                }
+                taxChoice(Text("No tax"), isPicked: model.isPicked(nil)) { model.taxRate = nil }
                 CardDivider()
                 Button { managingRates = true } label: {
                     CardRow {
@@ -196,10 +202,9 @@ struct ItemEditView: View {
         }
     }
 
-    /// A row that picks `rate` (nil is no tax), ticked when picked.
-    private func taxChoice(_ label: Text, rate: TaxRate?) -> some View {
-        let isPicked = model.taxRate === rate
-        return Button { model.taxRate = rate } label: {
+    /// A row that picks a tax, ticked when picked.
+    private func taxChoice(_ label: Text, isPicked: Bool, pick: @escaping () -> Void) -> some View {
+        Button(action: pick) {
             CardRow {
                 label
                 Spacer()

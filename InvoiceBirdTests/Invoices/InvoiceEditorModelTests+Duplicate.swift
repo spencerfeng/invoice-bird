@@ -43,7 +43,7 @@ extension InvoiceEditorModelTests {
         #expect(original.sortedItems.count == 2)
     }
 
-    @Test func `editing a sent invoice keeps it sent and freezes the edited version`() throws {
+    @Test func `editing a sent invoice keeps it sent, with the edited version and its own tax`() throws {
         let store = try emptyStore()
         let first = newEditor(in: store)
         let gst = TaxRate(name: "GST", percent: 10)
@@ -67,7 +67,7 @@ extension InvoiceEditorModelTests {
 
         #expect(invoice.sentAt == day(2026, 12, 7))
         #expect(invoice.sentWith?.client?.name == "Northwind Pty Ltd")
-        #expect(invoice.sortedItems.first?.frozenTaxParts?.combinedPercent == 15)
+        #expect(invoice.sortedItems.first?.frozenTaxParts?.combinedPercent == 10)
         #expect(invoice.sortedItems.first?.quantity == 2)
         #expect(invoice.updatedAt == day(2026, 12, 9))
     }

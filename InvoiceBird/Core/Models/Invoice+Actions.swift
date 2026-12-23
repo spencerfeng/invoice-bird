@@ -13,12 +13,15 @@ extension Invoice {
     func markSent(at date: Date, settings: BusinessProfile, isPremium: Bool = Plan.isPremium) throws {
         try check(.markSent, at: date)
         sentAt = date
+        for line in items ?? [] {
+            line.frozenTaxParts = line.taxRate?.parts
+        }
         freezeSentDetails(settings: settings, isPremium: isPremium)
     }
 
-    /// Freezes each line's tax, the client, the template and colour. Runs on sending and when a sent invoice is edited
-    /// (QuickBooks style), so the next PDF shows the edit. The look frozen is what prints (Classic on the free plan),
-    /// so upgrading never changes a sent invoice.
+    /// Freezes the client, the template and colour. Runs on sending and when a sent invoice is edited (QuickBooks
+    /// style), so the next PDF shows the edit; the editor sees to each line's tax. The look frozen is what prints
+    /// (Classic on the free plan), so upgrading never changes a sent invoice.
     @MainActor
     func freezeSentDetails(settings: BusinessProfile, isPremium: Bool = Plan.isPremium) {
         let look = draftLook(settings: settings, isPremium: isPremium)
@@ -27,9 +30,6 @@ extension Invoice {
             accentColor: look.accentColor,
             client: client.map(ClientSnapshot.init(of:)),
         )
-        for line in items ?? [] {
-            line.frozenTaxParts = line.taxRate?.parts
-        }
     }
 
     /// Back to a draft, which follows its rates, client, template and colour as they are now.
