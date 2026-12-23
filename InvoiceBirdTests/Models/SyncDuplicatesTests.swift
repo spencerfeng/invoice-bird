@@ -78,6 +78,34 @@ struct SyncDuplicatesTests {
         #expect(first.isArchived == false, "one copy was still in use")
     }
 
+    /// As after moving to a new iPhone from a backup: each iPhone could keep a different one and lose both.
+    @Test(arguments: [0, 0.4]) func `identical rates made at the same moment both stay and keep what uses them`(
+        apart: Double
+    ) throws {
+        let store = try emptyStore()
+        let made = day(2026, 12, 1)
+        let first = rate("GST", "10", createdOn: made, in: store)
+        let second = rate("GST", "10", createdOn: made.addingTimeInterval(apart), in: store)
+        let lines = [first, second]
+            .map { LineItem(itemDescription: "Design", quantity: 1, unitPrice: 100, taxRate: $0) }
+        lines.forEach(store.mainContext.insert)
+        let profile = business("Shop", createdOn: made, in: store)
+        profile.defaultTaxRate = second
+
+        #expect(try SyncDuplicates.remove(in: store.mainContext) == false)
+        #expect(try store.mainContext.fetchCount(FetchDescriptor<TaxRate>()) == 2)
+        #expect(lines[0].taxRate === first)
+        #expect(lines[1].taxRate === second)
+        #expect(profile.defaultTaxRate === second)
+
+        let later = rate("GST", "10", createdOn: day(2026, 12, 10), in: store)
+        lines[0].taxRate = later
+        #expect(try SyncDuplicates.remove(in: store.mainContext), "a later copy still goes")
+        #expect(try store.mainContext.fetchCount(FetchDescriptor<TaxRate>()) == 2)
+        #expect(lines[0].taxRate === first || lines[0].taxRate === second)
+        #expect(profile.defaultTaxRate === second)
+    }
+
     @Test func `rates that differ in name, percent or second part all stay, and nothing is saved`() throws {
         let store = try emptyStore()
         _ = rate("GST", "10", createdOn: day(2026, 12, 1), in: store)

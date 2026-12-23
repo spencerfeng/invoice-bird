@@ -26,14 +26,17 @@ enum SyncDuplicates {
         return !extras.isEmpty
     }
 
-    /// Rates with the same name, percent and second part merge into the earliest, which takes their lines and default.
-    /// It stays archived only if every copy was.
+    /// Rates with the same name, percent and second part merge into the earliest, which takes their lines and
+    /// default. It stays archived only if every copy was. Ones made at the same moment all stay: see
+    /// ``later(_:than:by:)``.
     private static func mergeIdenticalRates(in context: ModelContext) throws -> Bool {
         let rates = try context.fetch(FetchDescriptor<TaxRate>(sortBy: [SortDescriptor(\.createdAt)]))
         var removed = false
         for copies in Dictionary(grouping: rates, by: Identity.init).values where copies.count > 1 {
             let kept = copies[0]
-            for extra in copies.dropFirst() {
+            let extras = later(copies, than: kept, by: \.createdAt)
+            guard !extras.isEmpty else { continue }
+            for extra in extras {
                 for line in extra.lineItems ?? [] {
                     line.taxRate = kept
                 }
@@ -42,10 +45,17 @@ enum SyncDuplicates {
                 }
                 context.delete(extra)
             }
-            kept.isArchived = copies.allSatisfy(\.isArchived)
+            kept.isArchived = kept.isArchived && extras.allSatisfy(\.isArchived)
             removed = true
         }
         return removed
+    }
+
+    /// The copies safe to delete. Not ones made at the same moment as `kept` (an iPhone set up from another's backup):
+    /// nothing says which is the earliest, so each iPhone could delete the one the other keeps.
+    private static func later<Copy>(_ copies: [Copy], than kept: Copy, by made: KeyPath<Copy, Date>) -> [Copy] {
+        // A second's leeway, in case iCloud rounds dates.
+        copies.filter { $0[keyPath: made].timeIntervalSince(kept[keyPath: made]) >= 1 }
     }
 
     /// What makes two rates the same rate.
