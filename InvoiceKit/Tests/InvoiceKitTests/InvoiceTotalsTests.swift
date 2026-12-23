@@ -49,7 +49,30 @@ struct InvoiceTotalsTests {
         ])
         #expect(totals.total == aud("121.99"))
         #expect(totals.tax == aud("11.09"))
-        #expect(totals.subtotal == aud("110.90"))
+        #expect(totals.subtotal == aud("121.99"))
+    }
+
+    /// QuickBooks style (Spencer, 2026-12-23): the lines as shown add up to the subtotal.
+    @Test func `an inclusive subtotal includes tax and equals the total, with mixed lines`() throws {
+        let lines = [
+            LineInput(quantity: dec("10"), unitPrice: aud("100.00"), taxRate: gst10),
+            LineInput(quantity: dec("1"), unitPrice: aud("128.00"), taxRate: gstFree),
+            LineInput(quantity: dec("1"), unitPrice: aud("120.00"), taxRate: nil),
+        ]
+        let inclusive = try InvoiceTotals(currency: .aud, amountsAre: .inclusive, lines: lines)
+        #expect(inclusive.subtotal == aud("1248.00"))
+        #expect(inclusive.total == aud("1248.00"))
+        #expect(inclusive.taxLines == [
+            TaxLine(name: "GST", percent: dec("10"), amount: aud("90.91"), taxableAmount: aud("909.09")),
+            TaxLine(name: "GST free", percent: dec("0"), amount: aud("0"), taxableAmount: aud("128.00")),
+        ])
+
+        let exclusive = try InvoiceTotals(currency: .aud, amountsAre: .exclusive, lines: lines)
+        #expect(exclusive.subtotal == aud("1248.00"))
+        #expect(exclusive.total == aud("1348.00"))
+        let noTax = try InvoiceTotals(currency: .aud, amountsAre: .noTax, lines: lines)
+        #expect(noTax.subtotal == aud("1248.00"))
+        #expect(noTax.total == aud("1248.00"))
     }
 
     @Test func `multi-part rates list each part (Quebec)`() throws {
@@ -90,7 +113,9 @@ struct InvoiceTotalsTests {
             LineInput(quantity: dec("1"), unitPrice: cad("114.98"), taxRate: quebec)
         ])
         #expect(totals.tax == totals.taxLines.reduce(cad("0")) { $0 + $1.amount })
-        #expect(totals.total == totals.subtotal + totals.tax)
+        #expect(totals.tax == cad("14.98"))
+        #expect(totals.subtotal == cad("114.98"))
+        #expect(totals.total == cad("114.98"), "the tax is already in the subtotal")
     }
 
     @Test func `a line in another currency is refused`() {

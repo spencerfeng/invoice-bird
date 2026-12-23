@@ -153,10 +153,10 @@ struct ItemEditModelTests {
         let (gst, free) = rates(in: store)
         let item = try newItem(rates: [gst, free], default: gst)
         item.quantity = "4"
-        let recent = InvoiceEditorModel.Line(
+        let recent = InvoiceEditorModel.RecentItem(
             description: "Stock photography",
-            quantity: 2,
             unitPrice: 120,
+            taxParts: free.parts,
             taxRate: free,
         )
 
@@ -166,7 +166,6 @@ struct ItemEditModelTests {
         #expect(item.quantity == "1")
         #expect(item.unitPrice == "120")
         #expect(item.taxRate === free)
-        #expect(item.makeLine()?.id != recent.id)
     }
 
     @Test func `numbers come back without thousands separators, so any iPhone can save them again`() throws {
@@ -214,6 +213,110 @@ struct ItemEditModelTests {
         let item = try newItem(rates: [], default: nil, amountsAre: .noTax)
         #expect(item.netLabel == "Amount")
         #expect(item.currencySymbol == "$")
-        #expect(try newItem(rates: [], default: nil).netLabel == "Amount (excl. tax)")
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        #expect(try newItem(rates: [gst, free], default: gst).netLabel == "Amount (excl. tax)")
+    }
+}
+
+/// No tax on one item, and the rates changing under the open sheet (Spencer, 2026-12-23).
+extension ItemEditModelTests {
+    @Test func `an item with no tax says Amount, has no tax row and saves without a rate`() throws {
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        let item = try newItem(rates: [gst, free], default: gst)
+        item.description = "Council permit fee"
+        item.unitPrice = "120"
+
+        item.taxRate = nil
+
+        #expect(item.showsTaxRates)
+        #expect(item.netLabel == "Amount")
+        let amounts = try #require(item.amounts)
+        #expect(amounts.net == "$120.00")
+        #expect(amounts.taxLabel == nil)
+        #expect(amounts.total == "$120.00")
+        let line = try #require(item.makeLine())
+        #expect(line.taxRate == nil)
+    }
+
+    @Test func `the tax card shows with no rates yet, and a new item without a default starts on No tax`() throws {
+        let item = try newItem(rates: [], default: nil)
+        #expect(item.showsTaxRates)
+        #expect(item.taxRate == nil)
+        #expect(try newItem(rates: [], default: nil, amountsAre: .inclusive).showsTaxRates)
+        #expect(try newItem(rates: [], default: nil, amountsAre: .noTax).showsTaxRates == false)
+    }
+
+    @Test func `a recent item with no tax sets No tax; one whose rate is archived keeps the picked rate`() throws {
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        let old = TaxRate(name: "Old GST", percent: 12)
+        old.isArchived = true
+        store.mainContext.insert(old)
+        let item = try newItem(rates: [gst, free], default: gst)
+
+        item.use(.init(description: "Revisions", unitPrice: 95, taxParts: old.parts, taxRate: old))
+        #expect(item.taxRate === gst)
+
+        item.use(.init(description: "Council permit fee", unitPrice: 120, taxParts: nil, taxRate: nil))
+        #expect(item.taxRate == nil)
+    }
+
+    @Test func `managing rates updates the list and keeps what was typed and picked`() throws {
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        let item = try newItem(rates: [gst, free], default: gst)
+        item.description = "Revisions"
+        item.quantity = "3"
+        item.unitPrice = "95"
+        let export = TaxRate(name: "Export", percent: 0)
+        store.mainContext.insert(export)
+        free.name = "No GST"
+
+        item.refresh(rates: [gst, free, export])
+
+        #expect(item.rates.map(\.name) == ["GST", "No GST", "Export"])
+        #expect(item.taxRate === gst)
+        #expect(item.description == "Revisions")
+        #expect(item.quantity == "3")
+        #expect(item.unitPrice == "95")
+    }
+
+    @Test func `a rate archived while the sheet is open leaves the list, unless it's the picked one`() throws {
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        let item = try newItem(rates: [gst, free], default: gst)
+
+        free.isArchived = true
+        item.refresh(rates: [gst])
+        #expect(item.rates.map(\.name) == ["GST"])
+
+        gst.isArchived = true
+        item.refresh(rates: [])
+        #expect(item.rates.map(\.name) == ["GST"])
+        #expect(item.taxRate === gst)
+        #expect(item.label(for: gst) == "GST 10% (archived)")
+    }
+
+    @Test func `a picked rate deleted while the sheet is open falls back to No tax`() throws {
+        let store = try emptyStore()
+        let (gst, free) = rates(in: store)
+        try store.mainContext.save()
+        let item = try newItem(rates: [gst, free], default: gst)
+        item.description = "Revisions"
+        item.unitPrice = "95"
+
+        #expect(try gst.remove(from: store.mainContext) == .deleted)
+
+        // Before the refresh too: the sheet redraws behind the tax settings.
+        #expect(item.taxRate == nil)
+        #expect(item.rates.map(\.name) == ["GST free"])
+        #expect(item.amounts?.taxLabel == nil)
+        item.refresh(rates: [free])
+        #expect(item.rates.map(\.name) == ["GST free"])
+        #expect(item.netLabel == "Amount")
+        let line = try #require(item.makeLine())
+        #expect(line.taxRate == nil)
     }
 }

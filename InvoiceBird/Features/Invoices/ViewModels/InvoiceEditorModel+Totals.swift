@@ -32,19 +32,20 @@ extension InvoiceEditorModel {
         )
     }
 
-    /// The amount on the right of an item: quantity × unit price, as typed, rounded to the currency.
+    /// The amount on the right of an item: quantity × unit price as shown, rounded to the currency.
     func amountText(for line: Line, locale: Locale = .current) -> String {
         guard let currency else { return "" }
         return Money.lineAmount(quantity: line.quantity, unitPrice: line.unitPrice, currency: currency)
             .text(locale: locale)
     }
 
-    /// The line under an item's description: "1 × $1,800.00 · GST 10%", without the rate when the invoice has no tax.
+    /// The line under an item's description: quantity, price and tax, without the tax when the invoice has none.
     func caption(for line: Line, locale: Locale = .current) -> String {
-        let price = currency.map { Money(line.unitPrice, currency: $0).text(locale: locale) } ?? "\(line.unitPrice)"
+        let unitPrice = currency.map { Money(line.unitPrice, currency: $0) }
+        let price = unitPrice?.priceText(locale: locale) ?? "\(line.unitPrice)"
         let amount = "\(line.quantity.formatted(.number.locale(locale))) × \(price)"
-        guard amountsAre != .noTax, let parts = line.taxRate?.parts else { return amount }
-        let rate = parts.lineLabel
+        guard amountsAre != .noTax else { return amount }
+        let rate = line.taxRate?.parts.lineLabel ?? String(localized: "No tax")
         return "\(amount) · \(rate)"
     }
 

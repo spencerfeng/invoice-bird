@@ -5,10 +5,11 @@ import SwiftUI
 /// one) and tax, with amounts as you type. Editing adds a delete button.
 struct ItemEditView: View {
     @State private var model: ItemEditModel
+    @State private var managingRates = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: Field?
     private let editor: InvoiceEditorModel
-    private let recent: [InvoiceEditorModel.Line]
+    private let recent: [InvoiceEditorModel.RecentItem]
     private let lineID: InvoiceEditorModel.Line.ID?
     /// "$0.00", shown until the quantity and price make sense.
     private let zero: String
@@ -81,10 +82,19 @@ struct ItemEditView: View {
                 dismiss()
             } onConfirm: {
                 if let line = model.makeLine() {
-                    editor.upsert(line)
+                    editor.upsert(line, pricedAs: model.amountsAre)
                     dismiss()
                 }
             }
+        }
+        .sheet(isPresented: $managingRates) {
+            model.refresh(rates: editor.taxRates)
+        } content: {
+            NavigationStack {
+                TaxSettingsView(settings: editor.settings, context: editor.context)
+                    .closeButtonInBar()
+            }
+            .tint(Theme.accent)
         }
         .onChange(of: focus) { old, _ in
             if old == .quantity {
@@ -162,28 +172,48 @@ struct ItemEditView: View {
             // The country's tax word, as QuickBooks names its tax column; "Tax rate" would clash with the item's rate.
             SectionCaption(text: editor.taxWord)
             Card {
-                ForEach(Array(model.rates.enumerated()), id: \.element.persistentModelID) { index, rate in
-                    if index > 0 {
-                        CardDivider()
-                    }
-                    Button { model.taxRate = rate } label: {
-                        CardRow {
-                            Text(verbatim: model.label(for: rate))
-                            Spacer()
-                            if model.taxRate === rate {
-                                Image(systemName: "checkmark")
-                                    .font(.subheadline.bold())
-                                    .foregroundStyle(Theme.accent)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(model.taxRate === rate ? .isSelected : [])
+                ForEach(model.rates) { rate in
+                    taxChoice(Text(verbatim: model.label(for: rate)), rate: rate)
+                    CardDivider()
                 }
+                taxChoice(Text("No tax"), rate: nil)
+                CardDivider()
+                Button { managingRates = true } label: {
+                    CardRow {
+                        Text("Manage Tax Rates")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Theme.accent)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.bold())
+                            .foregroundStyle(Theme.secondaryText)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
             }
         }
+    }
+
+    /// A row that picks `rate` (nil is no tax), ticked when picked.
+    private func taxChoice(_ label: Text, rate: TaxRate?) -> some View {
+        let isPicked = model.taxRate === rate
+        return Button { model.taxRate = rate } label: {
+            CardRow {
+                label
+                Spacer()
+                if isPicked {
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Theme.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 
     private var amounts: some View {
@@ -225,8 +255,8 @@ struct ItemEditView: View {
 
 /// Recent items as chips above the description: tap one to fill in the sheet.
 private struct RecentItemChips: View {
-    let items: [InvoiceEditorModel.Line]
-    let onPick: (InvoiceEditorModel.Line) -> Void
+    let items: [InvoiceEditorModel.RecentItem]
+    let onPick: (InvoiceEditorModel.RecentItem) -> Void
 
     var body: some View {
         ScrollView(.horizontal) {

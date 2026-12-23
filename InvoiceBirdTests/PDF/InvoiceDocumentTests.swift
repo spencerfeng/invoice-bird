@@ -177,3 +177,52 @@ struct InvoiceDocumentTests {
         #expect(profile.accentColor == "#FFE066", "nothing chosen is lost")
     }
 }
+
+extension InvoiceDocumentTests {
+    @Test func `a price prints the decimals it has, from the currency's own up to four`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = PDFFixtures.boardInvoice(in: store)
+        invoice.sortedItems[0].quantity = 10
+        invoice.sortedItems[0].unitPrice = try #require(Decimal(string: "90.909"))
+        let document = try document(invoice, profile)
+        #expect(document.lines.map(\.rate) == ["$90.909", "$150.00"])
+        #expect(document.lines.map(\.amount) == ["$909.09", "$600.00"])
+
+        profile.currencyCode = "JPY"
+        invoice.currencyCode = "JPY"
+        invoice.sortedItems[0].unitPrice = try #require(Decimal(string: "90.9"))
+        #expect(try self.document(invoice, profile).lines.map(\.rate) == ["¥90.9", "¥150"])
+
+        // No short symbol: just the number.
+        invoice.currencyCode = "CHF"
+        invoice.sortedItems[0].unitPrice = try #require(Decimal(string: "90.909"))
+        #expect(try self.document(invoice, profile).lines.map(\.rate) == ["90.909", "150.00"])
+    }
+}
+
+/// No tax on one line of an invoice that charges tax (Spencer, 2026-12-23).
+extension InvoiceDocumentTests {
+    @Test(arguments: [AmountsAre.exclusive, .inclusive])
+    func `a line with no tax prints No tax and gets no totals row, sent or not`(amountsAre: AmountsAre) throws {
+        let store = try emptyStore()
+        let (invoice, profile) = PDFFixtures.boardInvoice(in: store)
+        invoice.amountsAre = amountsAre
+        invoice.addLine(LineItem(itemDescription: "Council permit fee", quantity: 1, unitPrice: 120, taxRate: nil))
+
+        for isSent in [false, true] {
+            if isSent {
+                try invoice.markSent(at: day(2026, 12, 7), settings: profile)
+            }
+            let document = try document(invoice, profile)
+            #expect(document.taxColumn == "GST")
+            #expect(document.lines.map(\.tax) == ["GST", "GST free", "No tax"])
+            #expect(document.taxRows.count == 2)
+            #expect(document.taxRows.map(\.amount) == [amountsAre == .exclusive ? "$180.00" : "$163.64", "$0.00"])
+            #expect(document.taxRows.map(\.label) == (amountsAre == .exclusive
+                    ? ["GST 10% on $1,800.00", "GST free 0% on $600.00"]
+                    : ["Includes GST 10% on $1,636.36", "Includes GST free 0% on $600.00"]))
+            #expect(document.subtotal == "$2,520.00", "the lines' amounts as printed")
+            #expect(document.total == (amountsAre == .exclusive ? "$2,700.00" : "$2,520.00"))
+        }
+    }
+}

@@ -38,6 +38,17 @@ extension SchemaV1 {
 typealias TaxRate = SchemaV1.TaxRate
 
 extension TaxRate {
+    /// Deleted, saved or not (or never inserted). Reading anything else on it then can crash, so unsaved picks check
+    /// this first.
+    var isGone: Bool {
+        isDeleted || modelContext == nil
+    }
+
+    /// What each part charges, to tell a changed rate from a renamed one.
+    var percents: [Decimal] {
+        parts.components.map(\.percent)
+    }
+
     /// A rate from InvoiceKit's parts: the first part is the rate, a second (PST, QST, SGST) its second part. Setup and
     /// Settings never make a third.
     convenience init(_ parts: TaxRateParts) {
@@ -67,5 +78,12 @@ extension TaxRate {
         }
         try context.save()
         return removal
+    }
+}
+
+extension TaxRate? {
+    /// The picked rate, or nil (no tax) once it has been deleted.
+    var unlessGone: TaxRate? {
+        flatMap { $0.isGone ? nil : $0 }
     }
 }

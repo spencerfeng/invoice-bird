@@ -40,4 +40,9 @@ public struct LineCalculation: Hashable, Sendable {
             TaxLine(name: $0.component.name, percent: $0.component.percent, amount: $0.amount, taxableAmount: net)
         }
     }
+
+    /// The line's amount as an invoice with these amounts shows it: with tax on inclusive, else before tax.
+    func amount(shownAs amountsAre: AmountsAre) -> Money {
+        amountsAre == .inclusive ? gross : net
+    }
 }

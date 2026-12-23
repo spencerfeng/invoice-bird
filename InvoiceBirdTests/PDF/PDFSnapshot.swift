@@ -4,7 +4,7 @@ import PDFKit
 import Testing
 import UIKit
 
-/// PDF reference images (BUILD_PLAN, Phase 9): a page drawn to PNG is compared with `__Snapshots__`. A missing
+/// PDF reference images: a page drawn to PNG is compared with `__Snapshots__`. A missing
 /// reference is recorded and fails once, so it's reviewed; `RECORD_SNAPSHOTS=1` re-records after a design change.
 @MainActor
 enum PDFSnapshot {

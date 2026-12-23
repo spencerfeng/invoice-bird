@@ -4,7 +4,8 @@ import Observation
 import SwiftData
 
 /// The invoice sheet (board InvoiceEditor, ✕ / ✓). Nothing changes until ✓ saves without errors: a new invoice shows
-/// the next number but takes it, and counts on the free plan, only then (BUILD_PLAN, Phase 7, decided 2026-12-13).
+/// the next number but takes it, and counts on the free plan, only then (decided
+/// 2026-12-13).
 @Observable
 @MainActor
 final class InvoiceEditorModel {
@@ -14,14 +15,24 @@ final class InvoiceEditorModel {
         var description: String
         var quantity: Decimal
         var unitPrice: Decimal
-        var taxRate: TaxRate?
+        /// What was typed, while `unitPrice` is converted from it for another Amounts are; nil when it's as typed.
+        /// Never stored.
+        var typedPrice: TypedPrice?
+        private var pickedRate: TaxRate?
+
+        /// Nil is no tax. A rate only unsaved lines use can be deleted from the item sheet's tax settings, which leaves
+        /// no tax.
+        var taxRate: TaxRate? {
+            get { pickedRate.unlessGone }
+            set { pickedRate = newValue }
+        }
 
         init(id: UUID = UUID(), description: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
             self.id = id
             self.description = description
             self.quantity = quantity
             self.unitPrice = unitPrice
-            self.taxRate = taxRate
+            pickedRate = taxRate
         }
 
         /// A stored line, to edit or to start a new one from.
@@ -34,7 +45,7 @@ final class InvoiceEditorModel {
             )
         }
 
-        /// Same values, and the very same rate.
+        /// Same values, and the very same rate. Not `typedPrice`, which is never saved.
         static func == (lhs: Line, rhs: Line) -> Bool {
             lhs.id == rhs.id && lhs.description == rhs.description && lhs.quantity == rhs.quantity
                 && lhs.unitPrice == rhs.unitPrice && lhs.taxRate === rhs.taxRate
@@ -53,7 +64,11 @@ final class InvoiceEditorModel {
     }
 
     var dueDate: Date
-    var amountsAre: AmountsAre
+    /// Switching it converts the lines' prices, so totals stay.
+    var amountsAre: AmountsAre {
+        didSet { convertPrices(from: oldValue) }
+    }
+
     var notes = ""
     /// This invoice's own template; nil follows Settings.
     private(set) var template: InvoiceTemplate?
@@ -66,9 +81,9 @@ final class InvoiceEditorModel {
     /// What an edited invoice looked like when the editor opened, so ✓ with no changes leaves it untouched.
     private var opened: Snapshot?
     /// The draft being edited; nil for a new invoice until ✓ creates it.
-    private let invoice: Invoice?
-    private let context: ModelContext
-    private let settings: BusinessProfile
+    let invoice: Invoice?
+    let context: ModelContext
+    let settings: BusinessProfile
     private let calendar: Calendar
     /// Every other invoice's number, for the duplicate warning.
     private let otherNumbers: [String]
@@ -122,9 +137,10 @@ final class InvoiceEditorModel {
     ) {
         self.init(context: context, settings: settings, today: today, calendar: calendar)
         client = original.client
-        lines = original.sortedItems.map(Line.init(item:))
         currencyCode = original.currencyCode
+        // Before the lines, or the switch would convert their prices.
         amountsAre = original.amountsAre
+        lines = original.sortedItems.map(Line.init(item:))
         template = original.templateID.map(InvoiceTemplate.init(id:))
         notes = original.notes
     }
@@ -229,8 +245,13 @@ final class InvoiceEditorModel {
         return invoices.filter { $0 !== invoice }.map(\.number)
     }
 
-    /// The Add Item sheet's ✓: replaces the line with the same id, or adds it at the end.
-    func upsert(_ line: Line) {
+    /// The Add Item sheet's ✓: replaces the line with the same id, or adds it at the end. `mode` is the Amounts are the
+    /// sheet opened with: a switch tapped just before can land after that, and its total must stay too.
+    func upsert(_ line: Line, pricedAs mode: AmountsAre? = nil) {
+        var line = line
+        if let mode, mode != amountsAre, let currency {
+            line = line.converted(from: mode, to: amountsAre, currency: currency)
+        }
         if let index = lines.firstIndex(where: { $0.id == line.id }) {
             lines[index] = line
         } else {
@@ -256,21 +277,6 @@ final class InvoiceEditorModel {
     /// The rate a new item starts with (Settings › Tax's default), unless it was archived.
     var defaultTaxRate: TaxRate? {
         settings.defaultTaxRate.flatMap { $0.isArchived ? nil : $0 }
-    }
-
-    /// The Add Item sheet's chips: the latest line for each description on earlier invoices, newest first.
-    func recentItems(limit: Int = 3) -> [Line] {
-        // In each invoice's own line order, so lines from one invoice come out as they were arranged.
-        let items = (try? context.fetch(FetchDescriptor<LineItem>(sortBy: [SortDescriptor(\.sortIndex)]))) ?? []
-        // Not this invoice's own lines, and not a void invoice's: it was cancelled.
-        let earlier = items.filter { item in
-            guard let owner = item.invoice else { return false }
-            return owner !== invoice && owner.voidedAt == nil
-        }
-        return RecentItems.pick(earlier, limit: limit, description: \.itemDescription) {
-            $0.invoice?.updatedAt ?? .distantPast
-        }
-        .map(Line.init(item:))
     }
 
     /// Edit Item's Delete item.

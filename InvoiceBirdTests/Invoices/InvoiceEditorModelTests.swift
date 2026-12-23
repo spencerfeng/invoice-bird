@@ -225,6 +225,7 @@ struct InvoiceEditorModelTests {
         let editor = newEditor(in: store)
         let gst = TaxRate(name: "GST", percent: 10)
         let gstFree = TaxRate(name: "GST free", percent: 0)
+        [gst, gstFree].forEach(store.mainContext.insert)
         editor.lines = [line(rate: gst), line("Website design, per page", 4, 150, rate: gstFree)]
         let australia = Locale(identifier: "en_AU")
 
@@ -240,7 +241,7 @@ struct InvoiceEditorModelTests {
 
         editor.amountsAre = .inclusive
         #expect(editor.summary(locale: australia)?.taxRows.first?.label == "Includes GST 10%")
-        #expect(editor.summary(locale: australia)?.total == "$2,400.00")
+        #expect(editor.summary(locale: australia)?.total == "$2,580.00", "the prices convert, the total stays")
 
         editor.amountsAre = .noTax
         #expect(editor.summary(locale: australia)?.taxRows.isEmpty == true)
@@ -373,5 +374,82 @@ extension InvoiceEditorModelTests {
             calendar: sydney,
         )
         #expect(british.taxWord == "VAT")
+    }
+}
+
+/// No tax on one line of an invoice that charges tax (Spencer, 2026-12-23).
+extension InvoiceEditorModelTests {
+    private func mixedLines(in store: ModelContainer) throws -> [InvoiceEditorModel.Line] {
+        let gst = TaxRate(name: "GST", percent: 10)
+        let free = TaxRate(name: "GST free", percent: 0)
+        [gst, free].forEach(store.mainContext.insert)
+        try store.mainContext.save()
+        return [
+            line(rate: gst),
+            line("Website design, per page", 4, 150, rate: free),
+            line("Council permit fee", 1, 120),
+        ]
+    }
+
+    @Test func `a No tax line counts in the subtotal, has no tax row and says so in its caption`() throws {
+        let store = try emptyStore()
+        let editor = newEditor(in: store)
+        editor.lines = try mixedLines(in: store)
+        let australia = Locale(identifier: "en_AU")
+
+        let exclusive = try #require(editor.summary(locale: australia))
+        #expect(exclusive.subtotal == "$2,520.00")
+        #expect(exclusive.taxRows.map(\.label) == ["GST 10%", "GST free 0%"])
+        #expect(exclusive.taxRows.map(\.amount) == ["$180.00", "$0.00"])
+        #expect(exclusive.total == "$2,700.00")
+        #expect(editor.caption(for: editor.lines[2], locale: australia) == "1 × $120.00 · No tax")
+
+        // The same prices typed as inclusive.
+        let lines = editor.lines
+        editor.lines = []
+        editor.amountsAre = .inclusive
+        editor.lines = lines
+        let inclusive = try #require(editor.summary(locale: australia))
+        #expect(inclusive.subtotal == "$2,520.00")
+        #expect(inclusive.taxRows.map(\.amount) == ["$163.64", "$0.00"])
+        #expect(inclusive.total == "$2,520.00")
+
+        editor.amountsAre = .noTax
+        #expect(editor.caption(for: editor.lines[2], locale: australia) == "1 × $120.00")
+    }
+
+    @Test func `sending freezes No tax, whatever the line's rate becomes`() throws {
+        let store = try emptyStore()
+        let editor = newEditor(in: store)
+        editor.client = client(in: store)
+        editor.lines = try mixedLines(in: store)
+        let invoice = try editor.save()
+        let profile = try #require(try BusinessProfile.current(in: store.mainContext))
+
+        try invoice.markSent(at: day(2026, 12, 7), settings: profile)
+
+        let permit = invoice.sortedItems[2]
+        #expect(permit.frozenTaxParts == nil)
+        permit.taxRate = invoice.sortedItems[0].taxRate
+        #expect(permit.taxParts == nil)
+        #expect(try invoice.totals().total.amount == 2700)
+    }
+
+    @Test func `an unsaved line whose rate is deleted falls back to No tax and still saves`() throws {
+        let store = try emptyStore()
+        let editor = newEditor(in: store)
+        editor.client = client(in: store)
+        editor.lines = try mixedLines(in: store)
+        let gst = try #require(editor.lines[0].taxRate)
+        let australia = Locale(identifier: "en_AU")
+
+        #expect(try gst.remove(from: store.mainContext) == .deleted)
+
+        #expect(editor.lines[0].taxRate == nil)
+        #expect(editor.caption(for: editor.lines[0], locale: australia) == "1 × $1,800.00 · No tax")
+        #expect(editor.summary(locale: australia)?.total == "$2,520.00")
+        let invoice = try editor.save()
+        #expect(invoice.sortedItems[0].taxRate == nil)
+        #expect(try invoice.totals().total.amount == 2520)
     }
 }

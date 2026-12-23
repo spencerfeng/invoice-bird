@@ -13,10 +13,9 @@ public struct LineInput: Hashable, Sendable {
     }
 }
 
-/// Subtotal before tax, tax grouped by rate part, and total. Tax is rounded per line (``LineCalculation``) then summed
+/// Subtotal, tax grouped by rate part, and total. Tax is rounded per line (``LineCalculation``) then summed
 /// per group, so tax lines add up to the line taxes; each group also sums its taxable amounts. Groups key by name and
-/// percent in first-seen order; multi-part rates are separate groups and 0% shows as a zero line. The subtotal is
-/// before tax on inclusive invoices too.
+/// percent in first-seen order; multi-part rates are separate groups and 0% shows as a zero line.
 public struct InvoiceTotals: Hashable, Sendable {
     public enum Error: Swift.Error, Hashable {
         /// A line is priced in a different currency from the invoice.
@@ -25,12 +24,12 @@ public struct InvoiceTotals: Hashable, Sendable {
 
     public let currency: Currency
     public let lines: [LineCalculation]
-    /// Sum of the lines' amounts before tax.
+    /// Sum of the lines' amounts as shown, so with tax on an inclusive invoice (decided with Spencer, 2026-12-23).
     public let subtotal: Money
     public let taxLines: [TaxLine]
     /// Sum of ``taxLines``.
     public let tax: Money
-    /// ``subtotal`` + ``tax``.
+    /// Sum of the lines' amounts with tax. Not subtotal + tax: an inclusive subtotal already has it.
     public let total: Money
 
     public init(currency: Currency, amountsAre: AmountsAre, lines inputs: [LineInput]) throws(Error) {
@@ -57,9 +56,9 @@ public struct InvoiceTotals: Hashable, Sendable {
 
         self.currency = currency
         self.lines = lines
-        subtotal = lines.map(\.net).sum(in: currency)
+        subtotal = lines.map { $0.amount(shownAs: amountsAre) }.sum(in: currency)
         taxLines = groups
         tax = groups.map(\.amount).sum(in: currency)
-        total = subtotal + tax
+        total = lines.map(\.gross).sum(in: currency)
     }
 }

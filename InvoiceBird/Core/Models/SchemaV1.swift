@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// The first store version. After the first App Store release, every change adds a version and a stage in
-/// ``InvoiceBirdMigrationPlan``; until then it may change in place (BUILD_PLAN, decided 2026-12-14), and development
+/// ``InvoiceBirdMigrationPlan``; until then it may change in place (decided 2026-12-14), and development
 /// installs must be deleted.
 ///
 /// CloudKit rules from day one: every property optional or defaulted, every relationship optional with an inverse,

@@ -4,7 +4,7 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// Every template with a wide, square and no logo, and a very light accent (BUILD_PLAN, Phase 9), against recorded
+/// Every template with a wide, square and no logo, and a very light accent, against recorded
 /// references.
 @MainActor
 struct PDFTemplateSnapshotTests {

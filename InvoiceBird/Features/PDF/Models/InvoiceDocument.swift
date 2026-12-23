@@ -20,7 +20,7 @@ struct InvoiceDocument {
         let description: String
         let quantity: String
         let rate: String
-        /// The line's rate name for the tax column; empty without a rate.
+        /// The line's rate name for the tax column, or that it has no tax; empty on an invoice with no tax.
         let tax: String
         let amount: String
     }
@@ -97,8 +97,8 @@ struct InvoiceDocument {
             Line(
                 description: item.itemDescription,
                 quantity: item.quantity.formatted(.number.locale(locale)),
-                rate: Money(item.unitPrice, currency: totals.currency).textBesideCode(locale: locale),
-                tax: hasTax ? item.taxParts?.displayName ?? "" : "",
+                rate: Money(item.unitPrice, currency: totals.currency).priceTextBesideCode(locale: locale),
+                tax: hasTax ? item.taxParts?.displayName ?? String(localized: "No tax") : "",
                 amount: Money.lineAmount(quantity: item.quantity, unitPrice: item.unitPrice, currency: totals.currency)
                     .textBesideCode(locale: locale),
             )
@@ -111,8 +111,11 @@ struct InvoiceDocument {
         subtotal = totals.subtotal.textBesideCode(locale: locale)
         taxRows = hasTax ? totals.taxLines.map { line in
             let rate = "\(line.name) \(TaxRateParts.percentText(line.percent))"
+            let taxable = line.taxableAmount.textBesideCode(locale: locale)
             return Row(
-                label: String(localized: "\(rate) on \(line.taxableAmount.textBesideCode(locale: locale))"),
+                label: invoice.amountsAre == .inclusive
+                    ? String(localized: "Includes \(rate) on \(taxable)")
+                    : String(localized: "\(rate) on \(taxable)"),
                 amount: line.amount.textBesideCode(locale: locale),
             )
         } : []

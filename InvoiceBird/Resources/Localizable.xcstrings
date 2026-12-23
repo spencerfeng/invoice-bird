@@ -682,6 +682,16 @@
     "Includes %@" : {
 
     },
+    "Includes %@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Includes %1$@ on %2$@"
+          }
+        }
+      }
+    },
     "Inclusive" : {
 
     },
@@ -777,6 +787,9 @@
 
     },
     "Make a PDF invoice on your iPhone" : {
+
+    },
+    "Manage Tax Rates" : {
 
     },
     "Mark as Not Sent" : {
