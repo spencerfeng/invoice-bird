@@ -9,8 +9,6 @@ struct RateEditView: View {
     @State private var confirmingRemoval = false
     @State private var saveFailed = false
     @Environment(\.dismiss) private var dismiss
-    @ScaledMetric(relativeTo: .subheadline) private var percentWidth: CGFloat = 104
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Asked to archive or delete the rate; the Tax screen does it once this sheet has closed.
     private let onRemove: () -> Void
@@ -63,7 +61,7 @@ struct RateEditView: View {
                         .strokeBorder(model.nameError == nil ? Theme.line : Theme.danger, lineWidth: 1)
                 }
             if let error = model.nameError {
-                errorText(error).padding(.horizontal, 8)
+                RateErrorText(text: error).padding(.horizontal, 8)
             }
             Footnote(text: String(localized: "Shown on invoices next to the tax amount."))
         }
@@ -74,10 +72,10 @@ struct RateEditView: View {
         return VStack(alignment: .leading, spacing: 6) {
             SectionCaption(text: String(localized: "Rate")).padding(.bottom, -6)
             Card {
-                percentRow(title: titles[0], text: $model.percent, error: model.percentError)
+                PercentRow(title: titles[0], text: $model.percent, error: model.percentError)
                 CardDivider()
                 if model.hasSecondPart {
-                    percentRow(title: titles[1], text: $model.secondPercent, error: model.secondPercentError)
+                    PercentRow(title: titles[1], text: $model.secondPercent, error: model.secondPercentError)
                     CardDivider()
                     linkRow("Use a Single Rate") { model.useSingleRate() }
                 } else {
@@ -101,45 +99,6 @@ struct RateEditView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-
-    /// Already worded by the model, as setup's errors are.
-    private func errorText(_ text: String) -> some View {
-        Label {
-            Text(verbatim: text)
-        } icon: {
-            Image(systemName: "exclamationmark.circle.fill")
-        }
-        .font(.caption)
-        .foregroundStyle(Theme.danger)
-    }
-
-    private func percentRow(title: String, text: Binding<String>, error: String?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LabeledCardRow(Text(verbatim: title), hidesLabelFromVoiceOver: true) {
-                HStack(spacing: Theme.rowSpacing) {
-                    TextField("Rate", text: text, prompt: Text(verbatim: "0"))
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .monospacedDigit()
-                        // Capped so the % sign still fits beside it at the largest text sizes.
-                        .frame(width: min(percentWidth, 220))
-                        .fieldBox(isInvalid: error != nil)
-                        .accessibilityLabel(Text(verbatim: title))
-                    Text(verbatim: "%").foregroundStyle(Theme.secondaryText)
-                }
-            }
-            if let error {
-                errorText(error)
-                    .padding(.horizontal, Theme.rowPadding)
-                    .padding(.bottom, 10)
-                    // Under the field: at the row's end, or at its start once the label is above it.
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: LabeledRowArrangement(typeSize).isStacked ? .leading : .trailing,
-                    )
-            }
-        }
     }
 
     private func removeSection(_ removal: RateEditModel.Removal) -> some View {
