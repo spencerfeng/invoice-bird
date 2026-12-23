@@ -190,10 +190,12 @@ enum RateEditTarget: Identifiable {
 
 #if DEBUG
     @MainActor private func previewTax(notRegistered: Bool = false) -> some View {
-        let context = AppModelContainer.preview.mainContext
+        let container = AppModelContainer.preview
+        let context = container.mainContext
         let profile = (try? BusinessProfile.current(in: context)) ?? BusinessProfile(name: "Preview")
         profile.notRegistered = notRegistered
         return NavigationStack { TaxSettingsView(settings: profile, context: context) }
+            .modelContainer(container)
     }
 
     #Preview("Tax") {

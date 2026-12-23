@@ -44,7 +44,7 @@ extension SchemaV3 {
         var defaultAmountsAre: AmountsAre = AmountsAre.exclusive // swiftlint:disable:this redundant_type_annotation
         /// Payment terms: new invoices are due this many days after their issue date.
         var defaultTermsDays: Int = 14
-        /// Not registered for tax: new invoices default to no tax and tax rows are hidden.
+        /// Not registered for tax: new invoices start with no tax.
         var notRegistered: Bool = false
         /// The rate new lines start with. Chosen only in Settings › Tax.
         var defaultTaxRate: TaxRate?

@@ -14,12 +14,12 @@ public extension CountryTax {
     var notRegisteredNote: String {
         isRegistrationBased
             ? String(
-                localized: "Invoices won't show \(taxWordInSentence). If you register later, turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
+                localized: "New invoices start with No tax. If you register later, turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
                 bundle: .module,
-                comment: "Setup's tax step, when the business isn't registered; the tax's name, such as GST",
+                comment: "Setup's tax step, when the business isn't registered",
             )
             : String(
-                localized: "Invoices won't show \(taxWordInSentence). If you start charging it, turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
+                localized: "New invoices start with No tax. If you start charging \(taxWordInSentence), turn this off in Settings › Tax and add your rate.", // swiftlint:disable:this line_length
                 bundle: .module,
                 comment: "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax",
             )

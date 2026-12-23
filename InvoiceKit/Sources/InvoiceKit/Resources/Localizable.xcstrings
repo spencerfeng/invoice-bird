@@ -73,14 +73,14 @@
     "Invoice" : {
       "comment" : "The PDF's title"
     },
-    "Invoices won't show %@. If you register later, turn this off in Settings › Tax and add your rate." : {
-      "comment" : "Setup's tax step, when the business isn't registered; the tax's name, such as GST"
-    },
-    "Invoices won't show %@. If you start charging it, turn this off in Settings › Tax and add your rate." : {
-      "comment" : "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax"
-    },
     "Name, e.g. %@" : {
       "comment" : "Placeholder in a rate's empty name field; a rate name, such as GST"
+    },
+    "New invoices start with No tax. If you register later, turn this off in Settings › Tax and add your rate." : {
+      "comment" : "Setup's tax step, when the business isn't registered"
+    },
+    "New invoices start with No tax. If you start charging %@, turn this off in Settings › Tax and add your rate." : {
+      "comment" : "Setup's tax step, when the business doesn't charge tax; the tax's name, such as sales tax"
     },
     "No tax" : {
       "comment" : "Setup's summary, the Tax row"

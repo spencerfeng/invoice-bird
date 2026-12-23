@@ -13,7 +13,7 @@ public struct TaxSetupInput: Hashable, Sendable {
 
     /// What finishing the step saves.
     public enum Result: Hashable, Sendable {
-        /// New invoices default to No tax and tax rows are hidden.
+        /// New invoices start with No tax.
         case notRegistered
         /// The rates in the order typed (the first becomes the default) and the default Amounts are.
         case rates([TaxRateParts], amountsAre: AmountsAre)
