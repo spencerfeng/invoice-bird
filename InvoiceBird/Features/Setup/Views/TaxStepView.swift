@@ -11,6 +11,7 @@ struct TaxStepView: View {
     /// The rate header's column: the % box, gap and sign (88 pt at default size).
     @ScaledMetric(relativeTo: .subheadline) private var rateColumnWidth: CGFloat = 88
     @State private var saveFailed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         SetupPage(page: 2, onBack: onBack) {
@@ -65,16 +66,19 @@ struct TaxStepView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionCaption(text: model.ratesHeading)
             Card {
-                HStack {
-                    Text("Name")
-                    Spacer()
-                    Text("Rate").frame(width: rateColumnWidth, alignment: .leading)
+                // Column headings, so only while the fields are in columns.
+                if ListRowLayout(typeSize) == .beside {
+                    HStack {
+                        Text("Name")
+                        Spacer()
+                        Text("Rate").frame(width: max(88, rateColumnWidth), alignment: .leading)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 10)
+                    .accessibilityHidden(true)
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.horizontal, 14)
-                .padding(.top, 10)
-                .accessibilityHidden(true)
                 ForEach($model.rows) { $row in
                     RateRowEditor(model: model, row: $row)
                 }
@@ -100,42 +104,32 @@ private struct RateRowEditor: View {
     let model: TaxStepModel
     @Binding var row: TaxStepModel.Row
     @FocusState private var focused: Bool
-    @ScaledMetric(relativeTo: .subheadline) private var percentWidth: CGFloat = 72
     /// The "+ Add a Second Part" link's 14 pt.
     @ScaledMetric(relativeTo: .subheadline) private var linkSize: CGFloat = 14
-
-    private static let errorInsets = EdgeInsets(
-        top: 0,
-        leading: Theme.rowPadding,
-        bottom: 10,
-        trailing: Theme.rowPadding,
-    )
-    private static let partInsets = EdgeInsets(top: 0, leading: 30, bottom: 10, trailing: Theme.rowPadding)
 
     var body: some View {
         let errors = model.errors(for: row)
         VStack(alignment: .leading, spacing: 0) {
-            CardRow {
-                TextField("Tax name", text: $row.input.name, prompt: Text(verbatim: model.tax.rateNamePlaceholder))
-                    .fieldBox(isInvalid: errors.name != nil)
-                percentField("Rate in percent", text: $row.input.percent, isInvalid: errors.percent != nil)
-                if model.canRemove(row) {
-                    removeButton("Remove Rate") { model.remove(row) }
-                }
-            }
-            .fieldError(text: errors.name ?? errors.percent, insets: Self.errorInsets)
+            RateFieldsRow(
+                name: .init("Tax name", text: $row.input.name, error: errors.name),
+                namePrompt: Text(verbatim: model.tax.rateNamePlaceholder),
+                percent: .init("Rate in percent", text: $row.input.percent, error: errors.percent),
+                removeTitle: "Remove Rate",
+                onRemove: model.canRemove(row) ? { model.remove(row) } : nil,
+            )
             CardDivider()
             if let second = Binding($row.input.secondPart) {
-                CardRow {
-                    TextField("Second part name", text: second.name, prompt: Text("Name, e.g. PST"))
-                        .fieldBox(isInvalid: errors.secondName != nil)
-                    percentField(
-                        "Second part rate in percent", text: second.percent, isInvalid: errors.secondPercent != nil,
-                    )
-                    removeButton("Remove Second Part") { model.removeSecondPart(from: row) }
-                }
-                .padding(.leading, 16)
-                .fieldError(text: errors.secondName ?? errors.secondPercent, insets: Self.partInsets)
+                RateFieldsRow(
+                    name: .init("Second part name", text: second.name, error: errors.secondName),
+                    namePrompt: Text("Name, e.g. PST"),
+                    percent: .init(
+                        "Second part rate in percent",
+                        text: second.percent,
+                        error: errors.secondPercent,
+                    ),
+                    removeTitle: "Remove Second Part",
+                ) { model.removeSecondPart(from: row) }
+                    .padding(.leading, 16)
                 CardDivider()
                 if let combined = model.combined(for: row) {
                     LabeledCardRow(
@@ -171,28 +165,6 @@ private struct RateRowEditor: View {
                 model.left(row)
             }
         }
-    }
-
-    private func percentField(_ label: LocalizedStringKey, text: Binding<String>, isInvalid: Bool) -> some View {
-        HStack(spacing: 4) {
-            TextField(label, text: text, prompt: Text("Rate"))
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .fieldBox(isInvalid: isInvalid)
-                .frame(width: percentWidth)
-            Text(verbatim: "%")
-                .foregroundStyle(Theme.secondaryText)
-                .accessibilityHidden(true)
-        }
-    }
-
-    private func removeButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(title, systemImage: "minus.circle", action: action)
-            .labelStyle(.iconOnly)
-            .font(.title3)
-            .foregroundStyle(Theme.danger)
-            .buttonStyle(.plain)
-            .frame(width: 32, height: 32)
     }
 }
 
