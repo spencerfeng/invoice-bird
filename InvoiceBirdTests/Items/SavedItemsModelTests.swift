@@ -108,15 +108,15 @@ struct SavedItemsModelTests {
 
 extension SavedItemsModelTests {
     @Test(arguments: [AmountsAre.exclusive, .inclusive], [false, true])
-    func `a new item starts unticked with the default rate, whatever Settings' Prices are and registration say`(
-        pricesAre: AmountsAre,
+    func `a new item starts unticked with the default rate, whatever Settings' Amounts are and registration say`(
+        amountsAre: AmountsAre,
         notRegistered: Bool,
     ) throws {
         let store = try emptyStore()
         let settings = profile(in: store)
         let gst = rate(in: store)
         settings.defaultTaxRate = gst
-        settings.defaultAmountsAre = pricesAre
+        settings.defaultAmountsAre = amountsAre
         settings.notRegistered = notRegistered
         let form = form(nil, settings, in: store)
         #expect(form.isNew)

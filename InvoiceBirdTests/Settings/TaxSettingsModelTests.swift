@@ -33,8 +33,8 @@ struct TaxSettingsModelTests {
 
         #expect(model.country == "🇦🇺 Australia")
         #expect(model.notRegisteredLabel == "I'm not registered for GST")
-        #expect(model.pricesChoices.map(\.title) == ["Plus GST", "Including GST"])
-        #expect(model.pricesAre.title == "Plus GST")
+        #expect(model.amountsChoices.map(\.title) == ["Exclusive of tax", "Inclusive of tax"])
+        #expect(model.amountsAre.title == "Exclusive of tax")
         #expect(model.defaultRateTitle == "GST 10%")
         #expect(model.rates.map(\.name) == ["GST", "GST free", "Overseas clients"])
         #expect(model.rates.map(\.parts.summary) == ["GST 10%", "GST free 0%", "Overseas clients 0%"])
@@ -47,9 +47,16 @@ struct TaxSettingsModelTests {
         let model = TaxSettingsModel(settings: profile, context: store.mainContext)
         let free = try #require(model.rates.first { $0.name == "GST free" })
 
-        try model.setPricesAre(.inclusive)
+        try model.setAmountsAre(.inclusive)
         try model.setDefaultRate(free)
-        #expect(profile.defaultAmountsAre == .inclusive)
+        #expect(store.mainContext.hasChanges == false)
+        let taxed = try Invoice.makeNew(
+            in: store.mainContext,
+            settings: profile,
+            today: day(2026, 12, 15),
+            calendar: sydney,
+        )
+        #expect(taxed.amountsAre == .inclusive)
         #expect(model.defaultRateTitle == "GST free 0%")
 
         try model.setNotRegistered(true)
@@ -61,6 +68,25 @@ struct TaxSettingsModelTests {
             calendar: sydney,
         )
         #expect(invoice.amountsAre == .noTax)
+    }
+
+    @Test func `not registered puts a note in place of the defaults, and turning it off brings them back`() throws {
+        let store = try emptyStore()
+        let (profile, _, _) = boardTax(in: store)
+        let model = TaxSettingsModel(settings: profile, context: store.mainContext)
+        try model.setAmountsAre(.inclusive)
+        #expect(model.notRegisteredNote == nil)
+
+        try model.setNotRegistered(true)
+        #expect(
+            model.notRegisteredNote == "New invoices start with No tax. You can still change this on any invoice."
+        )
+        #expect(model.rates.map(\.name) == ["GST", "GST free", "Overseas clients"], "items can still use them")
+
+        try model.setNotRegistered(false)
+        #expect(model.notRegisteredNote == nil)
+        #expect(model.amountsAre.title == "Inclusive of tax")
+        #expect(model.defaultRateTitle == "GST 10%")
     }
 
     @Test func `an archived rate can be restored, and the default menu offers only live rates`() throws {

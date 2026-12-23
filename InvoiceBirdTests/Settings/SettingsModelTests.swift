@@ -44,7 +44,6 @@ struct SettingsModelTests {
 
         #expect(model.numberFormat == "INV-0042")
         #expect(model.currency == "AUD $")
-        #expect(model.amountsAre == "Exclusive of tax")
         #expect(model.tax == "GST 10%")
         #expect(model.paymentTerms == "Net 14")
         #expect(model.template == "Classic")
@@ -141,14 +140,12 @@ struct SettingsModelTests {
         let model = settings(profile, in: store)
 
         try model.setCurrency("NZD")
-        try model.setAmountsAre(.inclusive)
         try model.setPaymentTerms(30)
         try model.setPaperSize(.letter)
         try model.setSendWith(.otherApp)
         #expect(store.mainContext.hasChanges == false)
 
         #expect(model.currency == "NZD")
-        #expect(model.amountsAre == "Inclusive of tax")
         #expect(model.paymentTerms == "Net 30")
         #expect(model.paperSize == "Letter")
         #expect(model.sendWith == "Another email app")
@@ -160,7 +157,6 @@ struct SettingsModelTests {
             calendar: sydney,
         )
         #expect(invoice.currencyCode == "NZD")
-        #expect(invoice.amountsAre == .inclusive)
         #expect(invoice.dueDate == day(2027, 1, 14))
 
         try model.setPaymentTerms(0)
@@ -181,16 +177,11 @@ struct SettingsModelTests {
         #expect(Set(currencies).count == currencies.count)
     }
 
-    @Test func `the Amounts are row offers exclusive or inclusive, and reads No tax while not registered`() throws {
+    @Test func `the Tax row says Not registered whatever the default rate`() throws {
         let store = try emptyStore()
         let profile = boardProfile(in: store)
-        let model = settings(profile, in: store)
-        #expect(model.amountsChoices.map(\.title) == ["Exclusive of tax", "Inclusive of tax"])
-        #expect(model.canChangeAmountsAre)
-
         profile.notRegistered = true
-        #expect(model.amountsAre == "No tax")
-        #expect(model.canChangeAmountsAre == false)
+        #expect(settings(profile, in: store).tax == "Not registered")
     }
 
     @Test func `the Send with row offers asking each time, Apple Mail or another email app`() throws {

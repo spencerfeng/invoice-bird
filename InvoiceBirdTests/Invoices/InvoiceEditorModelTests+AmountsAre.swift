@@ -375,7 +375,7 @@ extension InvoiceEditorModelTests {
         let profile = try #require(try BusinessProfile.current(in: store.mainContext))
         let tax = TaxSettingsModel(settings: profile, context: store.mainContext)
 
-        try tax.setPricesAre(.inclusive)
+        try tax.setAmountsAre(.inclusive)
         try tax.setNotRegistered(true)
 
         #expect(editor.amountsAre == .exclusive)

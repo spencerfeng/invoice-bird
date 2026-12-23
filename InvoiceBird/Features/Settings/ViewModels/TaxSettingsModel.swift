@@ -8,8 +8,8 @@ import SwiftData
 @Observable
 @MainActor
 final class TaxSettingsModel {
-    /// A prices choice: exclusive or inclusive, worded with the tax name.
-    struct PricesChoice: Hashable, Identifiable {
+    /// Exclusive or inclusive.
+    struct AmountsChoice: Hashable, Identifiable {
         let amountsAre: AmountsAre
         let title: String
 
@@ -43,16 +43,22 @@ final class TaxSettingsModel {
         countryTax.notRegisteredLabel
     }
 
-    var pricesChoices: [PricesChoice] {
+    /// Replaces the defaults while not registered; nil when registered (decided with Spencer, 2026-12-24).
+    var notRegisteredNote: String? {
+        guard settings.notRegistered else { return nil }
+        return String(localized: "New invoices start with No tax. You can still change this on any invoice.")
+    }
+
+    var amountsChoices: [AmountsChoice] {
         [
-            PricesChoice(amountsAre: .exclusive, title: countryTax.pricesPlusLabel),
-            PricesChoice(amountsAre: .inclusive, title: countryTax.pricesIncludingLabel),
+            AmountsChoice(amountsAre: .exclusive, title: String(localized: "Exclusive of tax")),
+            AmountsChoice(amountsAre: .inclusive, title: String(localized: "Inclusive of tax")),
         ]
     }
 
-    var pricesAre: PricesChoice {
+    var amountsAre: AmountsChoice {
         let current = settings.defaultAmountsAre == .inclusive ? AmountsAre.inclusive : .exclusive
-        return pricesChoices.first { $0.amountsAre == current } ?? pricesChoices[0]
+        return amountsChoices.first { $0.amountsAre == current } ?? amountsChoices[0]
     }
 
     /// The default rate's name, or a prompt once it's gone.
@@ -89,7 +95,7 @@ final class TaxSettingsModel {
         try save()
     }
 
-    func setPricesAre(_ amountsAre: AmountsAre) throws {
+    func setAmountsAre(_ amountsAre: AmountsAre) throws {
         settings.defaultAmountsAre = amountsAre
         try save()
     }

@@ -7,12 +7,6 @@ import SwiftData
 @Observable
 @MainActor
 final class SettingsModel {
-    /// A menu choice and how it reads.
-    struct Choice<Value: Hashable>: Hashable {
-        let value: Value
-        let title: String
-    }
-
     let settings: BusinessProfile
     let context: ModelContext
     private let locale: Locale
@@ -74,20 +68,6 @@ final class SettingsModel {
         return symbol == code ? code : "\(code) \(symbol)"
     }
 
-    /// The tax treatment for new invoices; no tax while not registered.
-    var amountsAre: String {
-        settings.notRegistered ? Self.title(for: .noTax) : Self.title(for: settings.defaultAmountsAre)
-    }
-
-    /// Exclusive or inclusive; no tax comes from the not-registered switch in Tax.
-    var amountsChoices: [Choice<AmountsAre>] {
-        [AmountsAre.exclusive, .inclusive].map { Choice(value: $0, title: Self.title(for: $0)) }
-    }
-
-    var canChangeAmountsAre: Bool {
-        !settings.notRegistered
-    }
-
     /// The default rate, or the not-registered or choose-a-rate wording.
     var tax: String {
         if settings.notRegistered {
@@ -121,11 +101,6 @@ final class SettingsModel {
 
     func setCurrency(_ code: String) throws {
         settings.currencyCode = code
-        try context.save()
-    }
-
-    func setAmountsAre(_ amountsAre: AmountsAre) throws {
-        settings.defaultAmountsAre = amountsAre
         try context.save()
     }
 
@@ -173,14 +148,6 @@ final class SettingsModel {
     }
 
     // MARK: Helpers
-
-    static func title(for amountsAre: AmountsAre) -> String {
-        switch amountsAre {
-        case .exclusive: String(localized: "Exclusive of tax")
-        case .inclusive: String(localized: "Inclusive of tax")
-        case .noTax: String(localized: "No tax")
-        }
-    }
 
     /// "$" for AUD in Australia, "A$" elsewhere: the symbol as the user's region writes it.
     static func symbol(for code: String, locale: Locale) -> String {

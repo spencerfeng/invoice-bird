@@ -141,13 +141,6 @@ private struct SettingsContent: View {
                 }
                 .buttonStyle(.plain)
                 CardDivider()
-                SettingsMenuRow(title: "Amounts are", value: model.amountsAre, look: .plain) {
-                    ForEach(model.amountsChoices, id: \.self) { choice in
-                        Button(choice.title) { $saveFailed.attempt { try model.setAmountsAre(choice.value) } }
-                    }
-                }
-                .disabled(!model.canChangeAmountsAre)
-                CardDivider()
                 NavigationLink(value: SettingsDestination.tax) {
                     SettingsRow(title: "Tax", value: model.tax, showsChevron: true)
                 }

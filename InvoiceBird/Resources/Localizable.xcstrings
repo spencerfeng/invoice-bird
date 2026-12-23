@@ -883,6 +883,9 @@
     "New Invoice for This Client" : {
 
     },
+    "New invoices start with No tax. You can still change this on any invoice." : {
+
+    },
     "New Item" : {
 
     },
@@ -1152,9 +1155,6 @@
     },
     "Price includes %@" : {
       "comment" : "A saved item's checkbox; the tax's name, such as GST"
-    },
-    "Prices are" : {
-
     },
     "Printed on your invoices so clients know how to pay." : {
 

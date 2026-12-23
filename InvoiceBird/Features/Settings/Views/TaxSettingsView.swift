@@ -19,18 +19,10 @@ struct TaxSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 countrySection
-                Card {
-                    CardRow {
-                        Toggle(isOn: Binding(
-                            get: { model.settings.notRegistered },
-                            set: { value in $saveFailed.attempt { try model.setNotRegistered(value) } },
-                        )) {
-                            Text(verbatim: model.notRegisteredLabel)
-                        }
-                        .toggleStyle(CheckboxToggleStyle())
-                    }
+                notRegisteredSection
+                if !model.settings.notRegistered {
+                    defaultsSection
                 }
-                defaultsSection
                 ratesSection
                 if !archived.isEmpty {
                     archivedSection
@@ -66,13 +58,32 @@ struct TaxSettingsView: View {
         }
     }
 
+    private var notRegisteredSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Card {
+                CardRow {
+                    Toggle(isOn: Binding(
+                        get: { model.settings.notRegistered },
+                        set: { value in $saveFailed.attempt { try model.setNotRegistered(value) } },
+                    )) {
+                        Text(verbatim: model.notRegisteredLabel)
+                    }
+                    .toggleStyle(CheckboxToggleStyle())
+                }
+            }
+            if let note = model.notRegisteredNote {
+                Footnote(text: note)
+            }
+        }
+    }
+
     private var defaultsSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionCaption(text: String(localized: "Defaults for new invoices")).padding(.bottom, -6)
             Card {
-                SettingsMenuRow(title: "Prices are", value: model.pricesAre.title) {
-                    ForEach(model.pricesChoices) { choice in
-                        Button(choice.title) { $saveFailed.attempt { try model.setPricesAre(choice.amountsAre) } }
+                SettingsMenuRow(title: "Amounts are", value: model.amountsAre.title) {
+                    ForEach(model.amountsChoices) { choice in
+                        Button(choice.title) { $saveFailed.attempt { try model.setAmountsAre(choice.amountsAre) } }
                     }
                 }
                 CardDivider()
@@ -84,7 +95,6 @@ struct TaxSettingsView: View {
                         Button(rate.parts.summary) { $saveFailed.attempt { try model.setDefaultRate(rate) } }
                     }
                 }
-                .disabled(model.settings.notRegistered)
             }
             Footnote(text: String(localized: "You can still change these on any invoice or item."))
         }
@@ -179,9 +189,10 @@ enum RateEditTarget: Identifiable {
 }
 
 #if DEBUG
-    @MainActor private func previewTax() -> some View {
+    @MainActor private func previewTax(notRegistered: Bool = false) -> some View {
         let context = AppModelContainer.preview.mainContext
         let profile = (try? BusinessProfile.current(in: context)) ?? BusinessProfile(name: "Preview")
+        profile.notRegistered = notRegistered
         return NavigationStack { TaxSettingsView(settings: profile, context: context) }
     }
 
@@ -191,6 +202,15 @@ enum RateEditTarget: Identifiable {
 
     #Preview("Tax, dark") {
         previewTax()
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Tax, not registered") {
+        previewTax(notRegistered: true)
+    }
+
+    #Preview("Tax, not registered, dark") {
+        previewTax(notRegistered: true)
             .preferredColorScheme(.dark)
     }
 #endif
