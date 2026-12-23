@@ -1,5 +1,6 @@
 import Foundation
 @testable import Invoice_Bird
+import InvoiceKit
 import SwiftData
 import Testing
 
@@ -24,6 +25,30 @@ func sampleInvoice(_ number: String = "INV-0042", in store: ModelContainer) -> I
     let invoice = Invoice(number: number, currencyCode: "AUD", issueDate: day(2026, 12, 7), dueDate: day(2026, 12, 21))
     store.mainContext.insert(invoice)
     return invoice
+}
+
+/// A saved item inserted into `store`.
+@MainActor
+@discardableResult
+func savedItem(
+    _ name: String = "",
+    description: String = "",
+    _ price: Decimal,
+    _ mode: AmountsAre = .exclusive,
+    rate: TaxRate? = nil,
+    on created: Date = day(2026, 12, 1),
+    in store: ModelContainer,
+) -> SavedItem {
+    let item = SavedItem(
+        name: name,
+        itemDescription: description,
+        unitPrice: price,
+        amountsAre: mode,
+        taxRate: rate,
+        createdAt: created,
+    )
+    store.mainContext.insert(item)
+    return item
 }
 
 /// An empty in-memory store. Keep the container alive for the whole test: a context whose container was freed crashes

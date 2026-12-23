@@ -149,7 +149,8 @@ struct RateEditView: View {
                 .confirmDestructive(
                     title,
                     isPresented: $confirmingRemoval,
-                    message: removal == .archive ? archiveMessage : "Deletes this rate. It isn't used on any invoice.",
+                    message: removal == .archive ? archiveMessage :
+                        "Deletes this rate. No invoice or saved item uses it.",
                     action: remove,
                 )
             if let usage = model.usage {
@@ -159,9 +160,15 @@ struct RateEditView: View {
     }
 
     private var archiveMessage: LocalizedStringKey {
-        """
-        It leaves the rate menus. Invoices that use it stay as they are, \
-        and you can restore it under Archived.
+        guard model.savedItemsUsing > 0 else {
+            return """
+            It leaves the rate menus. Invoices that use it stay as they are, \
+            and you can restore it under Archived.
+            """
+        }
+        return """
+        It leaves the rate menus. Invoices that use it stay as they are. Saved items that use it take your default \
+        rate, or No tax without one, when you add them to an invoice. You can restore it under Archived.
         """
     }
 

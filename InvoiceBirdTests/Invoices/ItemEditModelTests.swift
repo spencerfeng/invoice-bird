@@ -148,19 +148,12 @@ struct ItemEditModelTests {
         #expect(item.quantityError == nil)
     }
 
-    @Test func `a recent item fills the sheet, quantity back to one`() throws {
+    @Test func `a saved item fills the sheet, quantity back to one`() throws {
         let store = try emptyStore()
         let (gst, free) = rates(in: store)
         let item = try newItem(rates: [gst, free], default: gst)
         item.quantity = "4"
-        let recent = InvoiceEditorModel.RecentItem(
-            description: "Stock photography",
-            unitPrice: 120,
-            taxParts: free.parts,
-            taxRate: free,
-        )
-
-        item.use(recent)
+        item.use(savedItem(description: "Stock photography", 120, rate: free, in: store))
 
         #expect(item.description == "Stock photography")
         #expect(item.quantity == "1")
@@ -205,8 +198,8 @@ struct ItemEditModelTests {
 
         #expect(item.rates.map(\.name) == ["GST", "GST free", "Old GST"])
         #expect(item.taxRate === old)
-        #expect(item.label(for: old) == "Old GST 12% (archived)")
-        #expect(item.label(for: free) == "GST free")
+        #expect(old.choiceLabel == "Old GST 12% (archived)")
+        #expect(free.choiceLabel == "GST free")
     }
 
     @Test func `no-tax invoices just say Amount, and the rate shows its currency`() throws {
@@ -248,7 +241,7 @@ extension ItemEditModelTests {
         #expect(try newItem(rates: [], default: nil, amountsAre: .noTax).showsTaxRates == false)
     }
 
-    @Test func `a recent item with no tax sets No tax; one whose rate is archived keeps the picked rate`() throws {
+    @Test func `a saved item with no tax sets No tax; one whose rate is archived keeps the picked rate`() throws {
         let store = try emptyStore()
         let (gst, free) = rates(in: store)
         let old = TaxRate(name: "Old GST", percent: 12)
@@ -256,10 +249,10 @@ extension ItemEditModelTests {
         store.mainContext.insert(old)
         let item = try newItem(rates: [gst, free], default: gst)
 
-        item.use(.init(description: "Revisions", unitPrice: 95, taxParts: old.parts, taxRate: old))
+        item.use(savedItem("Revisions", 95, rate: old, in: store))
         #expect(item.taxRate === gst)
 
-        item.use(.init(description: "Council permit fee", unitPrice: 120, taxParts: nil, taxRate: nil))
+        item.use(savedItem("Council permit fee", 120, in: store))
         #expect(item.taxRate == nil)
     }
 
@@ -296,7 +289,7 @@ extension ItemEditModelTests {
         item.refresh(rates: [])
         #expect(item.rates.map(\.name) == ["GST"])
         #expect(item.taxRate === gst)
-        #expect(item.label(for: gst) == "GST 10% (archived)")
+        #expect(gst.choiceLabel == "GST 10% (archived)")
     }
 
     @Test func `a picked rate deleted while the sheet is open falls back to No tax`() throws {

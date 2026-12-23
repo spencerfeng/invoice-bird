@@ -27,6 +27,21 @@ struct TaxRateModelTests {
         #expect(invoice.sortedItems.first?.taxRate === used)
     }
 
+    @Test func `a rate only a saved item uses is archived, so the item keeps its tax`() throws {
+        let store = try emptyStore()
+        let gst = TaxRate(name: "GST", percent: 10)
+        store.mainContext.insert(gst)
+        let item = savedItem("Hosting", 240, rate: gst, in: store)
+        try store.mainContext.save()
+
+        #expect(try gst.remove(from: store.mainContext) == .archived)
+        #expect(item.taxRate === gst)
+
+        store.mainContext.delete(item)
+        try store.mainContext.save()
+        #expect(try gst.remove(from: store.mainContext) == .deleted, "nothing uses it any more")
+    }
+
     @Test func `the default rate is a link to one of the rates`() throws {
         let store = try diskStore()
         let profile = BusinessProfile(name: "Incremental Digital")

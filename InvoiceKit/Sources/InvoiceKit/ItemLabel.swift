@@ -14,6 +14,12 @@ public struct ItemLabel: Hashable, Sendable {
         title = hasName ? name : description
         detail = hasName && !description.isBlank ? description : nil
     }
+
+    /// The title ignoring case and surrounding spaces: two items with the same key are the same one. Empty with neither
+    /// a name nor a description.
+    public var key: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
 }
 
 extension String {

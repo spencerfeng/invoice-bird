@@ -29,6 +29,11 @@ final class InvoiceEditorModel {
             set { pickedRate = newValue }
         }
 
+        /// Whether its tax was chosen, or at least shown: not on one added while the invoice was No tax, which hides
+        /// it,
+        /// or with no rates to pick from. Only matters to the saved item made from it.
+        var saysTax = true
+
         /// What the item was sent with; nil on a draft, and for an item added since or sent without tax.
         var sentTax: SentTax?
         /// Whether the item still has it, until another tax is picked.
@@ -124,6 +129,8 @@ final class InvoiceEditorModel {
     let context: ModelContext
     let settings: BusinessProfile
     private let calendar: Calendar
+    /// The lines there when the editor opened, an original's included, which ✓ never adds to the saved items.
+    private(set) var startingLines: Set<Line.ID> = []
     /// Every other invoice's number, for the duplicate warning.
     private let otherNumbers: [String]
 
@@ -180,6 +187,7 @@ final class InvoiceEditorModel {
         // Before the lines, or the switch would convert their prices.
         amountsAre = original.amountsAre
         lines = original.sortedItems.map(Line.init(item:))
+        startingLines = Set(lines.map(\.id))
         template = original.templateID.map(InvoiceTemplate.init(id:))
         notes = original.notes
     }
@@ -201,6 +209,7 @@ final class InvoiceEditorModel {
         notes = invoice.notes
         template = invoice.templateID.map(InvoiceTemplate.init(id:))
         lines = invoice.sortedItems.map(Line.init(editing:))
+        startingLines = Set(lines.map(\.id))
         opened = snapshot
     }
 
@@ -231,11 +240,14 @@ final class InvoiceEditorModel {
         target.updatedAt = now
         target.renumber(to: number.trimmingCharacters(in: .whitespaces), settings: settings)
         apply(to: target)
+        saveNewItems(now: now)
         // A sent invoice stays sent; what was sent is now the edited version. `apply` did each line's tax.
         if target.sentAt != nil {
             target.freezeSentDetails(settings: settings)
         }
-        try context.save()
+        // Undone if it fails, or a later save would keep an invoice the user was told wasn't saved, twice after a
+        // retry.
+        try context.saveOrRollback()
         // Counted once it exists (DESIGN.md, Free and Premium): + and Duplicate, never an edit.
         if invoice == nil {
             counter.record(target)
@@ -310,16 +322,12 @@ final class InvoiceEditorModel {
 
     /// The Add Item sheet's rates: those not archived, in the order they were added.
     var taxRates: [TaxRate] {
-        let all = FetchDescriptor<TaxRate>(
-            predicate: #Predicate { !$0.isArchived },
-            sortBy: [SortDescriptor(\.createdAt)],
-        )
-        return (try? context.fetch(all)) ?? []
+        TaxRate.live(in: context)
     }
 
     /// The rate a new item starts with (Settings › Tax's default), unless it was archived.
     var defaultTaxRate: TaxRate? {
-        settings.defaultTaxRate.flatMap { $0.isArchived ? nil : $0 }
+        settings.liveDefaultRate
     }
 
     /// Edit Item's Delete item.

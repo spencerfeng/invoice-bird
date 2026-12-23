@@ -4,13 +4,12 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// A recent item's price is worked out for the open invoice's Amounts are and the tax the new item gets.
+/// A saved item's price is worked out for the open invoice's Amounts are and the tax the new item gets.
 extension InvoiceEditorModelTests {
     private struct Source {
         var mode: AmountsAre
         var price: Decimal
         var quantity: Decimal = 1
-        var isSent = false
     }
 
     private func rate(_ name: String = "GST", _ percent: Decimal = 10, in store: ModelContainer) throws -> TaxRate {
@@ -20,7 +19,7 @@ extension InvoiceEditorModelTests {
         return rate
     }
 
-    /// Saves an earlier invoice with one "Work" line; returns an open one in `mode`.
+    /// Saves an earlier invoice with one "Work" line, which saves the item; returns an open one in `mode`.
     private func editor(
         in mode: AmountsAre,
         after source: Source,
@@ -31,12 +30,9 @@ extension InvoiceEditorModelTests {
         earlier.client = client(in: store)
         earlier.amountsAre = source.mode
         earlier.lines = [line("Work", source.quantity, source.price, rate: rate)]
-        let saved = try earlier.save(now: day(2026, 12, 1))
+        earlier.lines[0].saysTax = source.mode != .noTax
+        try earlier.save(now: day(2026, 12, 1))
         let profile = try #require(try BusinessProfile.current(in: store.mainContext))
-        if source.isSent {
-            try saved.markSent(at: day(2026, 12, 1), settings: profile)
-            try store.mainContext.save()
-        }
         let open = InvoiceEditorModel(
             context: store.mainContext, settings: profile, today: day(2026, 12, 7), calendar: sydney,
         )
@@ -44,7 +40,7 @@ extension InvoiceEditorModelTests {
         return open
     }
 
-    /// The Add Item sheet after tapping the chip.
+    /// The Add Item sheet after picking the saved item.
     private func pickedSheet(in editor: InvoiceEditorModel) throws -> ItemEditModel {
         let sheet = try ItemEditModel(
             line: nil,
@@ -54,7 +50,7 @@ extension InvoiceEditorModelTests {
             currency: #require(editor.currency),
             locale: Locale(identifier: "en_AU"),
         )
-        try sheet.use(#require(editor.recentItems().first))
+        try sheet.use(#require(editor.savedItems.first))
         return sheet
     }
 
@@ -73,7 +69,7 @@ extension InvoiceEditorModelTests {
         (.noTax, .inclusive, "100", "110"),
         (.noTax, .noTax, "100", "100"),
     ])
-    func `a recent item's price follows the open invoice's Amounts are`(
+    func `a saved item's price follows the open invoice's Amounts are`(
         from: AmountsAre,
         to: AmountsAre,
         price: String,
@@ -178,10 +174,8 @@ extension InvoiceEditorModelTests {
             currency: #require(Currency(code: "AUD")),
             locale: Locale(identifier: "en_AU"),
         )
-        let permit = InvoiceEditorModel.RecentItem(description: "Permit", unitPrice: 120, taxParts: nil, taxRate: nil)
-        let consulting = InvoiceEditorModel.RecentItem(
-            description: "Consulting", unitPrice: 112, amountsAre: .inclusive, taxParts: old.parts, taxRate: old,
-        )
+        let permit = savedItem("Permit", 120, in: store)
+        let consulting = savedItem("Consulting", 112, .inclusive, rate: old, in: store)
 
         sheet.use(permit)
         #expect(sheet.taxRate == nil)
@@ -249,15 +243,11 @@ extension InvoiceEditorModelTests {
         }
     }
 
-    @Test(arguments: [(AmountsAre.inclusive, "120"), (.exclusive, "100"), (.noTax, "100")])
-    func `a sent invoice's price is read with the tax it was sent with, not the rate now`(
-        mode: AmountsAre,
-        expected: String,
-    ) throws {
+    @Test(arguments: [(AmountsAre.inclusive, "110"), (.exclusive, "91.67"), (.noTax, "91.67")])
+    func `a price that includes tax includes the rate as it is now`(mode: AmountsAre, expected: String) throws {
         let store = try emptyStore()
         let gst = try rate(in: store)
-        let source = Source(mode: .inclusive, price: 110, isSent: true)
-        let editor = try editor(in: mode, after: source, rate: gst, store: store)
+        let editor = try editor(in: mode, after: Source(mode: .inclusive, price: 110), rate: gst, store: store)
         gst.percent = 20
         try store.mainContext.save()
 
@@ -301,9 +291,9 @@ extension InvoiceEditorModelTests {
             currency: #require(Currency(code: "AUD")),
             locale: Locale(identifier: "en_AU"),
         )
-        sheet.use(.init(description: "A", unitPrice: 100, amountsAre: .inclusive, taxParts: gst.parts, taxRate: gst))
+        sheet.use(savedItem("A", 100, .inclusive, rate: gst, in: store))
         sheet.quantity = "10"
-        sheet.use(.init(description: "B", unitPrice: 40, amountsAre: .exclusive, taxParts: gst.parts, taxRate: gst))
+        sheet.use(savedItem("B", 40, rate: gst, in: store))
         #expect(sheet.unitPrice == "40")
         sheet.quantity = "10"
         #expect(sheet.unitPrice == "40")

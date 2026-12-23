@@ -13,7 +13,8 @@ final class RateEditModel {
         case incomplete
     }
 
-    /// What the red button does: a rate used on invoices is archived so they stay correct; an unused one goes.
+    /// What the red button does: a rate used on invoices or saved items is archived so they stay correct; an
+    /// unused one goes.
     enum Removal: Equatable {
         case archive, delete
     }
@@ -160,14 +161,27 @@ final class RateEditModel {
     /// Nil for a new rate.
     var removal: Removal? {
         guard let rate else { return nil }
-        return (rate.lineItems ?? []).isEmpty ? .delete : .archive
+        return rate.isUsed ? .archive : .delete
     }
 
-    /// How many invoices use the rate, and that changing it won't affect sent ones.
+    var savedItemsUsing: Int {
+        (rate?.savedItems ?? []).count
+    }
+
+    /// How many invoices and saved items use the rate, and that changing it won't affect sent invoices.
     var usage: String? {
-        let count = invoicesUsing
-        guard count > 0 else { return nil }
-        return String(localized: "Used on \(count) invoices. Changing the % won't affect invoices you've already sent.")
+        var lines: [String] = []
+        let invoices = invoicesUsing
+        if invoices > 0 {
+            lines.append(String(
+                localized: "Used on \(invoices) invoices. Changing the % won't affect invoices you've already sent."
+            ))
+        }
+        let items = savedItemsUsing
+        if items > 0 {
+            lines.append(String(localized: "Used by \(items) saved items."))
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 
     // MARK: Saving

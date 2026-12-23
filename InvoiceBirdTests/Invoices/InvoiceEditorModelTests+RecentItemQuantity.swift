@@ -4,7 +4,7 @@ import InvoiceKit
 import SwiftData
 import Testing
 
-/// A recent item whose tax changed: its price before tax is worked out from the old price for each quantity, so prices
+/// A saved item whose tax changed: its price before tax is worked out from the old price for each quantity, so prices
 /// under a cent aren't lost to rounding one unit.
 extension InvoiceEditorModelTests {
     /// $0.14 including 12%, or another price, on an Inclusive invoice. Its rate is archived, so the item takes the
@@ -13,16 +13,12 @@ extension InvoiceEditorModelTests {
         _ price: String = "0.14",
         _ tax: TaxRateParts? = nil,
         in store: ModelContainer,
-    ) throws -> InvoiceEditorModel.RecentItem {
-        let archived = try rate(12, in: store)
+    ) throws -> SavedItem {
+        let archived = tax.map(TaxRate.init) ?? TaxRate(name: "GST", percent: 12)
+        store.mainContext.insert(archived)
         archived.isArchived = true
-        return try .init(
-            description: "Sticker",
-            unitPrice: #require(Decimal(string: price)),
-            amountsAre: .inclusive,
-            taxParts: tax ?? archived.parts,
-            taxRate: archived,
-        )
+        try store.mainContext.save()
+        return savedItem("Sticker", dec(price), .inclusive, rate: archived, in: store)
     }
 
     private func rate(_ percent: Decimal, in store: ModelContainer) throws -> TaxRate {
@@ -195,13 +191,7 @@ extension InvoiceEditorModelTests {
         let store = try emptyStore()
         let gst = try rate(10, in: store)
         let sheet = try sheet(rate: gst, in: .inclusive)
-        try sheet.use(.init(
-            description: "Sticker",
-            unitPrice: #require(Decimal(string: "0.14")),
-            amountsAre: .inclusive,
-            taxParts: gst.parts,
-            taxRate: gst,
-        ))
+        sheet.use(savedItem("Sticker", dec("0.14"), .inclusive, rate: gst, in: store))
         sheet.quantity = "1000"
         #expect(sheet.unitPrice == "0.14")
     }

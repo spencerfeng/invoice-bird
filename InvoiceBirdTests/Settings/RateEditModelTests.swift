@@ -133,6 +133,23 @@ struct RateEditModelTests {
         #expect(RateEditModel(rate: nil, settings: settings, context: store.mainContext, locale: us).removal == nil)
     }
 
+    @Test func `a rate only saved items use says so and can only be archived`() throws {
+        let store = try emptyStore()
+        let settings = profile(in: store)
+        let rate = TaxRate(name: "Sales tax", percent: 8)
+        store.mainContext.insert(rate)
+        savedItem("Hosting", 240, rate: rate, in: store)
+        let model = RateEditModel(rate: rate, settings: settings, context: store.mainContext, locale: us)
+        #expect(model.removal == .archive)
+        #expect(model.usage == "Used by 1 saved item.")
+
+        savedItem("Logo", 100, rate: rate, in: store)
+        sampleInvoice(in: store).addLine(LineItem(itemDescription: "Work", quantity: 1, unitPrice: 1, taxRate: rate))
+        #expect(model.usage == """
+        Used on 1 invoice. Changing the % won't affect invoices you've already sent. Used by 2 saved items.
+        """)
+    }
+
     @Test func `each part's % is checked, and there's no example until the rate is complete`() throws {
         let store = try emptyStore()
         let settings = profile(in: store, country: "CA", currency: "CAD")

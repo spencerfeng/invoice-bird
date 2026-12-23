@@ -136,7 +136,7 @@ extension InvoiceEditorModelTests {
         #expect(sheet.isSentTaxPicked)
         #expect(!sheet.isPicked(changed.rate))
         #expect(!sheet.isPicked(nil))
-        #expect(sheet.rates.map(sheet.label(for:)) == ["GST 15%"])
+        #expect(sheet.rates.map(\.choiceLabel) == ["GST 15%"])
 
         let same = try sent { _ in }
         let plain = try self.sheet(same.editor.lines[0], in: same.editor)
@@ -212,7 +212,7 @@ extension InvoiceEditorModelTests {
     @Test func `an archived rate keeps its label, or its sent tax once it changed`() throws {
         let archived = try sent { $0.isArchived = true }
         let same = try sheet(archived.editor.lines[0], in: archived.editor)
-        #expect(same.rates.map(same.label(for:)) == ["GST 10% (archived)"])
+        #expect(same.rates.map(\.choiceLabel) == ["GST 10% (archived)"])
         #expect(same.isPicked(archived.rate))
         #expect(same.sentTaxLabel == nil)
 
@@ -315,7 +315,7 @@ extension InvoiceEditorModelTests {
         sheet.taxRate = sent.rate
         sent.rate.isArchived = true
         sheet.refresh(rates: sent.editor.taxRates)
-        #expect(sheet.rates.map(sheet.label(for:)) == ["GST 15% (archived)"])
+        #expect(sheet.rates.map(\.choiceLabel) == ["GST 15% (archived)"])
         #expect(sheet.isPicked(sent.rate))
     }
 
@@ -327,7 +327,7 @@ extension InvoiceEditorModelTests {
         sheet.taxRate = other
         try sent.editor.upsert(#require(sheet.makeLine()))
         sheet = try self.sheet(sent.editor.lines[0], in: sent.editor)
-        #expect(sheet.rates.map(sheet.label(for:)) == ["PST 7%", "GST 10% (archived)"])
+        #expect(sheet.rates.map(\.choiceLabel) == ["PST 7%", "GST 10% (archived)"])
         sheet.taxRate = sent.rate
         try sent.editor.upsert(#require(sheet.makeLine()))
         try sent.editor.save(now: day(2026, 12, 9))

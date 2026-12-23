@@ -1,6 +1,7 @@
 import Foundation
 import InvoiceKit
 import Observation
+import SwiftData
 
 /// The item sheet (board ItemEdit, ✕ / ✓): name, description, quantity, rate and tax, with amounts worked out as you
 /// type. The invoice changes only on ✓.
@@ -8,6 +9,8 @@ import Observation
 @MainActor
 final class ItemEditModel {
     var name = ""
+    /// The name a saved item just filled in, which needs no suggestions until it's edited.
+    private var filledName: String?
     var description = ""
     var quantity = "1" {
         didSet { updateConvertedPrice() }
@@ -23,10 +26,12 @@ final class ItemEditModel {
     }
 
     private var pickedRate: TaxRate?
-    /// The rate the sheet opened with or the user picked, never one a recent item set.
+    /// The rate the sheet opened with or the user picked, never one a saved item set.
     private var ownRate: TaxRate?
     private let sentTax: InvoiceEditorModel.Line.SentTax?
     private var keepsSentTax = false
+    /// See ``InvoiceEditorModel/Line/saysTax``.
+    private var saysTax: Bool
 
     let isNew: Bool
     private var quantityFeedback = FieldFeedback<String>()
@@ -34,14 +39,17 @@ final class ItemEditModel {
     private var listedRates: [TaxRate]
     /// The rate the line came with, listed even when archived.
     private let originalRate: TaxRate?
-    /// The price as typed, the line's or a recent item's, while the sheet shows one converted from it.
+    /// The price as typed, the line's or a saved item's, while the sheet shows one converted from it.
     private var typedPrice: InvoiceEditorModel.Line.TypedPrice?
-    /// The rate `typedPrice` goes with: the line's, or a recent item's.
+    /// The rate `typedPrice` goes with: the line's, or a saved item's.
     private var typedPriceRate: TaxRate?
     /// The last converted (or opened) price the sheet put in the field, to tell when it's edited.
     private var convertedPrice = ""
     private let lineID: InvoiceEditorModel.Line.ID?
     let amountsAre: AmountsAre
+    private let defaultRate: TaxRate?
+    /// To pick from on a new item, latest used first.
+    private let savedItems: [SavedItem]
     private let currency: Currency
     private let locale: Locale
 
@@ -50,14 +58,18 @@ final class ItemEditModel {
         line: InvoiceEditorModel.Line?,
         rates: [TaxRate],
         defaultRate: TaxRate?,
+        savedItems: [SavedItem] = [],
         amountsAre: AmountsAre,
         currency: Currency,
         locale: Locale = .current,
     ) {
         originalRate = line?.taxRate
         sentTax = line?.sentTax
-        listedRates = Self.listed(rates, keeping: [line?.taxRate, line?.sentTax?.rate])
+        listedRates = TaxRate.choices(rates, keeping: [line?.taxRate, line?.sentTax?.rate])
         self.amountsAre = amountsAre
+        self.defaultRate = defaultRate
+        saysTax = line?.saysTax ?? false
+        self.savedItems = line == nil ? savedItems.sorted { $0.lastUsedAt > $1.lastUsedAt } : []
         self.currency = currency
         self.locale = locale
         isNew = line == nil
@@ -147,30 +159,14 @@ final class ItemEditModel {
 
     /// The tax settings closed: lists the rates as they are now. What was typed and picked stays.
     func refresh(rates: [TaxRate]) {
-        listedRates = Self.listed(rates, keeping: [originalRate, sentTax?.rate, taxRate, ownRate])
+        listedRates = TaxRate.choices(rates, keeping: [originalRate, sentTax?.rate, taxRate, ownRate])
         pickedRate = taxRate
-    }
-
-    /// An archived rate still in use stays listed (and marked), so the tick has somewhere to go.
-    private static func listed(_ rates: [TaxRate], keeping kept: [TaxRate?]) -> [TaxRate] {
-        kept.compactMap(\.self).reduce(into: rates) { listed, rate in
-            if !rate.isGone, !listed.contains(where: { $0 === rate }) {
-                listed.append(rate)
-            }
-        }
     }
 
     /// A number as typed: the iPhone's decimal separator, no grouping (Indian "1,50,000" or Swiss "1'234'567" are hard
     /// to edit), no trailing zeros.
-    private static func text(_ value: Decimal, locale: Locale) -> String {
+    static func text(_ value: Decimal, locale: Locale) -> String {
         value.formatted(.number.locale(locale).grouping(.never))
-    }
-
-    /// A rate in the list: "GST 10%", "GST free", or "Old GST 12% (archived)".
-    func label(for rate: TaxRate) -> String {
-        guard !rate.isGone else { return "" }
-        let label = rate.parts.lineLabel
-        return rate.isArchived ? String(localized: "\(label) (archived)") : label
     }
 
     /// Says the amount is before tax, unless the item or invoice has none.
@@ -276,31 +272,76 @@ final class ItemEditModel {
     }
 
     private var priceProblem: String? {
-        switch validation.priceProblem {
-        case .notANumber: String(localized: "Enter a number, like 95.")
-        case .negative: String(localized: "Enter a rate of 0 or more.")
-        case .tooManyDecimals: String(localized: "Use up to 4 decimals.")
-        case nil: nil
+        validation.priceProblem?.message
+    }
+
+    // MARK: Saved items
+
+    /// A saved item as the suggestions list it.
+    struct Suggestion: Identifiable {
+        let item: SavedItem
+        let title: String
+        let detail: String?
+        /// What this invoice will get, not the saved price.
+        let price: String
+
+        var id: PersistentIdentifier {
+            item.persistentModelID
+        }
+
+        /// For VoiceOver: the description as well, which the row has no room for.
+        var spokenLabel: String {
+            [title, detail, price].compactMap(\.self).joined(separator: ", ")
         }
     }
 
-    /// A recent-item chip fills in its name, description, tax and price, quantity back to one. If its rate is archived,
-    /// the sheet's own is used. The price is converted from its own invoice's Amounts are (and tax, when that differs).
-    func use(_ recent: InvoiceEditorModel.RecentItem) {
+    /// The chips: the last three used, while there's no name.
+    var recentItems: [SavedItem] {
+        guard name.nilIfBlank == nil else { return [] }
+        return RecentItems.pick(savedItems.filter { !$0.isGone }, limit: 3, label: \.label, usedAt: \.lastUsedAt)
+    }
+
+    /// Saved items matching the name as it's typed.
+    var suggestions: [Suggestion] {
+        guard name != filledName else { return [] }
+        return ItemSearch.suggestions(savedItems.filter { !$0.isGone }, typed: name, limit: 6, label: \.label).map {
+            let price = Money(filled(from: $0).price, currency: currency)
+            return Suggestion(
+                item: $0, title: $0.label.title, detail: $0.label.detail, price: price.priceText(locale: locale),
+            )
+        }
+    }
+
+    /// The tax and price one of `item` gets here. If its rate is archived, the sheet's own is used. The price is
+    /// converted from the item's Amounts are (and tax, when that differs).
+    private func filled(
+        from item: SavedItem
+    ) -> (rate: TaxRate?, typed: InvoiceEditorModel.Line.TypedPrice, price: Decimal) {
+        let itemRate = item.rate(default: defaultRate)
+        let isAvailable = itemRate == nil || rates.contains { $0 === itemRate }
+        let rate = isAvailable ? itemRate : ownRate.unlessGone
+        let typed = item.typedPrice(for: rate)
+        let price = typed.converted(to: amountsAre, quantity: 1, tax: rate?.parts, currency: currency)
+        return (rate, typed, price)
+    }
+
+    /// A chip or suggestion fills in its name, description, tax and price, quantity back to one.
+    func use(_ item: SavedItem) {
+        guard !item.isGone else { return }
         // The last price's, which the quantity and tax set here must not bring back.
         typedPrice = nil
-        name = recent.name
-        description = recent.description
+        let (rate, typed, price) = filled(from: item)
+        name = item.name
+        filledName = item.name
+        description = item.itemDescription
         quantity = Self.text(1, locale: locale)
-        let isAvailable = recent.taxRate == nil || rates.contains { $0 === recent.taxRate }
-        pickedRate = isAvailable ? recent.taxRate : ownRate
+        pickedRate = rate
+        saysTax = !item.isTaxUnsaid
         keepsSentTax = false
-        let typed = recent.typedPrice(for: taxRate)
-        let price = typed.converted(to: amountsAre, quantity: 1, tax: taxParts, currency: currency)
         convertedPrice = Self.text(price, locale: locale)
         unitPrice = convertedPrice
         typedPrice = typed.isShown(in: amountsAre) ? nil : typed
-        typedPriceRate = taxRate
+        typedPriceRate = rate
         quantityEdited()
         priceEdited()
     }
@@ -317,6 +358,7 @@ final class ItemEditModel {
             taxRate: taxRate,
         )
         edited.typedPrice = keptTypedPrice
+        edited.saysTax = saysTax || (showsTaxRates && !(taxRate == nil && rates.isEmpty))
         edited.sentTax = sentTax
         edited.keepsSentTax = keepsSentTax
         return edited
@@ -325,5 +367,16 @@ final class ItemEditModel {
     private var validation: LineItemInput.Validation {
         LineItemInput(name: name, description: description, quantity: quantity, unitPrice: unitPrice)
             .validated(currency: currency, locale: locale)
+    }
+}
+
+extension LineItemInput.PriceProblem {
+    /// The message under a Rate field.
+    var message: String {
+        switch self {
+        case .notANumber: String(localized: "Enter a number, like 95.")
+        case .negative: String(localized: "Enter a rate of 0 or more.")
+        case .tooManyDecimals: String(localized: "Use up to 4 decimals.")
+        }
     }
 }

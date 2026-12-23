@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV2 {
+extension SchemaV3 {
     @Model
     final class Invoice {
         /// Stable across devices and reinstalls, unlike the store's id, so it can live outside the store (the free
@@ -64,7 +64,7 @@ extension SchemaV2 {
     }
 }
 
-typealias Invoice = SchemaV2.Invoice
+typealias Invoice = SchemaV3.Invoice
 
 extension Invoice {
     enum TotalsError: Error, Equatable {

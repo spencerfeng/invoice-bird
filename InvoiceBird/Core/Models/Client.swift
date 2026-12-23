@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV2 {
+extension SchemaV3 {
     @Model
     final class Client {
         /// The company name, printed first under Bill to.
@@ -26,7 +26,7 @@ extension SchemaV2 {
     }
 }
 
-typealias Client = SchemaV2.Client
+typealias Client = SchemaV3.Client
 
 /// The client as they were when the invoice was sent, everything the bill-to block prints, so later edits never change
 /// a sent invoice.

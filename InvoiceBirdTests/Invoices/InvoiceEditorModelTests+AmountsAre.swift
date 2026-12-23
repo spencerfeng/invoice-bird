@@ -342,12 +342,13 @@ extension InvoiceEditorModelTests {
     }
 
     /// Someone who registers for tax later: their old items were never marked as no tax.
-    @Test func `a recent item from an invoice without tax starts on the default rate`() throws {
+    @Test func `a saved item from an invoice without tax starts on the default rate`() throws {
         let store = try emptyStore()
         let old = newEditor(in: store)
         old.client = client(in: store)
         old.amountsAre = .noTax
         old.lines = [line("Consulting", 1, 100)]
+        old.lines[0].saysTax = false
         try old.save()
         let mixed = newEditor(in: store)
         mixed.client = old.client
@@ -357,11 +358,14 @@ extension InvoiceEditorModelTests {
         let profile = try #require(try BusinessProfile.current(in: store.mainContext))
         profile.defaultTaxRate = rate
 
-        let recent = InvoiceEditorModel(context: store.mainContext, settings: profile, today: .now).recentItems()
-
-        #expect(recent.first { $0.description == "Consulting" }?.taxRate === rate)
-        let permit = try #require(recent.first { $0.description == "Permit" })
-        #expect(permit.taxRate == nil, "picked as No tax on an invoice that charges tax")
+        let items = SavedItem.all(in: store.mainContext)
+        let consulting = try #require(items.first { $0.itemDescription == "Consulting" })
+        #expect(consulting.rate(default: rate) === rate)
+        let permit = try #require(items.first { $0.itemDescription == "Permit" })
+        #expect(
+            permit.rate(default: rate) == nil,
+            "picked as No tax on an invoice that charges tax",
+        )
     }
 
     @Test func `changing the tax settings leaves the open invoice's Amounts are alone`() throws {

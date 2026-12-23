@@ -291,48 +291,6 @@ struct InvoiceEditorModelTests {
         editor.deleteLine(id: editor.lines[0].id)
         #expect(editor.lines.map(\.description) == ["B"])
     }
-
-    @Test func `recent items come from earlier invoices, newest first, one per description`() throws {
-        let store = try emptyStore()
-        let first = newEditor(in: store)
-        first.client = client(in: store)
-        first.lines = [line("Revisions", 3, 95), line("Stock photo", 1, 120)]
-        try first.save(now: day(2026, 12, 1))
-        let profile = try #require(try BusinessProfile.current(in: store.mainContext))
-        let second = InvoiceEditorModel(
-            context: store.mainContext,
-            settings: profile,
-            today: day(2026, 12, 7),
-            calendar: sydney,
-        )
-        second.client = first.client
-        second.lines = [line("Website design, per page", 4, 150), line("revisions", 2, 100)]
-        try second.save(now: day(2026, 12, 7))
-
-        let editor = InvoiceEditorModel(
-            context: store.mainContext,
-            settings: profile,
-            today: day(2026, 12, 8),
-            calendar: sydney,
-        )
-        let recent = editor.recentItems()
-
-        #expect(recent.map(\.description) == ["Website design, per page", "revisions", "Stock photo"])
-        #expect(recent[1].unitPrice == 100)
-
-        let voided = InvoiceEditorModel(
-            context: store.mainContext,
-            settings: profile,
-            today: day(2026, 12, 9),
-            calendar: sydney,
-        )
-        voided.client = first.client
-        voided.lines = [line("Cancelled job", 1, 999)]
-        let cancelled = try voided.save(now: day(2026, 12, 9))
-        cancelled.sentAt = day(2026, 12, 9)
-        cancelled.voidedAt = day(2026, 12, 9)
-        #expect(editor.recentItems().map(\.description).contains("Cancelled job") == false)
-    }
 }
 
 /// What the Add item sheet gets from the editor.

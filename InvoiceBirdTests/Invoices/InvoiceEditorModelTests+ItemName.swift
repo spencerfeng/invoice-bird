@@ -104,37 +104,4 @@ extension InvoiceEditorModelTests {
         #expect(invoice.sortedItems[0].itemDescription == "Two concepts")
         #expect(invoice.sortedItems[0].frozenTaxParts?.lineLabel == "GST 10%")
     }
-
-    @Test func `there is one chip per name, filled from the latest item; an old item goes by its description`() throws {
-        let store = try emptyStore()
-        let first = try saved([named("Logo design", "Two concepts"), line("Hosting", 3, 20)], in: store)
-        let second = try InvoiceEditorModel(
-            context: store.mainContext,
-            settings: #require(try BusinessProfile.current(in: store.mainContext)),
-            today: day(2026, 12, 8),
-            calendar: sydney,
-        )
-        second.client = first.client
-        second.lines = [named(" logo design", "Five concepts", price: 250)]
-        try second.save(now: day(2026, 12, 8))
-
-        let editor = InvoiceEditorModel(
-            context: store.mainContext, settings: second.settings, today: day(2026, 12, 9), calendar: sydney,
-        )
-        let recent = editor.recentItems()
-        #expect(recent.map(\.title) == ["logo design", "Hosting"])
-
-        let sheet = try sheet()
-        sheet.quantity = "4"
-        sheet.use(recent[0])
-        #expect(sheet.name == " logo design")
-        #expect(sheet.description == "Five concepts")
-        #expect(sheet.unitPrice == "250")
-        #expect(sheet.quantity == "1")
-
-        sheet.use(recent[1])
-        #expect(sheet.name.isEmpty, "the last chip's name doesn't stay")
-        #expect(sheet.description == "Hosting")
-        #expect(sheet.unitPrice == "20")
-    }
 }

@@ -3,7 +3,7 @@ import InvoiceKit
 import SwiftData
 
 /// The first store version, as installed copies up to 2026-12-23 have it. Frozen: these are only the stored properties,
-/// and changing one stops those stores opening. The app uses ``SchemaV2``.
+/// and changing one stops those stores opening. The app uses ``SchemaV3``.
 ///
 /// The Codable values inside (``PostalAddress``, ``SentDetails``, `TaxRateParts`…) are shared by every version, so
 /// changing one's fields changes this version too: give the new version its own copy instead.

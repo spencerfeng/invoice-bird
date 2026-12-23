@@ -1,7 +1,7 @@
 import InvoiceKit
 import SwiftUI
 
-/// The item sheet (board ItemEdit, QuickBooks' wording, ✕ / ✓): recent items, name, description, quantity, rate
+/// The item sheet (board ItemEdit, QuickBooks' wording, ✕ / ✓): saved items, name, description, quantity, rate
 /// (the price of one) and tax, with amounts as you type. Editing adds a delete button.
 struct ItemEditView: View {
     @State private var model: ItemEditModel
@@ -9,12 +9,11 @@ struct ItemEditView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focus: Field?
     private let editor: InvoiceEditorModel
-    private let recent: [InvoiceEditorModel.RecentItem]
     private let lineID: InvoiceEditorModel.Line.ID?
     /// "$0.00", shown until the quantity and price make sense.
     private let zero: String
 
-    private enum Field { case quantity, price }
+    private enum Field { case name, quantity, price }
 
     /// The quantity controls grow with the text size (44 × 34 pt buttons, a 64 pt field at the default size).
     @ScaledMetric(relativeTo: .body) private var stepWidth: CGFloat = 44
@@ -24,12 +23,12 @@ struct ItemEditView: View {
     init(target: ItemEditTarget, editor: InvoiceEditorModel, currency: Currency) {
         self.editor = editor
         lineID = target.line?.id
-        recent = target.line == nil ? editor.recentItems() : []
         zero = Money.zero(currency).text()
         _model = State(initialValue: ItemEditModel(
             line: target.line,
             rates: editor.taxRates,
             defaultRate: editor.defaultTaxRate,
+            savedItems: target.line == nil ? editor.savedItems : [],
             amountsAre: editor.amountsAre,
             currency: currency,
         ))
@@ -39,6 +38,7 @@ struct ItemEditView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    let recent = model.recentItems
                     if !recent.isEmpty {
                         RecentItemChips(items: recent) { model.use($0) }
                     }
@@ -97,12 +97,21 @@ struct ItemEditView: View {
         Card {
             TextField("Name", text: $model.name, prompt: Text("Name"))
                 .accessibilityLabel(Text("Name"))
+                .focused($focus, equals: .name)
                 .font(.subheadline)
                 .fontWeight(model.name.isEmpty ? .regular : .semibold)
                 .padding(.vertical, 12)
                 .padding(.horizontal, Theme.rowPadding)
                 .frame(minHeight: 46)
             CardDivider()
+            let suggestions = model.suggestions
+            if !suggestions.isEmpty {
+                ItemSuggestions(suggestions: suggestions) {
+                    model.use($0)
+                    focus = nil
+                }
+                CardDivider()
+            }
             TextField(
                 "Description",
                 text: $model.description,
@@ -188,7 +197,7 @@ struct ItemEditView: View {
                     CardDivider()
                 }
                 ForEach(model.rates) { rate in
-                    taxChoice(Text(verbatim: model.label(for: rate)), isPicked: model.isPicked(rate)) {
+                    taxChoice(Text(verbatim: rate.choiceLabel), isPicked: model.isPicked(rate)) {
                         model.taxRate = rate
                     }
                     CardDivider()
@@ -269,17 +278,17 @@ struct ItemEditView: View {
     }
 }
 
-/// Recent items as chips above the name: tap one to fill in the sheet.
+/// The saved items used last, as chips above the name: tap one to fill in the sheet.
 private struct RecentItemChips: View {
-    let items: [InvoiceEditorModel.RecentItem]
-    let onPick: (InvoiceEditorModel.RecentItem) -> Void
+    let items: [SavedItem]
+    let onPick: (SavedItem) -> Void
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(items) { item in
                     Button { onPick(item) } label: {
-                        Text(verbatim: item.title)
+                        Text(verbatim: item.label.title)
                             .font(.footnote.weight(.medium))
                             .lineLimit(1)
                             .padding(.horizontal, 12)

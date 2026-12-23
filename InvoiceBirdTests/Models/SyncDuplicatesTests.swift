@@ -119,4 +119,65 @@ struct SyncDuplicatesTests {
         #expect(try store.mainContext.fetchCount(FetchDescriptor<TaxRate>()) == 4)
         #expect(store.mainContext.hasChanges, "what the test made is still unsaved")
     }
+
+    @Test func `merged rates take their saved items along, and items that then match become the earliest`() throws {
+        let store = try emptyStore()
+        let first = rate("GST", "10", createdOn: day(2026, 12, 1), in: store)
+        let second = rate("GST", "10", createdOn: day(2026, 12, 10), in: store)
+        // Inserted latest first, as the other iPhone has them.
+        let later = savedItem("Hosting", description: "One year", 240, rate: second, on: day(2026, 12, 10), in: store)
+        let earlier = savedItem("Hosting", description: "One year", 240, rate: first, on: day(2026, 12, 2), in: store)
+        let logo = savedItem("Logo", 500, rate: second, on: day(2026, 12, 11), in: store)
+        later.lastUsedAt = day(2026, 12, 12)
+
+        #expect(try SyncDuplicates.remove(in: store.mainContext))
+
+        let left = SavedItem.all(in: store.mainContext)
+        #expect(left.map(\.name) == ["Hosting", "Logo"])
+        #expect(left.first === earlier)
+        #expect(earlier.lastUsedAt == day(2026, 12, 12))
+        #expect(earlier.taxRate === first)
+        #expect(logo.taxRate === first)
+        #expect(try SyncDuplicates.remove(in: store.mainContext) == false, "nothing left to do")
+    }
+
+    /// As after moving to a new iPhone from a backup: neither copy is the earliest, so the two iPhones could each keep
+    /// a different one and lose both.
+    @Test(arguments: [0, 0.4]) func `identical saved items made at the same moment both stay`(apart: Double) throws {
+        let store = try emptyStore()
+        let made = day(2026, 12, 1)
+        let first = savedItem("Hosting", 240, on: made, in: store)
+        let second = savedItem("Hosting", 240, on: made.addingTimeInterval(apart), in: store)
+        second.lastUsedAt = day(2026, 12, 9)
+        #expect(try SyncDuplicates.remove(in: store.mainContext) == false)
+        #expect(SavedItem.all(in: store.mainContext).count == 2)
+        #expect(first.lastUsedAt == made)
+
+        savedItem("Hosting", 240, on: day(2026, 12, 10), in: store)
+        #expect(try SyncDuplicates.remove(in: store.mainContext), "a later copy still goes")
+        #expect(SavedItem.all(in: store.mainContext).map(\.createdAt).max() == second.createdAt)
+    }
+
+    @Test func `saved items keep their own of two rates made at the same moment`() throws {
+        let store = try emptyStore()
+        let rates = [1, 2].map { _ in rate("GST", "10", createdOn: day(2026, 12, 1), in: store) }
+        let items = zip(["Hosting", "Logo"], rates).map { savedItem($0, 100, rate: $1, in: store) }
+        #expect(try SyncDuplicates.remove(in: store.mainContext) == false)
+        #expect(items[0].taxRate === rates[0])
+        #expect(items[1].taxRate === rates[1])
+    }
+
+    @Test func `saved items that differ in anything all stay`() throws {
+        let store = try emptyStore()
+        let gst = rate("GST", "10", createdOn: day(2026, 12, 1), in: store)
+        savedItem("Hosting", 240, rate: gst, in: store)
+        savedItem("hosting", 240, rate: gst, in: store)
+        savedItem("Hosting", description: "One year", 240, rate: gst, in: store)
+        savedItem("Hosting", 250, rate: gst, in: store)
+        savedItem("Hosting", 240, .inclusive, rate: gst, in: store)
+        savedItem("Hosting", 240, in: store)
+
+        #expect(try SyncDuplicates.remove(in: store.mainContext) == false)
+        #expect(SavedItem.all(in: store.mainContext).count == 6)
+    }
 }

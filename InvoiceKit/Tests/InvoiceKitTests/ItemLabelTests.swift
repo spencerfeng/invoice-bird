@@ -23,4 +23,10 @@ struct ItemLabelTests {
         #expect(label.title == "Website design, per page ")
         #expect(label.detail == nil)
     }
+
+    @Test func `the key ignores case and the spaces around the title`() {
+        #expect(ItemLabel(name: " Logo Design\n", description: "Two concepts").key == "logo design")
+        #expect(ItemLabel(name: " ", description: " Logo design ").key == "logo design")
+        #expect(ItemLabel(name: "", description: " \n").key.isEmpty)
+    }
 }

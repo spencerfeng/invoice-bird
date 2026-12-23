@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV2 {
+extension SchemaV3 {
     @Model
     final class LineItem {
         /// What was sold, shown above the description. Empty on items made before names (2026-12-23) or left without
@@ -54,4 +54,4 @@ extension SchemaV2 {
     }
 }
 
-typealias LineItem = SchemaV2.LineItem
+typealias LineItem = SchemaV3.LineItem

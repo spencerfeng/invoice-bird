@@ -26,7 +26,7 @@
             defer { try? FileManager.default.removeItem(at: folder) }
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                guard let model = NSManagedObjectModel.makeManagedObjectModel(for: SchemaV2.models) else {
+                guard let model = NSManagedObjectModel.makeManagedObjectModel(for: SchemaV3.models) else {
                     log.error("CloudKit schema: couldn't build the managed object model")
                     return
                 }

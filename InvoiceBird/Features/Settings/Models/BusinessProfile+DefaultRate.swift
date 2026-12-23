@@ -6,4 +6,9 @@ extension BusinessProfile {
     var defaultRateTitle: String {
         defaultTaxRate.map(\.parts.summary) ?? String(localized: "Choose a rate")
     }
+
+    /// The rate a new item starts with: the default, unless it was archived.
+    var liveDefaultRate: TaxRate? {
+        defaultTaxRate.flatMap { $0.isArchived ? nil : $0 }
+    }
 }

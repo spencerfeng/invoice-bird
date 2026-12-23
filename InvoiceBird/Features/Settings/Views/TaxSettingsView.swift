@@ -117,7 +117,7 @@ struct TaxSettingsView: View {
                 .buttonStyle(.plain)
             }
             Footnote(text: String(
-                localized: "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates already used on invoices can be archived but not deleted, so past invoices stay correct." // swiftlint:disable:this line_length
+                localized: "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates used on invoices or saved items can be archived but not deleted, so past invoices stay correct." // swiftlint:disable:this line_length
             ))
         }
     }

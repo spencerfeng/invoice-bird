@@ -21,7 +21,7 @@ struct SettingsView: View {
 
 /// The screens Settings opens.
 private enum SettingsDestination: Hashable {
-    case business, currency, tax, template
+    case business, currency, tax, items, template
 }
 
 private struct SettingsContent: View {
@@ -33,6 +33,7 @@ private struct SettingsContent: View {
     @State private var restoring = PremiumScreenModel(access: .shared)
     /// Read so the next number and the free count follow invoices made or deleted anywhere.
     @Query private var invoices: [Invoice]
+    @Query private var savedItems: [SavedItem]
 
     init(settings: BusinessProfile, context: ModelContext) {
         _model = State(initialValue: SettingsModel(settings: settings, context: context))
@@ -75,6 +76,8 @@ private struct SettingsContent: View {
                 }
             case .tax:
                 TaxSettingsView(settings: model.settings, context: model.context)
+            case .items:
+                ItemsView(settings: model.settings, context: model.context)
             case .template:
                 TemplatePickerView(settings: model.settings, context: model.context)
             }
@@ -147,6 +150,11 @@ private struct SettingsContent: View {
                 CardDivider()
                 NavigationLink(value: SettingsDestination.tax) {
                     SettingsRow(title: "Tax", value: model.tax, showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                CardDivider()
+                NavigationLink(value: SettingsDestination.items) {
+                    SettingsRow(title: "Items", value: savedItems.count.formatted(), showsChevron: true)
                 }
                 .buttonStyle(.plain)
                 CardDivider()

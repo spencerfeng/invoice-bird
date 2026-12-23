@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV2 {
+extension SchemaV3 {
     /// The user's own business and their settings for new invoices. There is one.
     @Model
     final class BusinessProfile {
@@ -48,6 +48,8 @@ extension SchemaV2 {
         var notRegistered: Bool = false
         /// The rate new lines start with. Chosen only in Settings › Tax.
         var defaultTaxRate: TaxRate?
+        /// Settings › Items' switch: items new to an invoice join the saved list when the invoice is saved.
+        var autosavesItems: Bool = true
 
         // MARK: PDF and sending
 
@@ -69,7 +71,7 @@ extension SchemaV2 {
     }
 }
 
-typealias BusinessProfile = SchemaV2.BusinessProfile
+typealias BusinessProfile = SchemaV3.BusinessProfile
 
 enum PaperSize: String, Codable, CaseIterable {
     case a4

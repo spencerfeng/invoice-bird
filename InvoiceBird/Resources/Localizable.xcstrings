@@ -285,6 +285,9 @@
     "Auto trim" : {
 
     },
+    "Autosave new items" : {
+
+    },
     "Back" : {
 
     },
@@ -474,7 +477,10 @@
     "Delete This Rate" : {
 
     },
-    "Deletes this rate. It isn't used on any invoice." : {
+    "Deletes this item from your saved list. Invoices that already use it stay as they are." : {
+
+    },
+    "Deletes this rate. No invoice or saved item uses it." : {
 
     },
     "Description" : {
@@ -682,6 +688,9 @@
     "In %@. Invoices in other currencies aren't included." : {
 
     },
+    "incl. %@" : {
+      "comment" : "A saved item's price includes this tax: GST 10%"
+    },
     "Includes %@" : {
 
     },
@@ -756,6 +765,9 @@
     "It leaves the rate menus. Invoices that use it stay as they are, and you can restore it under Archived." : {
 
     },
+    "It leaves the rate menus. Invoices that use it stay as they are. Saved items that use it take your default rate, or No tax without one, when you add them to an invoice. You can restore it under Archived." : {
+
+    },
     "It replaces anything you set up while waiting. Invoices and clients from both are kept; check the numbers of invoices made while waiting." : {
 
     },
@@ -763,6 +775,9 @@
 
     },
     "Items" : {
+
+    },
+    "Items you add to an invoice are saved here. You can also tap + to add one now." : {
 
     },
     "Keep Waiting" : {
@@ -868,6 +883,12 @@
     "New Invoice for This Client" : {
 
     },
+    "New Item" : {
+
+    },
+    "New items on your invoices are added to this list. Changing an item here never changes past invoices." : {
+
+    },
     "New Rate" : {
 
     },
@@ -908,6 +929,9 @@
 
     },
     "No monthly limit any more." : {
+
+    },
+    "No saved items" : {
 
     },
     "No tax" : {
@@ -1126,6 +1150,9 @@
     "Preview of %@" : {
 
     },
+    "Price includes %@" : {
+      "comment" : "A saved item's checkbox; the tax's name, such as GST"
+    },
     "Prices are" : {
 
     },
@@ -1198,6 +1225,9 @@
     "Save" : {
 
     },
+    "Saved items" : {
+
+    },
     "Saved on this iPhone" : {
 
     },
@@ -1211,6 +1241,9 @@
 
     },
     "Search currencies" : {
+
+    },
+    "Search name or description" : {
 
     },
     "Search name or email" : {
@@ -1337,6 +1370,9 @@
     "Syncing…" : {
 
     },
+    "Tap + to add one." : {
+
+    },
     "Tap + to add one. Archived clients are below." : {
 
     },
@@ -1349,7 +1385,7 @@
     "Tap a client to see their invoices and start a new one. Swipe left to delete or archive; archived clients stay on past invoices." : {
 
     },
-    "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates already used on invoices can be archived but not deleted, so past invoices stay correct." : {
+    "Tap a rate to rename it or change its %. Changes apply to drafts and new invoices; sent invoices keep what they had. Rates used on invoices or saved items can be archived but not deleted, so past invoices stay correct." : {
 
     },
     "Tap to preview the full PDF · %@ · %@" : {
@@ -1497,6 +1533,28 @@
     },
     "Use up to 4 decimals." : {
 
+    },
+    "Used by %lld saved items." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used by %lld saved item."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used by %lld saved items."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Used on %lld invoices. Changing the %% won't affect invoices you've already sent." : {
       "localizations" : {

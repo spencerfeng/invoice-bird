@@ -94,8 +94,38 @@
                 (okafor, 4000), (northwindStudio, 4600), (harbor, 4080),
             ]
             try insertPaidHistory(paidHistory, profile: profile, rate: gstFree)
+            insertSavedItems(gst: gst, gstFree: gstFree)
 
             try context.save()
+        }
+
+        /// One of each kind: tax on top, tax inside, no tax, and one that goes by its description.
+        private func insertSavedItems(gst: TaxRate, gstFree: TaxRate) {
+            let items = [
+                SavedItem(
+                    name: "1 year web hosting",
+                    itemDescription: "Hosting, domain and SSL certificate for 12 months",
+                    unitPrice: 240,
+                    taxRate: gst,
+                    createdAt: days(-6),
+                ),
+                SavedItem(
+                    name: "Brand identity design",
+                    itemDescription: "Logo, palette and type guide",
+                    unitPrice: 1980,
+                    amountsAre: .inclusive,
+                    taxRate: gst,
+                    createdAt: days(-7),
+                ),
+                SavedItem(name: "Council permit fee", unitPrice: 120, taxRate: nil, createdAt: days(-20)),
+                SavedItem(
+                    itemDescription: "Website design, per page",
+                    unitPrice: 150,
+                    taxRate: gstFree,
+                    createdAt: days(-9),
+                ),
+            ]
+            items.forEach(context.insert)
         }
 
         /// The board's invoice: one item with a name, one that goes by its description.
