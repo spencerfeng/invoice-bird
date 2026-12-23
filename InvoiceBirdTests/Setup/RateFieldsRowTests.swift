@@ -8,25 +8,24 @@ struct RateFieldsRowTests {
     /// The narrowest, the usual and the widest iPhone, less the 16 pt margins and the second part's 16 pt inset.
     nonisolated static let widths: [CGFloat] = [327, 354, 392]
     nonisolated static let sizes: [DynamicTypeSize] = [.xSmall, .large, .xxxLarge, .accessibility1, .accessibility5]
-    private static let scale: CGFloat = 3
 
     @Test(arguments: widths, sizes)
     func `the % sign is drawn whole`(width: CGFloat, size: DynamicTypeSize) throws {
         let sign = Text(verbatim: "%").font(.subheadline).foregroundStyle(Theme.secondaryText).padding(8)
-        let whole = try signWidth(in: pixels(of: sign, size))
-        let drawn = try signWidth(in: pixels(of: row(width), size))
+        let whole = try signWidth(in: DrawnView(sign, size: size))
+        let drawn = try signWidth(in: DrawnView(row(width), size: size))
         #expect(whole > 0)
         #expect(abs(drawn - whole) <= 2, "\(drawn) of \(whole) pixels")
     }
 
     @Test(arguments: widths, sizes)
     func `the name has room to be read`(width: CGFloat, size: DynamicTypeSize) throws {
-        let lines = try pixels(of: row(width), size)
-        let field = try #require(UIColor(resource: .field).rgb)
+        let drawn = try DrawnView(row(width), size: size)
+        let field = try RGB(.field)
         // Just inside the first field's top edge, below its rounded corners and above its text.
-        let top = try #require(lines.firstIndex { $0.contains { $0.isNear(field) } }) + Int(4 * Self.scale)
-        let name = lines[top].drop { !$0.isNear(field) }.prefix { $0.isNear(field) }
-        #expect(CGFloat(name.count) / Self.scale >= 100)
+        let top = try #require(drawn.lines.firstIndex { $0.contains { $0.isNear(field) } }) + Int(4 * drawn.scale)
+        let name = drawn.lines[top].drop { !$0.isNear(field) }.prefix { $0.isNear(field) }
+        #expect(CGFloat(name.count) / drawn.scale >= 100)
     }
 
     /// 272 is a 320 pt screen: Display Zoom on the smaller iPhones.
@@ -49,10 +48,10 @@ struct RateFieldsRowTests {
 
     @Test(arguments: widths, sizes)
     func `the remove icon stays inside the row's margin`(width: CGFloat, size: DynamicTypeSize) throws {
-        let danger = try #require(UIColor(resource: .danger).rgb)
-        let lines = try pixels(of: row(width), size)
-        let last = try #require(lines.compactMap { $0.lastIndex { $0.isNear(danger) } }.max())
-        #expect(CGFloat(last) / Self.scale <= width - Theme.rowPadding)
+        let danger = try RGB(.danger)
+        let drawn = try DrawnView(row(width), size: size)
+        let last = try #require(drawn.columns { $0.isNear(danger) }.last)
+        #expect(CGFloat(last) / drawn.scale <= width - Theme.rowPadding)
     }
 
     private func row(_ width: CGFloat) -> some View {
@@ -69,43 +68,11 @@ struct RateFieldsRowTests {
     }
 
     /// The span in pixels of what's drawn in the sign's grey, which nothing else in the row uses.
-    private func signWidth(in lines: [[RGB]]) throws -> Int {
-        let gray = try #require(UIColor(resource: .secondaryText).rgb)
-        let columns = lines.flatMap { line in line.indices.filter { line[$0].isNear(gray) } }
-        guard let first = columns.min(), let last = columns.max() else { return 0 }
+    private func signWidth(in drawn: DrawnView) throws -> Int {
+        let gray = try RGB(.secondaryText)
+        let columns = drawn.columns { $0.isNear(gray) }
+        guard let first = columns.first, let last = columns.last else { return 0 }
         return last - first + 1
-    }
-
-    /// The view drawn in light mode, line by line.
-    private func pixels(of view: some View, _ size: DynamicTypeSize) throws -> [[RGB]] {
-        let renderer = ImageRenderer(
-            content: view
-                .background(.white)
-                .environment(\.dynamicTypeSize, size)
-                .environment(\.colorScheme, .light)
-        )
-        renderer.scale = Self.scale
-        let image = try #require(renderer.cgImage)
-        let sRGB = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
-        try bytes.withUnsafeMutableBytes { buffer in
-            let context = try #require(CGContext(
-                data: buffer.baseAddress,
-                width: image.width,
-                height: image.height,
-                bitsPerComponent: 8,
-                bytesPerRow: image.width * 4,
-                space: sRGB,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue,
-            ))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        }
-        return (0 ..< image.height).map { y in
-            (0 ..< image.width).map { x in
-                let start = (y * image.width + x) * 4
-                return RGB(red: Int(bytes[start]), green: Int(bytes[start + 1]), blue: Int(bytes[start + 2]))
-            }
-        }
     }
 }
 
@@ -142,23 +109,5 @@ private final class RowScreen {
 
     private static func textFields(in view: UIView) -> [UITextField] {
         (view as? UITextField).map { [$0] } ?? view.subviews.flatMap { textFields(in: $0) }
-    }
-}
-
-private struct RGB {
-    let red: Int
-    let green: Int
-    let blue: Int
-
-    func isNear(_ other: RGB) -> Bool {
-        max(abs(red - other.red), abs(green - other.green), abs(blue - other.blue)) <= 6
-    }
-}
-
-private extension UIColor {
-    /// The colour in light mode.
-    var rgb: RGB? {
-        guard let value = Int(hex(in: .light).dropFirst(), radix: 16) else { return nil }
-        return RGB(red: value >> 16, green: value >> 8 & 0xFF, blue: value & 0xFF)
     }
 }

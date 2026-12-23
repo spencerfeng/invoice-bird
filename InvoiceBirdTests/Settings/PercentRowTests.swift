@@ -23,30 +23,8 @@ struct PercentRowTests {
 
     /// The width in pixels of the last thing drawn on the row's right: columns with ink, up to the first clear one.
     private func lastInkWidth(_ view: some View, _ size: DynamicTypeSize) throws -> Int {
-        let renderer = ImageRenderer(
-            content: view
-                .background(.white)
-                .environment(\.dynamicTypeSize, size)
-                .environment(\.colorScheme, .light)
-        )
-        renderer.scale = 3
-        let image = try #require(renderer.cgImage)
-        var gray = [UInt8](repeating: 255, count: image.width * image.height)
-        try gray.withUnsafeMutableBytes { buffer in
-            let context = try #require(CGContext(
-                data: buffer.baseAddress,
-                width: image.width,
-                height: image.height,
-                bitsPerComponent: 8,
-                bytesPerRow: image.width,
-                space: CGColorSpaceCreateDeviceGray(),
-                bitmapInfo: CGImageAlphaInfo.none.rawValue,
-            ))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        }
-        let hasInk = (0 ..< image.width).map { column in
-            (0 ..< image.height).contains { gray[$0 * image.width + column] < 245 }
-        }
-        return hasInk.reversed().drop { !$0 }.prefix { $0 }.count
+        let ink = try DrawnView(view, size: size).columns { !$0.isNear(.white, within: 10) }
+        guard let last = ink.last else { return 0 }
+        return ink.reversed().enumerated().prefix { last - $0.offset == $0.element }.count
     }
 }
