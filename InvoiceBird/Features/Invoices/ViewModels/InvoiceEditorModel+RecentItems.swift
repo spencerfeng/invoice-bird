@@ -6,6 +6,7 @@ extension InvoiceEditorModel {
     /// An Add Item chip: an earlier line, with the Amounts are and tax its price was charged under.
     struct RecentItem: Identifiable {
         let id = UUID()
+        let name: String
         let description: String
         let unitPrice: Decimal
         let amountsAre: AmountsAre
@@ -18,13 +19,20 @@ extension InvoiceEditorModel {
             pickedRate.unlessGone
         }
 
+        /// The chip's words: the name, or the description without one.
+        var title: String {
+            ItemLabel(name: name, description: description).title
+        }
+
         init(
+            name: String = "",
             description: String,
             unitPrice: Decimal,
             amountsAre: AmountsAre = .exclusive,
             taxParts: TaxRateParts?,
             taxRate: TaxRate?,
         ) {
+            self.name = name
             self.description = description
             self.unitPrice = unitPrice
             self.amountsAre = amountsAre
@@ -48,7 +56,8 @@ extension InvoiceEditorModel {
         }
     }
 
-    /// The Add Item sheet's chips: the latest line for each description on earlier invoices, newest first.
+    /// The Add Item sheet's chips: the latest line for each name (or description without one) on earlier invoices,
+    /// newest first.
     func recentItems(limit: Int = 3) -> [RecentItem] {
         // In each invoice's own line order, so lines from one invoice come out as they were arranged.
         let items = (try? context.fetch(FetchDescriptor<LineItem>(sortBy: [SortDescriptor(\.sortIndex)]))) ?? []
@@ -57,12 +66,13 @@ extension InvoiceEditorModel {
             guard let owner = item.invoice else { return false }
             return owner !== invoice && owner.voidedAt == nil
         }
-        return RecentItems.pick(earlier, limit: limit, description: \.itemDescription) {
+        return RecentItems.pick(earlier, limit: limit, label: \.label) {
             $0.invoice?.updatedAt ?? .distantPast
         }
         .map { item in
             let mode = item.invoice?.amountsAre ?? amountsAre
             return RecentItem(
+                name: item.name,
                 description: item.itemDescription,
                 unitPrice: item.unitPrice,
                 amountsAre: mode,

@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV1 {
+extension SchemaV2 {
     /// The user's own business and their settings for new invoices. There is one.
     @Model
     final class BusinessProfile {
@@ -69,7 +69,7 @@ extension SchemaV1 {
     }
 }
 
-typealias BusinessProfile = SchemaV1.BusinessProfile
+typealias BusinessProfile = SchemaV2.BusinessProfile
 
 enum PaperSize: String, Codable, CaseIterable {
     case a4

@@ -1,8 +1,8 @@
 import InvoiceKit
 import SwiftUI
 
-/// The item sheet (board ItemEdit, QuickBooks' wording, ✕ / ✓): recent items, description, quantity, rate (the price of
-/// one) and tax, with amounts as you type. Editing adds a delete button.
+/// The item sheet (board ItemEdit, QuickBooks' wording, ✕ / ✓): recent items, name, description, quantity, rate
+/// (the price of one) and tax, with amounts as you type. Editing adds a delete button.
 struct ItemEditView: View {
     @State private var model: ItemEditModel
     @State private var managingRates = false
@@ -42,21 +42,7 @@ struct ItemEditView: View {
                     if !recent.isEmpty {
                         RecentItemChips(items: recent) { model.use($0) }
                     }
-                    TextField(
-                        "Description",
-                        text: $model.description,
-                        prompt: Text("Description (shown on the invoice)"),
-                        axis: .vertical,
-                    )
-                    .lineLimit(2 ... 6)
-                    .accessibilityLabel(Text("Description"))
-                    .font(.subheadline)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, Theme.rowPadding)
-                    .background(Theme.card, in: .rect(cornerRadius: Theme.cardCornerRadius))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Theme.cardCornerRadius).strokeBorder(Theme.line, lineWidth: 1)
-                    }
+                    label
                     numbers
                     if model.showsTaxRates {
                         rates
@@ -103,6 +89,31 @@ struct ItemEditView: View {
             if old == .price {
                 model.leftPrice()
             }
+        }
+    }
+
+    /// Either one is enough: an item without a name goes by its description.
+    private var label: some View {
+        Card {
+            TextField("Name", text: $model.name, prompt: Text("Name"))
+                .accessibilityLabel(Text("Name"))
+                .font(.subheadline)
+                .fontWeight(model.name.isEmpty ? .regular : .semibold)
+                .padding(.vertical, 12)
+                .padding(.horizontal, Theme.rowPadding)
+                .frame(minHeight: 46)
+            CardDivider()
+            TextField(
+                "Description",
+                text: $model.description,
+                prompt: Text("Description (optional)"),
+                axis: .vertical,
+            )
+            .lineLimit(2 ... 6)
+            .accessibilityLabel(Text("Description"))
+            .font(.subheadline)
+            .padding(.vertical, 12)
+            .padding(.horizontal, Theme.rowPadding)
         }
     }
 
@@ -258,7 +269,7 @@ struct ItemEditView: View {
     }
 }
 
-/// Recent items as chips above the description: tap one to fill in the sheet.
+/// Recent items as chips above the name: tap one to fill in the sheet.
 private struct RecentItemChips: View {
     let items: [InvoiceEditorModel.RecentItem]
     let onPick: (InvoiceEditorModel.RecentItem) -> Void
@@ -268,7 +279,7 @@ private struct RecentItemChips: View {
             HStack(spacing: 8) {
                 ForEach(items) { item in
                     Button { onPick(item) } label: {
-                        Text(verbatim: item.description)
+                        Text(verbatim: item.title)
                             .font(.footnote.weight(.medium))
                             .lineLimit(1)
                             .padding(.horizontal, 12)

@@ -2,11 +2,12 @@ import Foundation
 import InvoiceKit
 import Observation
 
-/// The item sheet (board ItemEdit, ✕ / ✓): description, quantity, rate and tax, with amounts worked out as you type.
-/// The invoice changes only on ✓.
+/// The item sheet (board ItemEdit, ✕ / ✓): name, description, quantity, rate and tax, with amounts worked out as you
+/// type. The invoice changes only on ✓.
 @Observable
 @MainActor
 final class ItemEditModel {
+    var name = ""
     var description = ""
     var quantity = "1" {
         didSet { updateConvertedPrice() }
@@ -64,6 +65,7 @@ final class ItemEditModel {
         pickedRate = defaultRate
         ownRate = defaultRate
         guard let line else { return }
+        name = line.name
         description = line.description
         quantity = Self.text(line.quantity, locale: locale)
         unitPrice = Self.text(line.unitPrice, locale: locale)
@@ -282,11 +284,12 @@ final class ItemEditModel {
         }
     }
 
-    /// A recent-item chip fills in its description, tax and price, quantity back to one. If its rate is archived, the
-    /// sheet's own is used. The price is converted from its own invoice's Amounts are (and tax, when that differs).
+    /// A recent-item chip fills in its name, description, tax and price, quantity back to one. If its rate is archived,
+    /// the sheet's own is used. The price is converted from its own invoice's Amounts are (and tax, when that differs).
     func use(_ recent: InvoiceEditorModel.RecentItem) {
         // The last price's, which the quantity and tax set here must not bring back.
         typedPrice = nil
+        name = recent.name
         description = recent.description
         quantity = Self.text(1, locale: locale)
         let isAvailable = recent.taxRate == nil || rates.contains { $0 === recent.taxRate }
@@ -307,6 +310,7 @@ final class ItemEditModel {
         guard let line = validation.line else { return nil }
         var edited = InvoiceEditorModel.Line(
             id: lineID ?? UUID(),
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             description: description.trimmingCharacters(in: .whitespacesAndNewlines),
             quantity: line.quantity,
             unitPrice: line.unitPrice.amount,
@@ -319,7 +323,7 @@ final class ItemEditModel {
     }
 
     private var validation: LineItemInput.Validation {
-        LineItemInput(description: description, quantity: quantity, unitPrice: unitPrice)
+        LineItemInput(name: name, description: description, quantity: quantity, unitPrice: unitPrice)
             .validated(currency: currency, locale: locale)
     }
 }

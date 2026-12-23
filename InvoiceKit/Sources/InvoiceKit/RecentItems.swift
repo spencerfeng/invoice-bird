@@ -2,12 +2,12 @@ import Foundation
 
 /// The Add Item sheet's chips (board ItemEdit): recent lines to fill in again, with no saved-items catalog.
 public enum RecentItems {
-    /// The latest line per description (ignoring case and spaces), newest first, at most `limit`. Blank descriptions
-    /// skipped; ties keep order.
+    /// The latest line per name, or per description without one (ignoring case and spaces), newest first, at most
+    /// `limit`. Lines with neither are skipped; ties keep order.
     public static func pick<Line>(
         _ lines: [Line],
         limit: Int,
-        description: (Line) -> String,
+        label: (Line) -> ItemLabel,
         usedAt: (Line) -> Date,
     ) -> [Line] {
         var seen = Set<String>()
@@ -18,7 +18,7 @@ public enum RecentItems {
             return left == right ? lhs.offset < rhs.offset : left > right
         }
         for line in newestFirst.map(\.element) {
-            let key = description(line).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let key = label(line).title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             guard !key.isEmpty, seen.insert(key).inserted else { continue }
             picked.append(line)
             if picked.count == limit {

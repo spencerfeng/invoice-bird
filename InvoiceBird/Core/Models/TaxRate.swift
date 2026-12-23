@@ -2,7 +2,7 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV1 {
+extension SchemaV2 {
     /// One of the user's own tax rates. The app never supplies or suggests a rate.
     @Model
     final class TaxRate {
@@ -35,7 +35,7 @@ extension SchemaV1 {
     }
 }
 
-typealias TaxRate = SchemaV1.TaxRate
+typealias TaxRate = SchemaV2.TaxRate
 
 extension TaxRate {
     /// Deleted, saved or not (or never inserted). Reading anything else on it then can crash, so unsaved picks check

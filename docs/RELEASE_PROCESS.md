@@ -5,6 +5,9 @@ How a version goes from "ready to start QA" to "on the App Store," using Xcode C
 ## TL;DR
 
 ```bash
+# 0. If a stored SwiftData model changed since the last deploy, deploy the CloudKit schema first
+#    (see "Before you cut the branch" below)
+
 # 1. Cut a release branch from main
 git checkout -b release/1.0.0 main
 git push origin release/1.0.0
@@ -88,6 +91,25 @@ The App Store Connect record for Invoice Bird (`com.spencerfeng.invoicebird`) ha
    - Post-Action: notify release managers
 
 ## Releasing a version, step by step
+
+### Before you cut the branch: deploy CloudKit schema changes
+
+Only needed when a stored SwiftData model has changed since the last deploy. TestFlight and App Store builds use CloudKit's Production environment, which rejects fields it doesn't have, so a record using a new one fails to sync. Pushing the release branch starts the first TestFlight build, so deploy before that. If a fix on the release branch changes a model, deploy again before pushing it.
+
+1. Launch a Debug build once with `-InitializeCloudKitSchema YES` on an iPhone signed in to iCloud (see "Running on a device" in `AGENTS.md`). Keep it open until the log (category `CloudKitSchema`, in Xcode or the Console app) says the schema is initialized. This writes every field to the Development environment, even ones no record uses yet.
+2. Check that the new fields are in Development. `cktool` needs a CloudKit management token, saved once with `xcrun cktool save-token --type management`:
+
+   ```bash
+   xcrun cktool export-schema --team-id 6XHT3APZP2 --container-id iCloud.com.spencerfeng.invoicebird \
+     --environment development --output-file /tmp/development.ckdb
+   ```
+
+3. In the [CloudKit Console](https://icloud.developer.apple.com/), deploy the schema changes from Development to Production. Read the list first: deployed fields and record types can't be removed.
+4. Export again with `--environment production --output-file /tmp/production.ckdb`, then compare. No output means they match:
+
+   ```bash
+   diff /tmp/development.ckdb /tmp/production.ckdb
+   ```
 
 ### 1. Cut the release branch
 

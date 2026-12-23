@@ -4,7 +4,7 @@ import SwiftData
 /// The app's SwiftData container. Free and Premium share one schema and store file; sync only mirrors it to private
 /// iCloud, so switching never moves or loses data.
 enum AppModelContainer {
-    static let schema = Schema(versionedSchema: SchemaV1.self)
+    static let schema = Schema(versionedSchema: SchemaV2.self)
     static let cloudKitContainerID = "iCloud.com.spencerfeng.invoicebird"
 
     /// The on-device store, the same file whether or not it syncs.

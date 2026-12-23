@@ -31,7 +31,8 @@
         let calendar: Calendar
 
         struct Line {
-            let text: String
+            var name = ""
+            var text = ""
             let quantity: Decimal
             let price: Decimal
             let rate: TaxRate
@@ -47,25 +48,14 @@
             let okafor = client("Okafor Legal", "office@okafor.example")
             let brightPath = client("Bright Path Co.", "finance@brightpath.example")
 
-            let northwind = invoice(
-                "INV-0042",
-                for: northwindStudio,
-                issued: -6,
-                due: 8,
-                lines: [
-                    Line(text: "Brand identity design", quantity: 1, price: 1800, rate: gst),
-                    Line(text: "Website design, per page", quantity: 4, price: 150, rate: gstFree),
-                ],
-            )
-            northwind.amountsAre = .exclusive
-            try northwind.markSent(at: days(-6), settings: profile)
+            try insertBoardInvoice(for: northwindStudio, profile: profile, gst: gst, gstFree: gstFree)
 
             let overdue = invoice(
                 "INV-0041",
                 for: harbor,
                 issued: -23,
                 due: -9,
-                lines: [Line(text: "Menu design", quantity: 1, price: 1200, rate: gst)],
+                lines: [Line(name: "Menu design", quantity: 1, price: 1200, rate: gst)],
             )
             try overdue.markSent(at: days(-23), settings: profile)
 
@@ -106,6 +96,33 @@
             try insertPaidHistory(paidHistory, profile: profile, rate: gstFree)
 
             try context.save()
+        }
+
+        /// The board's invoice: one item with a name, one that goes by its description.
+        private func insertBoardInvoice(
+            for northwindStudio: Client,
+            profile: BusinessProfile,
+            gst: TaxRate,
+            gstFree: TaxRate,
+        ) throws {
+            let northwind = invoice(
+                "INV-0042",
+                for: northwindStudio,
+                issued: -6,
+                due: 8,
+                lines: [
+                    Line(
+                        name: "Brand identity design",
+                        text: "Logo, palette and type guide",
+                        quantity: 1,
+                        price: 1800,
+                        rate: gst,
+                    ),
+                    Line(text: "Website design, per page", quantity: 4, price: 150, rate: gstFree),
+                ],
+            )
+            northwind.amountsAre = .exclusive
+            try northwind.markSent(at: days(-6), settings: profile)
         }
 
         /// A cancelled poster: void, so it counts in no total.
@@ -202,6 +219,7 @@
             invoice.client = client
             for line in lines {
                 invoice.addLine(LineItem(
+                    name: line.name,
                     itemDescription: line.text,
                     quantity: line.quantity,
                     unitPrice: line.price,

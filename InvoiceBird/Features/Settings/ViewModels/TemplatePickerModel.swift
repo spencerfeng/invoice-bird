@@ -112,7 +112,8 @@ final class TemplatePickerModel {
         invoice.amountsAre = rate == nil ? .noTax : settings.defaultAmountsAre
         invoice.client = Client(name: String(localized: "Northwind Studio"))
         invoice.addLine(LineItem(
-            itemDescription: String(localized: "Brand identity design"),
+            name: String(localized: "Brand identity design"),
+            itemDescription: String(localized: "Logo, palette and type guide"),
             quantity: 1,
             unitPrice: 1800,
             taxRate: rate,

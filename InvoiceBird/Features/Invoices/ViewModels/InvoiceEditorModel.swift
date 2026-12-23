@@ -12,6 +12,8 @@ final class InvoiceEditorModel {
     /// One line as edited here; it becomes a `LineItem` only on save.
     struct Line: Identifiable, Equatable {
         var id = UUID()
+        /// Empty on an item without one.
+        var name: String
         var description: String
         var quantity: Decimal
         var unitPrice: Decimal
@@ -37,8 +39,21 @@ final class InvoiceEditorModel {
             keepsSentTax ? sentTax?.parts : taxRate?.parts
         }
 
-        init(id: UUID = UUID(), description: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
+        /// The name and description as they're shown.
+        var label: ItemLabel {
+            ItemLabel(name: name, description: description)
+        }
+
+        init(
+            id: UUID = UUID(),
+            name: String = "",
+            description: String,
+            quantity: Decimal,
+            unitPrice: Decimal,
+            taxRate: TaxRate?,
+        ) {
             self.id = id
+            self.name = name
             self.description = description
             self.quantity = quantity
             self.unitPrice = unitPrice
@@ -48,6 +63,7 @@ final class InvoiceEditorModel {
         /// A stored line, to edit or to start a new one from.
         init(item: LineItem) {
             self.init(
+                name: item.name,
                 description: item.itemDescription,
                 quantity: item.quantity,
                 unitPrice: item.unitPrice,
@@ -69,8 +85,8 @@ final class InvoiceEditorModel {
 
         /// Same values, and the very same rate. Not `typedPrice`, which is never saved.
         static func == (lhs: Line, rhs: Line) -> Bool {
-            lhs.id == rhs.id && lhs.description == rhs.description && lhs.quantity == rhs.quantity
-                && lhs.unitPrice == rhs.unitPrice && lhs.taxRate === rhs.taxRate
+            lhs.id == rhs.id && lhs.name == rhs.name && lhs.description == rhs.description
+                && lhs.quantity == rhs.quantity && lhs.unitPrice == rhs.unitPrice && lhs.taxRate === rhs.taxRate
                 && lhs.keepsSentTax == rhs.keepsSentTax
         }
     }
@@ -240,6 +256,7 @@ final class InvoiceEditorModel {
         invoice.items = []
         for line in lines {
             let item = LineItem(
+                name: line.name,
                 itemDescription: line.description,
                 quantity: line.quantity,
                 unitPrice: line.unitPrice,

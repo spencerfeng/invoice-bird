@@ -35,6 +35,32 @@ struct PDFTemplateSnapshotTests {
         try PDFSnapshot.expectMatch(document, named: "\(template.id)-\(logo.rawValue)")
     }
 
+    @Test(arguments: InvoiceTemplate.allCases)
+    func `each template prints a name above its description, beside items with only one of them`(
+        template: InvoiceTemplate
+    ) throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        invoice.sortedItems[0].name = "Brand identity design"
+        invoice.sortedItems[0].itemDescription = "Logo, palette and type guide, with two rounds of changes, for print"
+        invoice.addLine(LineItem(
+            name: "Extra revisions",
+            itemDescription: "",
+            quantity: 1,
+            unitPrice: 95,
+            taxRate: nil,
+        ))
+        profile.accentColor = "#0F766E"
+        let document = try InvoiceDocument(
+            invoice: invoice,
+            settings: profile,
+            calendar: sydney,
+            locale: fixtures.australia,
+            look: InvoiceLook(template: template, accentColor: "#0F766E"),
+        )
+        try PDFSnapshot.expectMatch(document, named: "\(template.id)-item-names")
+    }
+
     @Test func `a very light accent is darkened enough to read`() throws {
         let store = try emptyStore()
         let (invoice, profile) = fixtures.boardInvoice(in: store)

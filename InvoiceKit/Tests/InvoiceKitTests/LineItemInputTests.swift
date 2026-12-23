@@ -7,10 +7,11 @@ struct LineItemInputTests {
 
     private func check(
         _ description: String = "Revisions",
+        name: String = "",
         quantity: String = "3",
         price: String = "95",
     ) -> LineItemInput.Validation {
-        LineItemInput(description: description, quantity: quantity, unitPrice: price)
+        LineItemInput(name: name, description: description, quantity: quantity, unitPrice: price)
             .validated(currency: aud("0").currency, locale: australia)
     }
 
@@ -23,7 +24,7 @@ struct LineItemInputTests {
     @Test func `empty fields are unfinished, not errors`() {
         let blank = check("  ", quantity: "", price: "")
         #expect(blank.line == nil)
-        #expect(blank.descriptionMissing)
+        #expect(blank.labelMissing)
         #expect(blank.quantityProblem == nil)
         #expect(blank.priceProblem == nil)
     }
@@ -54,6 +55,19 @@ struct LineItemInputTests {
     @Test func `quantities can be fractional and prices free`() {
         #expect(check(quantity: "1.5", price: "0").line?.quantity == Decimal(string: "1.5"))
         #expect(check(price: "0.1250").line?.unitPrice == aud("0.125"))
+    }
+
+    @Test(arguments: [("Logo design", ""), ("", "Two concepts"), ("Logo design", "Two concepts")])
+    func `a name or a description is enough`(name: String, description: String) {
+        let checked = check(description, name: name)
+        #expect(!checked.labelMissing)
+        #expect(checked.line != nil)
+    }
+
+    @Test func `a blank name and a blank description are not enough`() {
+        let checked = check(" \n", name: "  ")
+        #expect(checked.labelMissing)
+        #expect(checked.line == nil)
     }
 
     @Test func `the numbers are there before the description, for the live amounts`() {

@@ -17,7 +17,7 @@ struct InvoiceDocument {
     }
 
     struct Line {
-        let description: String
+        let label: ItemLabel
         let quantity: String
         let rate: String
         /// The line's rate name for the tax column, or that it has no tax; empty on an invoice with no tax.
@@ -95,7 +95,7 @@ struct InvoiceDocument {
         taxColumn = hasTax ? country.taxWord : nil
         lines = invoice.sortedItems.map { item in
             Line(
-                description: item.itemDescription,
+                label: item.label,
                 quantity: item.quantity.formatted(.number.locale(locale)),
                 rate: Money(item.unitPrice, currency: totals.currency).priceTextBesideCode(locale: locale),
                 tax: hasTax ? item.taxParts?.displayName ?? String(localized: "No tax") : "",

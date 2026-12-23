@@ -273,12 +273,18 @@ private extension InvoiceEditorView {
         return Button { editingItem = .edit(line) } label: {
             HStack(alignment: .top, spacing: Theme.rowSpacing) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: line.description)
+                    Text(verbatim: line.label.title)
                         .font(.subheadline.weight(.medium))
+                    if let detail = line.label.detail {
+                        Text(verbatim: detail)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.secondaryText)
+                    }
                     Text(verbatim: model.caption(for: line))
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                 }
+                .multilineTextAlignment(.leading)
                 Spacer()
                 Text(verbatim: model.amountText(for: line))
                     .font(.subheadline.weight(.semibold))

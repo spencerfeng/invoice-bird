@@ -156,7 +156,8 @@ struct TemplatePickerModelTests {
         #expect(document.business.name == "Feng Design Studio")
         #expect(document.title == "TAX INVOICE")
         #expect(document.billTo.name == "Northwind Studio")
-        #expect(document.lines.map(\.description) == ["Brand identity design", "Website design, per page"])
+        #expect(document.lines.map(\.label.title) == ["Brand identity design", "Website design, per page"])
+        #expect(document.lines.map(\.label.hasName) == [true, false], "shows an item with a name and one without")
         #expect(document.total == "$2,400.00", "no default rate, so no tax: the preview never suggests one")
         #expect(try store.mainContext.fetch(FetchDescriptor<Invoice>()).isEmpty, "the sample is never saved")
 

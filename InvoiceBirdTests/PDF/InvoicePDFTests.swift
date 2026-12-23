@@ -118,6 +118,59 @@ struct InvoicePDFTests {
         #expect(text(pdf, page: 1).contains("Page 2 of 2"))
     }
 
+    @Test func `a name prints above its description, and an item without one just prints its description`() throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        invoice.sortedItems[0].name = "Logo design"
+        invoice.addLine(LineItem(name: "Revisions", itemDescription: "", quantity: 1, unitPrice: 10, taxRate: nil))
+        let page = try text(pdf(invoice, profile))
+
+        let inOrder = [
+            "DESCRIPTION", "Logo design", "Brand identity design", "Website design, per page", "Revisions", "Subtotal",
+        ]
+        var cursor = page.startIndex
+        for words in inOrder {
+            let found = page.range(of: words, range: cursor ..< page.endIndex)
+            #expect(found != nil, "\(words) missing or out of order")
+            cursor = found?.upperBound ?? cursor
+        }
+    }
+
+    @Test(arguments: InvoiceTemplate.allCases)
+    func `items with a name and a long description break across pages with none lost`(template: InvoiceTemplate) throws {
+        let store = try emptyStore()
+        let (invoice, profile) = fixtures.boardInvoice(in: store)
+        for number in 1 ... 20 {
+            invoice.addLine(LineItem(
+                name: "Item \(number).",
+                itemDescription: "First line of \(number)\nSecond line\nEnd of \(number).",
+                quantity: 1,
+                unitPrice: 10,
+                taxRate: nil,
+            ))
+        }
+        let document = try InvoiceDocument(
+            invoice: invoice,
+            settings: profile,
+            calendar: sydney,
+            locale: fixtures.australia,
+            look: InvoiceLook(template: template, accentColor: nil),
+        )
+        let pdf = try #require(PDFDocument(data: InvoicePDF.render(document)))
+        let pages = (0 ..< pdf.pageCount).map { text(pdf, page: $0) }
+
+        #expect(pages.count == 3)
+        for number in 1 ... 20 {
+            let home = pages.filter { $0.contains("Item \(number).") }
+            #expect(home.count == 1)
+            #expect(home.first?.contains("End of \(number).") == true, "item \(number) is split or cut off")
+        }
+        #expect(pages.last?.contains("Total AUD $2,780.00") == true)
+        for (index, page) in pages.enumerated() {
+            #expect(page.contains("Page \(index + 1) of \(pages.count)"), "pushed off the page by the rows")
+        }
+    }
+
     @Test func `a US business prints on Letter, and a void invoice is stamped`() throws {
         let store = try emptyStore()
         let (invoice, profile) = fixtures.boardInvoice(in: store)

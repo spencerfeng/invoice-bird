@@ -115,8 +115,7 @@ struct LinesTable: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LineColumns(document: document, cells: [
-                String(localized: "Description"),
+            LineColumns(document: document, numbers: [
                 String(localized: "Qty"),
                 String(localized: "Rate"),
                 document.taxColumn ?? "",
@@ -124,14 +123,16 @@ struct LinesTable: View {
                     localized: "Amount \(document.currencyCode)",
                     comment: "The lines' amount column; %@ is the invoice's currency code, such as AUD.",
                 ),
-            ].map { $0.uppercased() })
-                .font(PDFStyle.font(8, .semibold))
-                .tracking(0.64)
-                .foregroundStyle(PDFStyle.grey)
-                .padding(.vertical, 8)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(document.template.ruleColor(document.accent)).frame(height: 1.5)
-                }
+            ].map { $0.uppercased() }) {
+                Text(verbatim: String(localized: "Description").uppercased())
+            }
+            .font(PDFStyle.font(8, .semibold))
+            .tracking(0.64)
+            .foregroundStyle(PDFStyle.grey)
+            .padding(.vertical, 8)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(document.template.ruleColor(document.accent)).frame(height: 1.5)
+            }
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                 LineRow(document: document, line: line)
             }
@@ -145,33 +146,45 @@ struct LineRow: View {
     let line: InvoiceDocument.Line
 
     var body: some View {
-        LineColumns(document: document, cells: [line.description, line.quantity, line.rate, line.tax, line.amount])
-            .padding(.vertical, 9)
-            .overlay(alignment: .bottom) { Rectangle().fill(PDFStyle.rule).frame(height: 1) }
+        LineColumns(document: document, numbers: [line.quantity, line.rate, line.tax, line.amount]) {
+            VStack(alignment: .leading, spacing: 2) {
+                // Regular without a name, so invoices made before names print as they always have.
+                Text(verbatim: line.label.title).fontWeight(line.label.hasName ? .semibold : .regular)
+                if let detail = line.label.detail {
+                    Text(verbatim: detail).foregroundStyle(PDFStyle.softText)
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .overlay(alignment: .bottom) { Rectangle().fill(PDFStyle.rule).frame(height: 1) }
     }
 }
 
 /// A table row's cells at the board's proportions (5 : 0.8 : 1.4 : 1.1 : 1.4, 8 pt apart), numbers right; no tax column
 /// without tax.
-struct LineColumns: View {
+struct LineColumns<Description: View>: View {
     let document: InvoiceDocument
-    /// Description, quantity, rate, tax, amount.
-    let cells: [String]
+    /// Quantity, rate, tax, amount.
+    let numbers: [String]
+    @ViewBuilder let description: Description
 
     var body: some View {
         let hasTax = document.taxColumn != nil
-        let shares: [CGFloat] = hasTax ? [5, 0.8, 1.4, 1.1, 1.4] : [5, 0.8, 1.4, 1.4]
-        let shown = hasTax ? cells : [cells[0], cells[1], cells[2], cells[4]]
-        let width = document.paperSize.points.width - 2 * PDFStyle.margin - 8 * CGFloat(shares.count - 1)
+        let descriptionShare: CGFloat = 5
+        let shares: [CGFloat] = hasTax ? [0.8, 1.4, 1.1, 1.4] : [0.8, 1.4, 1.4]
+        let shown = hasTax ? numbers : [numbers[0], numbers[1], numbers[3]]
+        let width = document.paperSize.points.width - 2 * PDFStyle.margin - 8 * CGFloat(shares.count)
+        let unit = width / shares.reduce(descriptionShare, +)
         HStack(alignment: .top, spacing: 8) {
-            ForEach(Array(shown.enumerated()), id: \.offset) { index, cell in
-                Text(verbatim: cell)
-                    .multilineTextAlignment(index == 0 ? .leading : .trailing)
+            description
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: unit * descriptionShare, alignment: .leading)
+            ForEach(Array(shown.enumerated()), id: \.offset) { index, number in
+                Text(verbatim: number)
+                    .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(
-                        width: width * shares[index] / shares.reduce(0, +),
-                        alignment: index == 0 ? .leading : .trailing,
-                    )
+                    .frame(width: unit * shares[index], alignment: .trailing)
             }
         }
     }

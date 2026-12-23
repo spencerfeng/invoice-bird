@@ -4,11 +4,13 @@ import Foundation
 /// unfinished, never errors; anything typed must make sense. Problems come back as kinds, so the app supplies the
 /// words.
 public struct LineItemInput: Hashable, Sendable {
+    public var name: String
     public var description: String
     public var quantity: String
     public var unitPrice: String
 
-    public init(description: String, quantity: String, unitPrice: String) {
+    public init(name: String, description: String, quantity: String, unitPrice: String) {
+        self.name = name
         self.description = description
         self.quantity = quantity
         self.unitPrice = unitPrice
@@ -34,15 +36,16 @@ public struct LineItemInput: Hashable, Sendable {
     }
 
     public struct Validation: Hashable, Sendable {
-        public let descriptionMissing: Bool
+        /// Neither a name nor a description; either one is enough.
+        public let labelMissing: Bool
         public let quantityProblem: QuantityProblem?
         public let priceProblem: PriceProblem?
-        /// The quantity and price once they're filled in and right, description or not: for live amounts.
+        /// The quantity and price once they're filled in and right, named or not: for live amounts.
         public let numbers: Line?
 
-        /// The finished line: the numbers, once there's a description too.
+        /// The finished line: the numbers, once there's a name or a description too.
         public var line: Line? {
-            descriptionMissing ? nil : numbers
+            labelMissing ? nil : numbers
         }
     }
 
@@ -63,7 +66,6 @@ public struct LineItemInput: Hashable, Sendable {
             }
             return decimals > Self.maxPriceDecimals ? .tooManyDecimals : nil
         }
-        let descriptionMissing = description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let quantityProblem: QuantityProblem? = quantityCheck.unparsable ? .notANumber : quantityCheck.problem
         let priceProblem: PriceProblem? = priceCheck.unparsable ? .notANumber : priceCheck.problem
         var numbers: Line?
@@ -74,7 +76,7 @@ public struct LineItemInput: Hashable, Sendable {
             numbers = Line(quantity: quantity, unitPrice: Money(price, currency: currency))
         }
         return Validation(
-            descriptionMissing: descriptionMissing,
+            labelMissing: name.isBlank && description.isBlank,
             quantityProblem: quantityProblem,
             priceProblem: priceProblem,
             numbers: numbers,

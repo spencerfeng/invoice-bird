@@ -2,10 +2,13 @@ import Foundation
 import InvoiceKit
 import SwiftData
 
-extension SchemaV1 {
+extension SchemaV2 {
     @Model
     final class LineItem {
-        /// What was sold. Not `description`, which SwiftData models can't use.
+        /// What was sold, shown above the description. Empty on items made before names (2026-12-23) or left without
+        /// one: those go by their description (``label``).
+        var name: String = ""
+        /// Not `description`, which SwiftData models can't use.
         var itemDescription: String = ""
         var quantity: Decimal = 1
         var unitPrice: Decimal = 0
@@ -18,11 +21,17 @@ extension SchemaV1 {
         /// change a sent invoice. Ignored on drafts.
         var frozenTaxParts: TaxRateParts?
 
-        init(itemDescription: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
+        init(name: String = "", itemDescription: String, quantity: Decimal, unitPrice: Decimal, taxRate: TaxRate?) {
+            self.name = name
             self.itemDescription = itemDescription
             self.quantity = quantity
             self.unitPrice = unitPrice
             self.taxRate = taxRate
+        }
+
+        /// The name and description as they're shown.
+        var label: ItemLabel {
+            ItemLabel(name: name, description: itemDescription)
         }
 
         /// The parts used for totals and the PDF: the frozen copy once sent (nil is no tax), otherwise the rate now.
@@ -45,4 +54,4 @@ extension SchemaV1 {
     }
 }
 
-typealias LineItem = SchemaV1.LineItem
+typealias LineItem = SchemaV2.LineItem
