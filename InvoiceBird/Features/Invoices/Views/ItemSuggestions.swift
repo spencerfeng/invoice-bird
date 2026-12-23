@@ -19,9 +19,15 @@ struct ItemSuggestions: View {
                 Button { onPick(suggestion.item) } label: { row(suggestion) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: suggestion.spokenLabel))
+                    // Drawn over the row, so the lines take no height from the six that fit.
+                    .overlay(alignment: .top) {
+                        if suggestion.id != suggestions.first?.id {
+                            CardDivider()
+                        }
+                    }
             }
         }
-        .background(Theme.accent.opacity(0.06), in: .rect)
+        .background(Theme.background, in: .rect)
     }
 
     private func row(_ suggestion: ItemEditModel.Suggestion) -> some View {
@@ -51,6 +57,7 @@ struct ItemSuggestions: View {
 
     private func price(_ suggestion: ItemEditModel.Suggestion) -> some View {
         Text(verbatim: suggestion.price)
+            .fontWeight(.regular)
             .fontDesign(.rounded)
             .monospacedDigit()
     }
