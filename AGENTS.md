@@ -11,9 +11,9 @@
 - **Device and language**: iPhone only, portrait on iPhone, English only. The iPhone Duo's inner screen ignores the portrait lock and gets the regular width size class, so lay out by size class, not orientation
 - **Tests**: Swift Testing, test-first for every InvoiceKit task
 
-## Build plan
-- The plan is docs/BUILD_PLAN.md. Read it before starting work and follow it phase by phase.
-- Keep it up to date when plans change, and tick tasks off when done.
+## Working on the app
+- `docs/DESIGN.md` describes every screen and rule as the app works now. Read it before changing one, and update it in
+  the same change.
 - Work on main. No feature branches, PRs or UI tests. Shipping uses Xcode Cloud: see `docs/RELEASE_PROCESS.md`. Release branches (`release/*`) and tags (`v*`) exist only for that process.
 - Never commit or push until Spencer explicitly says so. When work is done, show what changed and suggest a commit message, then wait. Approval covers that one commit only.
 

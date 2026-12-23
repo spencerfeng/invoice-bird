@@ -19,7 +19,7 @@ entitlements are gitignored.
 - `InvoiceBird/` – the app (SwiftUI, MVVM with `@Observable`).
 - `InvoiceBirdTests/` – app unit tests.
 - `InvoiceKit/` – a local Swift package with all money, tax, status, numbering and free-limit logic. No UI imports.
-- `docs/BUILD_PLAN.md` – the phased build plan.
+- `docs/DESIGN.md` – how every screen looks and behaves.
 
 ## Testing
 
