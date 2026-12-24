@@ -61,9 +61,9 @@ struct NumberFieldRowTests {
     }
 }
 
-/// The row on screen in a window, with a real text field.
+/// The row on screen, with its field.
 @MainActor
-private final class NumberRowScreen {
+private struct NumberRowScreen {
     @Observable final class State {
         var text: String
         var wantsFocus = false
@@ -79,51 +79,33 @@ private final class NumberRowScreen {
 
         var body: some View {
             NumberFieldRow(title: "Quantity", text: $state.text, prompt: "0", focus: $focus, field: 0)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea()
                 .onChange(of: state.wantsFocus) { focus = 0 }
         }
     }
-
-    struct TimedOut: Error {}
 
     static let width: CGFloat = 343
 
     let state: State
     let field: UITextField
-    private let window: UIWindow
+    private let screen: HostedView
 
     init(text: String, size: DynamicTypeSize = .large) async throws {
         state = State(text: text)
-        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: Host(state: state).environment(
-            \.dynamicTypeSize,
-            size,
-        ))
-        window.frame = CGRect(x: 0, y: 0, width: Self.width, height: 900)
-        window.makeKeyAndVisible()
-        window.layoutIfNeeded()
-        var found = Self.textField(in: window)
-        for _ in 0 ..< 100 where found == nil {
-            try await Task.sleep(for: .milliseconds(20))
-            window.layoutIfNeeded()
-            found = Self.textField(in: window)
-        }
-        field = try #require(found)
+        screen = try HostedView(Host(state: state), width: Self.width, size: size)
+        field = try #require(await screen.textFields(1).first)
     }
 
     var fieldTrailing: CGFloat {
-        field.convert(field.bounds, to: window).maxX
+        screen.frame(of: field).maxX
     }
 
     var fieldMiddle: CGFloat {
-        field.convert(field.bounds, to: window).midY
+        screen.frame(of: field).midY
     }
 
     /// Presses the clear button as VoiceOver does.
     func tapClear() throws {
-        let button = try #require(Self.element(labelled: "Clear text", in: window))
+        let button = try #require(Self.element(labelled: "Clear text", in: screen.window))
         #expect(button.accessibilityActivate())
     }
 
@@ -137,27 +119,17 @@ private final class NumberRowScreen {
     }
 
     var fieldTakesTaps: Bool {
-        let middle = field.convert(CGPoint(x: field.bounds.midX, y: field.bounds.midY), to: window)
-        return window.hitTest(middle, with: nil)?.isDescendant(of: field) == true
+        let frame = screen.frame(of: field)
+        let hit = screen.window.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)
+        return hit?.isDescendant(of: field) == true
     }
 
     func focus() async throws {
         state.wantsFocus = true
-        try await wait { self.field.isFirstResponder && self.fieldTakesTaps }
+        try await wait { field.isFirstResponder && fieldTakesTaps }
     }
 
     func wait(until isDone: () -> Bool) async throws {
-        for _ in 0 ..< 150 {
-            window.layoutIfNeeded()
-            if isDone() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        throw TimedOut()
-    }
-
-    private static func textField(in view: UIView) -> UITextField? {
-        (view as? UITextField) ?? view.subviews.lazy.compactMap { textField(in: $0) }.first
+        try await screen.wait(until: isDone)
     }
 }

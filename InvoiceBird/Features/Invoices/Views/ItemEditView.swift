@@ -127,31 +127,22 @@ struct ItemEditView: View {
                 title: "Quantity",
                 text: $model.quantity,
                 prompt: "1",
+                error: model.quantityError,
                 focus: $focus,
                 field: .quantity,
             )
             .onChange(of: model.quantity) { model.quantityEdited() }
-            .fieldError(text: model.quantityError, insets: Self.errorInsets)
             CardDivider()
             NumberFieldRow(
-                title: "Rate",
-                text: $model.unitPrice,
-                prompt: "0.00",
+                rate: $model.unitPrice,
                 symbol: model.currencySymbol,
+                error: model.priceError,
                 focus: $focus,
                 field: .price,
             )
             .onChange(of: model.unitPrice) { model.priceEdited() }
-            .fieldError(text: model.priceError, insets: Self.errorInsets)
         }
     }
-
-    private static let errorInsets = EdgeInsets(
-        top: 0,
-        leading: Theme.rowPadding,
-        bottom: 10,
-        trailing: Theme.rowPadding,
-    )
 
     private var rates: some View {
         VStack(alignment: .leading, spacing: 0) {

@@ -8,6 +8,8 @@ struct NumberFieldRow<Field: Hashable>: View {
     let prompt: String
     /// A currency symbol before the number.
     var symbol: String?
+    /// Shown under the row; nil shows nothing.
+    var error: String?
     var focus: FocusState<Field?>.Binding
     let field: Field
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -38,6 +40,7 @@ struct NumberFieldRow<Field: Hashable>: View {
         }
         .contentShape(.rect)
         .onTapGesture { focus.wrappedValue = field }
+        .fieldError(text: error, insets: .rowError)
     }
 
     private var clearButton: some View {
@@ -60,6 +63,21 @@ struct NumberFieldRow<Field: Hashable>: View {
     }
 }
 
+extension NumberFieldRow {
+    /// An item's rate, the price of one, on an invoice or saved.
+    init(rate: Binding<String>, symbol: String, error: String?, focus: FocusState<Field?>.Binding, field: Field) {
+        self.init(
+            title: "Rate",
+            text: rate,
+            prompt: "0.00",
+            symbol: symbol,
+            error: error,
+            focus: focus,
+            field: field,
+        )
+    }
+}
+
 private struct NumberRowsPreview: View {
     @FocusState private var focus: Int?
     @State private var quantity = "1"
@@ -69,7 +87,7 @@ private struct NumberRowsPreview: View {
         Card {
             NumberFieldRow(title: "Quantity", text: $quantity, prompt: "1", focus: $focus, field: 0)
             CardDivider()
-            NumberFieldRow(title: "Rate", text: $rate, prompt: "0.00", symbol: "$", focus: $focus, field: 1)
+            NumberFieldRow(rate: $rate, symbol: "$", error: nil, focus: $focus, field: 1)
         }
         .padding()
         .frame(maxHeight: .infinity)

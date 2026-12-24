@@ -23,6 +23,11 @@ struct FieldError: ViewModifier {
     }
 }
 
+extension EdgeInsets {
+    /// For an error under a whole card row, lined up with the row's start.
+    static let rowError = EdgeInsets(top: 0, leading: Theme.rowPadding, bottom: 10, trailing: Theme.rowPadding)
+}
+
 extension View {
     /// Shows `message` under the field (nil shows nothing), padded by `insets`.
     func fieldError(_ message: LocalizedStringResource?, insets: EdgeInsets = EdgeInsets()) -> some View {

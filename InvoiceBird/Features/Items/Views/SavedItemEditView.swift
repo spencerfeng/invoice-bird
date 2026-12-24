@@ -89,20 +89,13 @@ struct SavedItemEditView: View {
     private var price: some View {
         Card {
             NumberFieldRow(
-                title: "Rate",
-                text: $model.unitPrice,
-                prompt: "0.00",
+                rate: $model.unitPrice,
                 symbol: model.currencySymbol,
+                error: model.priceError,
                 focus: $focus,
                 field: .price,
             )
             .onChange(of: model.unitPrice) { model.priceEdited() }
-            .fieldError(text: model.priceError, insets: EdgeInsets(
-                top: 0,
-                leading: Theme.rowPadding,
-                bottom: 10,
-                trailing: Theme.rowPadding,
-            ))
             CardDivider()
             CardRow(minHeight: 50) {
                 Toggle(isOn: $model.includesTax) { Text(verbatim: model.includesTaxLabel) }

@@ -25,12 +25,6 @@ struct RateFieldsRow: View {
     @ScaledMetric(relativeTo: .subheadline) private var percentWidth: CGFloat = 72
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let errorInsets = EdgeInsets(
-        top: 0,
-        leading: Theme.rowPadding,
-        bottom: 10,
-        trailing: Theme.rowPadding,
-    )
     private static let stackedErrorInsets = EdgeInsets(top: 6, leading: 0, bottom: 0, trailing: 0)
 
     var body: some View {
@@ -41,7 +35,7 @@ struct RateFieldsRow: View {
                 percentField(minWidth: boxWidth)
                 removeButton
             }
-            .fieldError(text: name.error ?? percent.error, insets: Self.errorInsets)
+            .fieldError(text: name.error ?? percent.error, insets: .rowError)
         case .stacked:
             CardRow {
                 VStack(alignment: .leading, spacing: 8) {

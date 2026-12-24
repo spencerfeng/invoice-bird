@@ -76,38 +76,19 @@ struct RateFieldsRowTests {
     }
 }
 
-/// The row on screen in a window, where its text fields are real; an image renderer draws only placeholders.
+/// The row on screen, with its rate field.
 @MainActor
-private final class RowScreen {
+private struct RowScreen {
     let percent: UITextField
     let percentTop: CGFloat
-    /// The width the row takes when offered the screen's.
     let fittingWidth: CGFloat
-    private let window: UIWindow
+    private let screen: HostedView
 
     init(_ row: RateFieldsRow, width: CGFloat, _ size: DynamicTypeSize) async throws {
-        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let content = row.frame(maxHeight: .infinity, alignment: .top).ignoresSafeArea()
-            .environment(\.dynamicTypeSize, size)
-        let host = UIHostingController(rootView: content)
-        window = UIWindow(windowScene: scene)
-        window.rootViewController = host
-        window.isHidden = false
-        window.frame = CGRect(x: 0, y: 0, width: width, height: 900)
-        window.layoutIfNeeded()
-        var fields = Self.textFields(in: window)
-        for _ in 0 ..< 100 where fields.count < 2 {
-            try await Task.sleep(for: .milliseconds(20))
-            window.layoutIfNeeded()
-            fields = Self.textFields(in: window)
-        }
+        screen = try HostedView(row, width: width, size: size)
         // The name comes first, above or to the left.
-        percent = try #require(fields.count == 2 ? fields.last : nil)
-        percentTop = percent.convert(percent.bounds, to: window).minY
-        fittingWidth = host.sizeThatFits(in: CGSize(width: width, height: 900)).width
-    }
-
-    private static func textFields(in view: UIView) -> [UITextField] {
-        (view as? UITextField).map { [$0] } ?? view.subviews.flatMap { textFields(in: $0) }
+        percent = try #require(await screen.textFields(2).last)
+        percentTop = screen.frame(of: percent).minY
+        fittingWidth = screen.fittingWidth
     }
 }
