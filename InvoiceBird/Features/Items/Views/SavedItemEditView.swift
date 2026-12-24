@@ -8,8 +8,10 @@ struct SavedItemEditView: View {
     @State private var confirmingDelete = false
     @State private var managingRates = false
     @State private var saveFailed = false
-    @FocusState private var priceIsFocused: Bool
+    @FocusState private var focus: Field?
     @Environment(\.dismiss) private var dismiss
+
+    private enum Field { case price }
 
     init(target: SavedItemEditTarget, settings: BusinessProfile, context: ModelContext) {
         _model = State(initialValue: SavedItemEditModel(item: target.item, settings: settings, context: context))
@@ -52,8 +54,8 @@ struct SavedItemEditView: View {
             }
             .tint(Theme.accent)
         }
-        .onChange(of: priceIsFocused) { _, isFocused in
-            if !isFocused {
+        .onChange(of: focus) { old, _ in
+            if old == .price {
                 model.leftPrice()
             }
         }
@@ -86,19 +88,15 @@ struct SavedItemEditView: View {
 
     private var price: some View {
         Card {
-            LabeledCardRow(Text("Rate"), hidesLabelFromVoiceOver: true) {
-                HStack(spacing: 8) {
-                    Text(verbatim: model.currencySymbol)
-                        .foregroundStyle(Theme.secondaryText)
-                        .accessibilityHidden(true)
-                    TextField("Rate", text: $model.unitPrice, prompt: Text(verbatim: "0.00"))
-                        .fixedSize()
-                        .focused($priceIsFocused)
-                        .keyboardType(.decimalPad)
-                        .onChange(of: model.unitPrice) { model.priceEdited() }
-                        .accessibilityLabel(Text("Rate"))
-                }
-            }
+            NumberFieldRow(
+                title: "Rate",
+                text: $model.unitPrice,
+                prompt: "0.00",
+                symbol: model.currencySymbol,
+                focus: $focus,
+                field: .price,
+            )
+            .onChange(of: model.unitPrice) { model.priceEdited() }
             .fieldError(text: model.priceError, insets: EdgeInsets(
                 top: 0,
                 leading: Theme.rowPadding,

@@ -15,11 +15,6 @@ struct ItemEditView: View {
 
     private enum Field { case name, quantity, price }
 
-    /// The quantity controls grow with the text size (44 × 34 pt buttons, a 64 pt field at the default size).
-    @ScaledMetric(relativeTo: .body) private var stepWidth: CGFloat = 44
-    @ScaledMetric(relativeTo: .body) private var stepHeight: CGFloat = 34
-    @ScaledMetric(relativeTo: .body) private var quantityWidth: CGFloat = 64
-
     init(target: ItemEditTarget, editor: InvoiceEditorModel, currency: Currency) {
         self.editor = editor
         lineID = target.line?.id
@@ -128,36 +123,25 @@ struct ItemEditView: View {
 
     private var numbers: some View {
         Card {
-            LabeledCardRow(Text("Quantity"), hidesLabelFromVoiceOver: true) {
-                HStack(spacing: 4) {
-                    stepButton("Decrease quantity", "minus", enabled: model.canDecrease) { model.decrease() }
-                    TextField("Quantity", text: $model.quantity)
-                        .focused($focus, equals: .quantity)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.center)
-                        .fontWeight(.semibold)
-                        .fontDesign(.rounded)
-                        .frame(minWidth: 40, maxWidth: quantityWidth)
-                        .onChange(of: model.quantity) { model.quantityEdited() }
-                        .accessibilityLabel(Text("Quantity"))
-                    stepButton("Increase quantity", "plus", enabled: true) { model.increase() }
-                }
-            }
+            NumberFieldRow(
+                title: "Quantity",
+                text: $model.quantity,
+                prompt: "1",
+                focus: $focus,
+                field: .quantity,
+            )
+            .onChange(of: model.quantity) { model.quantityEdited() }
             .fieldError(text: model.quantityError, insets: Self.errorInsets)
             CardDivider()
-            LabeledCardRow(Text("Rate"), hidesLabelFromVoiceOver: true) {
-                HStack(spacing: 8) {
-                    Text(verbatim: model.currencySymbol)
-                        .foregroundStyle(Theme.secondaryText)
-                        .accessibilityHidden(true)
-                    TextField("Rate", text: $model.unitPrice, prompt: Text(verbatim: "0.00"))
-                        .fixedSize()
-                        .focused($focus, equals: .price)
-                        .keyboardType(.decimalPad)
-                        .onChange(of: model.unitPrice) { model.priceEdited() }
-                        .accessibilityLabel(Text("Rate"))
-                }
-            }
+            NumberFieldRow(
+                title: "Rate",
+                text: $model.unitPrice,
+                prompt: "0.00",
+                symbol: model.currencySymbol,
+                focus: $focus,
+                field: .price,
+            )
+            .onChange(of: model.unitPrice) { model.priceEdited() }
             .fieldError(text: model.priceError, insets: Self.errorInsets)
         }
     }
@@ -168,24 +152,6 @@ struct ItemEditView: View {
         bottom: 10,
         trailing: Theme.rowPadding,
     )
-
-    private func stepButton(
-        _ label: LocalizedStringKey,
-        _ symbol: String,
-        enabled: Bool,
-        action: @escaping () -> Void,
-    ) -> some View {
-        Button(action: action) {
-            Label(label, systemImage: symbol)
-                .labelStyle(.iconOnly)
-                .font(.body.weight(.semibold))
-                .frame(width: stepWidth, height: stepHeight)
-                .background(Theme.field, in: .rect(cornerRadius: 8))
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.4)
-    }
 
     private var rates: some View {
         VStack(alignment: .leading, spacing: 0) {

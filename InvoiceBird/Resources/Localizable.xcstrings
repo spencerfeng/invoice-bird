@@ -360,6 +360,9 @@
     "Classic is free, in any colour. Premium adds the other 5 templates. Anyone can preview them; there is nothing to buy per template. Sent invoices keep the template and colour they were sent with." : {
 
     },
+    "Clear text" : {
+
+    },
     "Client" : {
 
     },
@@ -445,9 +448,6 @@
 
     },
     "Date Paid" : {
-
-    },
-    "Decrease quantity" : {
 
     },
     "Default (%@)" : {
@@ -568,7 +568,7 @@
     "Email it, then mark it paid when the money arrives" : {
 
     },
-    "Enter a number, like 2." : {
+    "Enter a number, like 2 or 0.5." : {
 
     },
     "Enter a number, like 95." : {
@@ -708,9 +708,6 @@
 
     },
     "Inclusive of tax" : {
-
-    },
-    "Increase quantity" : {
 
     },
     "INV-0042 stays in your list, marked void, and is no longer counted as owed." : {

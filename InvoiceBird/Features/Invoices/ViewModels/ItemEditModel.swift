@@ -186,23 +186,6 @@ final class ItemEditModel {
         amountsAre != .noTax
     }
 
-    // MARK: Quantity buttons
-
-    func increase() {
-        let current = typedQuantity ?? 0
-        quantity = Self.text(current + 1, locale: locale)
-    }
-
-    /// Steps down by one, stopping at one.
-    func decrease() {
-        guard let current = typedQuantity, current > 1 else { return }
-        quantity = Self.text(max(1, current - 1), locale: locale)
-    }
-
-    var canDecrease: Bool {
-        (typedQuantity ?? 0) > 1
-    }
-
     private var typedQuantity: Decimal? {
         DecimalText.parse(quantity, locale: locale)?.value
     }
@@ -246,7 +229,12 @@ final class ItemEditModel {
         quantityFeedback.edited(problem: quantityProblem)
     }
 
+    /// Left empty, it goes back to the 1 a new item starts with (decided with Spencer, 2026-12-24).
     func leftQuantity() {
+        if quantity.nilIfBlank == nil {
+            quantity = Self.text(1, locale: locale)
+            quantityEdited()
+        }
         quantityFeedback.left(problem: quantityProblem)
     }
 
@@ -264,7 +252,7 @@ final class ItemEditModel {
 
     private var quantityProblem: String? {
         switch validation.quantityProblem {
-        case .notANumber: String(localized: "Enter a number, like 2.")
+        case .notANumber: String(localized: "Enter a number, like 2 or 0.5.")
         case .notPositive: String(localized: "Enter a quantity above 0.")
         case .tooManyDecimals: String(localized: "Use up to 3 decimals.")
         case nil: nil

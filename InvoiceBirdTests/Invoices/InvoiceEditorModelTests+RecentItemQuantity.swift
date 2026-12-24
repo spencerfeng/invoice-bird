@@ -170,7 +170,7 @@ extension InvoiceEditorModelTests {
         #expect(untaxed.unitPrice == "0.12")
     }
 
-    @Test func `an unfinished quantity keeps the last good price, and the stepper matches typing`() throws {
+    @Test func `an unfinished quantity keeps the last good price`() throws {
         let store = try emptyStore()
         let sheet = try sheet(rate: rate(10, in: store), in: .exclusive)
         try sheet.use(oldItem(in: store))
@@ -180,11 +180,6 @@ extension InvoiceEditorModelTests {
             #expect(sheet.unitPrice == "0.125")
             #expect(sheet.priceError == nil)
         }
-        sheet.quantity = "3"
-        let typed = sheet.unitPrice
-        sheet.quantity = "2"
-        sheet.increase()
-        #expect(sheet.unitPrice == typed)
     }
 
     @Test func `with the same Amounts are and tax, the price never moves with the quantity`() throws {

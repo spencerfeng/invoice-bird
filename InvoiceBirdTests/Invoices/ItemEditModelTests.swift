@@ -84,20 +84,28 @@ struct ItemEditModelTests {
         #expect(changed.unitPrice == Decimal(string: "2000.5"))
     }
 
-    @Test func `the quantity buttons step by one and never go below one`() throws {
+    @Test(arguments: [("0.25", "$30.00"), (".5", "$60.00"), ("1.75", "$210.00")])
+    func `a quantity can be part of an hour`(typed: String, total: String) throws {
         let item = try newItem(rates: [], default: nil)
-        item.increase()
-        item.increase()
-        #expect(item.quantity == "3")
-        item.quantity = "2.5"
-        item.decrease()
-        #expect(item.quantity == "1.5")
-        item.decrease()
+        item.name = "Consulting"
+        item.unitPrice = "120"
+        item.quantity = typed
+        item.leftQuantity()
+        #expect(item.quantityError == nil)
+        #expect(item.amounts?.total == total)
+        #expect(item.makeLine()?.quantity == Decimal(string: typed))
+    }
+
+    @Test func `a quantity left empty goes back to 1`() throws {
+        let item = try newItem(rates: [], default: nil)
+        item.name = "Consulting"
+        item.unitPrice = "120"
+        item.quantity = ""
+        #expect(item.makeLine() == nil)
+        item.leftQuantity()
         #expect(item.quantity == "1")
-        #expect(item.canDecrease == false)
-        item.quantity = "abc"
-        item.increase()
-        #expect(item.quantity == "1")
+        #expect(item.quantityError == nil)
+        #expect(item.makeLine()?.quantity == 1)
     }
 
     @Test func `the amounts follow what's typed, like the board`() throws {
@@ -163,7 +171,7 @@ struct ItemEditModelTests {
 
     @Test func `numbers come back without thousands separators, so any iPhone can save them again`() throws {
         let india = Locale(identifier: "en_IN")
-        let line = InvoiceEditorModel.Line(description: "Retainer", quantity: 999, unitPrice: 150_000, taxRate: nil)
+        let line = InvoiceEditorModel.Line(description: "Retainer", quantity: 1000, unitPrice: 150_000, taxRate: nil)
         let item = try ItemEditModel(
             line: line,
             rates: [],
@@ -174,7 +182,6 @@ struct ItemEditModelTests {
         )
 
         #expect(item.unitPrice == "150000")
-        item.increase()
         #expect(item.quantity == "1000")
         #expect(item.makeLine()?.unitPrice == 150_000)
     }
